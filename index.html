@@ -54,7 +54,6 @@ for(let i=0;i<8;i++){const b=box(-28+i*1.2,5,7.3,1,1.2,0.3,i%2?0xffffff:0xcc2222
 building(100,-13,12,10,8,0xd8c9ab);sign('مطعم الزهراني بروست',100,3.2,-7.9,0,'#f1f1f1','#d9482c',10,2.4);
 // جبال بعيدة
 for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(50,60,5),new THREE.MeshLambertMaterial({color:0x5a4a40}));m.position.set(-200+i*70,28,-230);scene.add(m)}
-</script></body></html>
 // السيارة
 const car=new THREE.Group();
 const body=new THREE.Mesh(new THREE.BoxGeometry(2,0.8,4.2),new THREE.MeshLambertMaterial({color:0xf2f2f2}));body.position.y=0.7;car.add(body);
@@ -104,4 +103,4 @@ function loop(now){
   ren.render(scene,cam);
 }
 cam.position.set(0,7,84);
-requestAnimationFrame(loop);
+requestAnimationFrame(loop);</script></body></html>
