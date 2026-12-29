@@ -1,1 +1,107 @@
-test
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>تفحيط القبلتين</title>
+<style>
+body{margin:0;overflow:hidden;background:#b8c9d9;touch-action:none;font-family:sans-serif}
+canvas{display:block}
+#hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);color:#fff;font-size:22px;text-shadow:0 0 6px #000;direction:rtl}
+.b{position:fixed;bottom:24px;width:78px;height:78px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;border:2px solid #fff6}
+#L{left:20px}#R{left:112px}#G{right:20px}#B{right:112px}#H{right:204px;font-size:16px}
+</style></head><body>
+<div id="hud">نقاط التفحيط: <span id="sc">0</span></div>
+<div class="b" id="L">◀</div><div class="b" id="R">▶</div>
+<div class="b" id="G">بنزين</div><div class="b" id="B">فرامل</div><div class="b" id="H">تفحيط</div>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb8c9d9);scene.fog=new THREE.Fog(0xb8c9d9,60,260);
+const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.5,600);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(ren.domElement);
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+scene.add(new THREE.HemisphereLight(0xffffff,0x998866,0.9));
+const sun=new THREE.DirectionalLight(0xfff2d0,0.8);sun.position.set(60,100,40);scene.add(sun);
+function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);scene.add(m);return m}
+function flat(x,z,w,d,c,y){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({color:c}));m.rotation.x=-Math.PI/2;m.position.set(x,y||0.02,z);scene.add(m)}
+const boxes=[];
+function building(x,z,w,d,h,c){box(x,h/2,z,w,h,d,c);boxes.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2})}
+function sign(text,x,y,z,ry,bg,fg,w,h){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font='bold 60px Arial';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(text,256,68);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m)}
+// الأرض والشوارع
+flat(0,0,600,600,0xc9b79a,0);
+flat(30,0,240,12,0x3d3d3d);      // الشارع العريض
+flat(0,60,12,130,0x3d3d3d);      // شارع خليدة بن ثابت
+flat(-52,-10,10,110,0x3d3d3d);   // شارع جنب الحديقة
+flat(70,60,8,130,0x3d3d3d);      // شارع شرقي
+flat(35,105,80,8,0x3d3d3d);      // شارع جنوبي
+for(let z=-5;z<125;z+=10)flat(0,z,0.4,4,0xffffff,0.03);
+for(let x=-80;x<150;x+=10)flat(x,0,4,0.4,0xffffff,0.03);
+// الحديقة
+flat(-33,-32,30,32,0x4f8f3f,0.03);
+flat(-33,-32,6,32,0xd8cdb8,0.04);
+building(-40,-40,12,8,7,0x9a4a3a); // مبنى الحديقة
+for(let i=0;i<14;i++){const tx=-46+(i%5)*6,tz=-24+Math.floor(i/5)*5;box(tx,1.5,tz,0.5,3,0.5,0x6b4a2a);const t=new THREE.Mesh(new THREE.SphereGeometry(1.6,8,8),new THREE.MeshLambertMaterial({color:0x2f7a35}));t.position.set(tx,3.8,tz);scene.add(t)}
+// البيوت جنب شارع خليدة وبقية الحي
+const cols=[0xe6d8bf,0xd9c7a5,0xf0e6d2,0xcdb994,0xe3d2b3];
+for(let i=0;i<7;i++)for(let j=0;j<4;j++){const x=14+j*13+(j>1?4:0),z=14+i*13;if(x>56)continue;building(x,z,10,11,7+((i*3+j*5)%5)*2,cols[(i+j)%5])}
+for(let i=0;i<4;i++)for(let j=0;j<6;j++){const x=14+j*14,z=-14-i*13;if(x>56&&x<66)continue;building(x,z,11,10,7+((i*2+j)%4)*2,cols[(i+j*2)%5])}
+for(let i=0;i<6;i++)for(let j=0;j<3;j++)building(80+j*14,14+i*13,11,10,8+((i+j)%3)*2,cols[(i*2+j)%5]);
+for(let i=0;i<7;i++)building(-14,60+i*12,10,10,8+(i%3)*2,cols[i%5]);
+// المحلات جنب شارع خليدة (الجهة اليسرى)
+building(-12,22,10,9,8,0xcfc3ad);sign('بوفية طيبات المدائن',-6.9,3.2,22,Math.PI/2,'#7a1f1f','#fff',8,2);
+building(-12,32,10,9,8,0xd8d0c0);sign('صيدلية ترياق',-6.9,3.2,32,Math.PI/2,'#f4f4f4','#1b8a5a',8,2);
+building(-12,42,10,9,8,0xe9e4d6);sign('نجمة سحاب للمواد الغذائية',-6.9,3.2,42,Math.PI/2,'#0f7a4a','#fff',8,2);
+building(-24,12,14,9,8,0x3a2a24);sign('كاف',-24,3.4,7.4,Math.PI,'#3a2a24','#ffd98a',10,2.5);
+for(let i=0;i<8;i++){const b=box(-28+i*1.2,5,7.3,1,1.2,0.3,i%2?0xffffff:0xcc2222);b.position.y=0.8+Math.abs(Math.sin(i))*0.3+(i<4?i:7-i)*0.4}
+building(100,-13,12,10,8,0xd8c9ab);sign('مطعم الزهراني بروست',100,3.2,-7.9,0,'#f1f1f1','#d9482c',10,2.4);
+// جبال بعيدة
+for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(50,60,5),new THREE.MeshLambertMaterial({color:0x5a4a40}));m.position.set(-200+i*70,28,-230);scene.add(m)}
+</script></body></html>
+// السيارة
+const car=new THREE.Group();
+const body=new THREE.Mesh(new THREE.BoxGeometry(2,0.8,4.2),new THREE.MeshLambertMaterial({color:0xf2f2f2}));body.position.y=0.7;car.add(body);
+const cab=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.7,2),new THREE.MeshLambertMaterial({color:0x222a33}));cab.position.set(0,1.4,-0.2);car.add(cab);
+[[-1,1.3],[1,1.3],[-1,-1.3],[1,-1.3]].forEach(p=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12),new THREE.MeshLambertMaterial({color:0x111111}));w.rotation.z=Math.PI/2;w.position.set(p[0],0.4,p[1]);car.add(w)});
+scene.add(car);
+const S={x:0,z:70,h:Math.PI,vx:0,vz:0,score:0};
+const key={L:0,R:0,G:0,B:0,H:0};
+function bind(id,k){const e=document.getElementById(id);['touchstart','mousedown'].forEach(t=>e.addEventListener(t,ev=>{ev.preventDefault();key[k]=1}));['touchend','touchcancel','mouseup','mouseleave'].forEach(t=>e.addEventListener(t,ev=>{ev.preventDefault();key[k]=0}))}
+bind('L','L');bind('R','R');bind('G','G');bind('B','B');bind('H','H');
+const map={ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R',ArrowUp:'G',w:'G',ArrowDown:'B',s:'B',' ':'H'};
+addEventListener('keydown',e=>{if(map[e.key])key[map[e.key]]=1});
+addEventListener('keyup',e=>{if(map[e.key])key[map[e.key]]=0});
+function hit(x,z){const r=1.6;for(const b of boxes)if(x>b.x1-r&&x<b.x2+r&&z>b.z1-r&&z<b.z2+r)return true;return false}
+const sc=document.getElementById('sc');
+let last=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-last)/1000,0.05);last=now;
+  let fx=Math.sin(S.h),fz=Math.cos(S.h);
+  let fs=S.vx*fx+S.vz*fz;
+  if(key.G){S.vx+=fx*30*dt;S.vz+=fz*30*dt}
+  if(key.B){const s=fs>=0?1:-1;const a=Math.abs(fs)>1?40:10;S.vx-=fx*s*a*dt;S.vz-=fz*s*a*dt}
+  const speed=Math.hypot(S.vx,S.vz);
+  const sg=fs>=0?1:-1;
+  S.h-=(key.R-key.L)*(key.H?2.8:1.9)*Math.min(1,speed/6)*sg*dt;
+  fx=Math.sin(S.h);fz=Math.cos(S.h);
+  fs=S.vx*fx+S.vz*fz;
+  const lx=S.vx-fx*fs,lz=S.vz-fz*fs;
+  const keep=Math.pow(key.H?0.55:0.002,dt);
+  S.vx=fx*fs+lx*keep;S.vz=fz*fs+lz*keep;
+  const drag=Math.pow(0.7,dt);S.vx*=drag;S.vz*=drag;
+  const sp=Math.hypot(S.vx,S.vz);
+  if(sp>40){S.vx*=40/sp;S.vz*=40/sp}
+  const lat=Math.hypot(lx,lz);
+  if(lat>5&&sp>10)S.score+=lat*dt*2;
+  let nx=S.x+S.vx*dt;if(hit(nx,S.z)){S.vx*=-0.3;S.vz*=0.7}else S.x=nx;
+  let nz=S.z+S.vz*dt;if(hit(S.x,nz)){S.vz*=-0.3;S.vx*=0.7}else S.z=nz;
+  S.x=Math.max(-150,Math.min(150,S.x));S.z=Math.max(-150,Math.min(150,S.z));
+  car.position.set(S.x,0,S.z);car.rotation.y=S.h;
+  const tx=S.x-fx*14,tz=S.z-fz*14;
+  cam.position.x+=(tx-cam.position.x)*0.08;
+  cam.position.z+=(tz-cam.position.z)*0.08;
+  cam.position.y=7;
+  cam.lookAt(S.x,1.5,S.z);
+  sc.textContent=Math.floor(S.score);
+  ren.render(scene,cam);
+}
+cam.position.set(0,7,84);
+requestAnimationFrame(loop);
