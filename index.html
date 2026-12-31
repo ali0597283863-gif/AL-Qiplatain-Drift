@@ -99,7 +99,7 @@ canvas{touch-action:none;display:block}
   .smCard{padding:14px 16px}.smTitle{font-size:18px}.smText{font-size:13.5px;line-height:1.6}
 }
 </style></head><body>
-<div id="loader"><h1>قبلتين دريفت</h1><p id="loadText">جاري تجهيز المدينة والمركبات...</p><div id="loadBarWrap"><div id="loadBar"></div></div></div>
+<div id="loader"><h1>قبلتين دريفت</h1><p id="loadText">جاري تجهيز المدينة والمركبات...</p><div id="loadBarWrap"><div id="loadBar"></div></div><button id="skipLoadBtn" style="position:static;margin-top:8px;display:none;background:rgba(255,208,102,.18);border:1.5px solid #ffd066;color:#ffd066;font-size:13px;padding:7px 16px;border-radius:18px;cursor:pointer">تخطي وابدأ اللعب</button></div>
 <div id="hud">جاري التحميل...</div>
 <div id="info"></div>
 <div id="topLeftControls">
@@ -248,18 +248,41 @@ const CAR_CATALOG=[
   {idx:4,file:'car_4.glb',name:'سيارة المعرض 4',cost:0}
 ];
 const activeMixers=[];
-function loadGLB(file){
+const glbPending=new Set();
+function loadGLB(file,timeoutMs=25000){
   if(!gltfLoader)return Promise.reject(new Error('GLTFLoader غير متوفر'));
   if(glbCache.has(file))return glbCache.get(file);
-  const p=new Promise((resolve,reject)=>{
-    gltfLoader.load('models/'+file,gltf=>{glbOk++;resolve({scene:gltf.scene,animations:gltf.animations||[]})},undefined,err=>{
+  glbPending.add(file);
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const p=(async()=>{
+    const timer=setTimeout(()=>{if(ctrl)ctrl.abort()},timeoutMs);
+    try{
+      const res=await fetch('models/'+file,ctrl?{signal:ctrl.signal}:undefined);
+      clearTimeout(timer);
+      if(!res.ok)throw new Error(res.status===404?'HTTP 404 غير موجود':'HTTP '+res.status);
+      const buf=await res.arrayBuffer();
+      if(buf.byteLength<100)throw new Error('ملف فارغ ('+buf.byteLength+' بايت)');
+      return await new Promise((resolve,reject)=>{
+        gltfLoader.parse(buf,'models/',gltf=>{
+          glbOk++;
+          resolve({scene:gltf.scene,animations:gltf.animations||[]});
+        },err=>{
+          const m=(err&&err.message)?err.message:String(err||'خطأ في قراءة GLB');
+          reject(new Error(m));
+        });
+      });
+    }catch(err){
+      clearTimeout(timer);
       glbFail++;
-      const msg=(err&&err.message)?err.message:'تعذّر التحميل';
+      const msg=(err&&err.name==='AbortError')?'انتهت المهلة (ملف ثقيل)':((err&&err.message)?err.message:'تعذّر التحميل');
       lastGlbErr=file+': '+msg;
       console.warn('GLB load failed:',file,err);
-      reject(err);
-    });
-  });
+      glbCache.delete(file);
+      throw err;
+    }finally{
+      glbPending.delete(file);
+    }
+  })();
   glbCache.set(file,p);
   return p;
 }
@@ -268,9 +291,9 @@ function relaxTPose(model){
   model.traverse(n=>{
     if(!n.isBone&&n.type!=='Object3D')return;
     const nm=(n.name||'').toLowerCase();
-    if(/leftarm|left_arm|l_upperarm|upperarm_l|arm_l/.test(nm)&&!/fore|lower/.test(nm)){
+    if(/leftarm|left_arm|l_upperarm|upperarm_l|arm_l\b/.test(nm)&&!/fore|lower/.test(nm)){
       if(Math.abs(n.rotation.z)<0.35&&Math.abs(n.rotation.x)<0.35)n.rotation.z=-1.05;
-    }else if(/rightarm|right_arm|r_upperarm|upperarm_r|arm_r/.test(nm)&&!/fore|lower/.test(nm)){
+    }else if(/rightarm|right_arm|r_upperarm|upperarm_r|arm_r\b/.test(nm)&&!/fore|lower/.test(nm)){
       if(Math.abs(n.rotation.z)<0.35&&Math.abs(n.rotation.x)<0.35)n.rotation.z=1.05;
     }
   });
@@ -949,37 +972,63 @@ opts.push(['البس ملابس الشرطة',openLocker]);opts.push(['خذ سي
 dialog('مركز الشرطة','أهلاً بك في مكتب الضابط',opts)}
 
 // تحميل مجسمات GLB تلقائياً في الخلفية بدون تعطيل تشغيل اللعبة
+function applyLoadedModel(f){
+  const idx=prefs.carIdx||0;
+  const pFile=(CAR_CATALOG[idx]||CAR_CATALOG[0]).file;
+  if(f===pFile)applyPlayerCarModel(idx);
+  if(f==='civ1.glb'){
+    replaceCharVisual(me,'civ1.glb');
+    civ.forEach((o,i)=>{if(i%3===0)replaceCharVisual(o.g,'civ1.glb')});
+  }else if(f==='civ2.glb'){
+    civ.forEach((o,i)=>{if(i%3===1)replaceCharVisual(o.g,'civ2.glb')});
+  }else if(f==='civ3.glb'){
+    civ.forEach((o,i)=>{if(i%3===2)replaceCharVisual(o.g,'civ3.glb')});
+  }else if(f==='cop.glb'){
+    replaceCharVisual(psOfficer,'cop.glb');
+    cops.forEach(c=>replaceCharVisual(c.g,'cop.glb'));
+  }else if(f==='gang.glb'){
+    foes.forEach(o=>replaceCharVisual(o.g,'gang.glb'));
+  }else if(f==='gang_car.glb'){
+    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i===0)replaceGroupVisual(o.c,'gang_car.glb',{targetLen:4.5,yOff:0,autoOrientCar:true})}));
+  }else if(f==='gang_member_car.glb'){
+    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:4.5,yOff:0,autoOrientCar:true})}));
+  }else if(f==='swat_car.glb'){
+    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true},ch=>o.L.includes(ch)));
+    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true});
+  }
+}
 async function loadAllModels(){
-  const files=['car_0.glb','cop.glb','civ1.glb','civ2.glb','civ3.glb','gang.glb','gang_car.glb','gang_member_car.glb','swat_car.glb'];
-  let done=0;
-  const txt=$('loadText'),barEl=$('loadBar');
-  if(txt)txt.textContent='جاري تحميل الشخصيات والسيارات (0 / '+files.length+')...';
-  await Promise.allSettled(files.map(f=>loadGLB(f).catch(()=>null).finally(()=>{
-    done++;
-    if(txt)txt.textContent='جاري تحميل الشخصيات والسيارات ('+done+' / '+files.length+')...';
+  const pItem=CAR_CATALOG[prefs.carIdx||0]||CAR_CATALOG[0];
+  const files=[...new Set([pItem.file,'cop.glb','civ1.glb','civ2.glb','civ3.glb','gang.glb','gang_car.glb','gang_member_car.glb','swat_car.glb'])];
+  let done=0,skipped=false;
+  const txt=$('loadText'),barEl=$('loadBar'),skipBtn=$('skipLoadBtn');
+  let resolveSkip;
+  const skipP=new Promise(res=>{resolveSkip=res});
+  if(skipBtn){
+    skipBtn.onclick=()=>{skipped=true;resolveSkip('skip')};
+    setTimeout(()=>{if(!skipped&&done<files.length)skipBtn.style.display='inline-block'},3000);
+  }
+  const updateTxt=()=>{
+    if(!txt)return;
+    const rem=[...glbPending].slice(0,2).join('، ');
+    txt.textContent='جاري تحميل المجسمات ('+done+' / '+files.length+')'+(rem?' • '+rem:'');
     if(barEl)barEl.style.width=Math.min(99,Math.round(78+done/files.length*21))+'%';
+  };
+  updateTxt();
+  const allP=Promise.allSettled(files.map(f=>loadGLB(f).then(()=>{applyLoadedModel(f)}).catch(()=>null).finally(()=>{
+    done++;
+    updateTxt();
+    if(done>=files.length){
+      if(glbFail>0&&glbOk===0){note='فشل تحميل المجسمات: '+lastGlbErr;noteT=10}
+      else if(glbOk>0){note='تم تحميل '+glbOk+' مجسم'+(glbFail?' (تعذّر '+glbFail+' • '+lastGlbErr+')':'');noteT=7}
+    }
   })));
-  // تركيب سيارة اللاعب (car_0 = البداية، أو آخر سيارة اختارها)
-  await applyPlayerCarModel(prefs.carIdx||0);
-  // تركيب شخصية اللاعب الافتراضية (بدل الشكل القديم)
-  replaceCharVisual(me,'civ1.glb');
-  // شخصية العسكري (cop.glb)
-  replaceCharVisual(psOfficer,'cop.glb');
-  cops.forEach(c=>replaceCharVisual(c.g,'cop.glb'));
-  // المدنيين (civ1, civ2, civ3)
-  const civFiles=['civ1.glb','civ2.glb','civ3.glb'];
-  civ.forEach((o,i)=>replaceCharVisual(o.g,civFiles[i%civFiles.length]));
-  // أعضاء العصابات (gang.glb)
-  foes.forEach(f=>replaceCharVisual(f.g,'gang.glb'));
-  // سيارات العصابات (gang_car.glb و gang_member_car.glb)
-  gangs.forEach(G=>{
-    G.cars.forEach((o,i)=>replaceGroupVisual(o.c,i===0?'gang_car.glb':'gang_member_car.glb',{targetLen:4.5,yOff:0,autoOrientCar:true}));
-  });
-  // سيارات الشرطة / السوات (swat_car.glb) مع إبقاء السفتي
-  patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true},ch=>o.L.includes(ch)));
-  replaceGroupVisual(psParked,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true});
-  if(glbFail>0&&glbOk===0){note='فشل تحميل المجسمات: '+lastGlbErr;noteT=10}
-  else if(glbOk>0){note='تم تحميل '+glbOk+' مجسم'+(glbFail?' (تعذّر '+glbFail+')':(lastGlbErr?' • '+lastGlbErr:''));noteT=6}
+  await Promise.race([allP,skipP,new Promise(res=>setTimeout(res,10000))]);
+  if(done<files.length){
+    const rem=[...glbPending].join('، ');
+    note='يكمل تحميل بالخلفية: '+(rem||((files.length-done)+' مجسم'))+(lastGlbErr?' • '+lastGlbErr:'');
+    noteT=8;
+  }
 }
 
 // =========================================================================
