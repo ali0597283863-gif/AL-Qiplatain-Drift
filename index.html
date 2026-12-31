@@ -287,16 +287,8 @@ function loadGLB(file,timeoutMs=25000){
   return p;
 }
 function relaxTPose(model){
-  // إنزال الذراعين تلقائياً إذا كان المجسم جامداً على شكل حرف T
-  model.traverse(n=>{
-    if(!n.isBone&&n.type!=='Object3D')return;
-    const nm=(n.name||'').toLowerCase();
-    if(/leftarm|left_arm|l_upperarm|upperarm_l|arm_l\b/.test(nm)&&!/fore|lower/.test(nm)){
-      if(Math.abs(n.rotation.z)<0.35&&Math.abs(n.rotation.x)<0.35)n.rotation.z=-1.05;
-    }else if(/rightarm|right_arm|r_upperarm|upperarm_r|arm_r\b/.test(nm)&&!/fore|lower/.test(nm)){
-      if(Math.abs(n.rotation.z)<0.35&&Math.abs(n.rotation.x)<0.35)n.rotation.z=1.05;
-    }
-  });
+  // عدم لفّ العظام يدوياً حتى لا تنعوج أيدي المواطنين أو أرجلهم
+  return model;
 }
 function safeCloneGLB(rawScene,isChar){
   if(isChar&&THREE.SkeletonUtils&&typeof THREE.SkeletonUtils.clone==='function'){
@@ -308,10 +300,12 @@ function normalizeGLB(rawScene,opts={}){
   const root=new THREE.Group();
   const model=safeCloneGLB(rawScene,opts.isChar);
   model.updateMatrixWorld(true);
-  // حساب الأبعاد من الـ Meshes الحقيقية فقط (تجنّب العظام المخفية)
+  // حساب الأبعاد من الـ Meshes الحقيقية فقط وتجاهل الأرضيات أو الطبقات المخفية
   const box=new THREE.Box3();
   model.traverse(n=>{
-    if(n.isMesh&&n.geometry){
+    if(n.isMesh&&n.visible!==false&&n.geometry){
+      const nm=(n.name||'').toLowerCase();
+      if(/ground|floor|plane|shadow|backdrop|stage|platform|base_plane/.test(nm))return;
       n.geometry.computeBoundingBox();
       if(n.geometry.boundingBox){
         const mb=n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld);
@@ -523,8 +517,13 @@ car.position.set(0,.75,75);car.rotation.y=Math.PI;
 // تبديل سيارة اللاعب بمجسمات GLB (car_0 = البداية، car_1..car_4 = المعرض)
 function applyPlayerCarModel(idx){
   const item=CAR_CATALOG[idx]||CAR_CATALOG[0];
-  prefs.carIdx=item.idx;savePrefs();
-  return replaceGroupVisual(car,item.file,{targetLen:4.5,yOff:-0.72,autoOrientCar:true},ch=>ch===cao||ch===bar||ch===pStripe);
+  prefs.carIdx=item.idx;
+  if(prefs.carFlip===undefined)prefs.carFlip=true;
+  if(!prefs.carScale)prefs.carScale=1.0;
+  savePrefs();
+  const rotY=prefs.carFlip?Math.PI:0;
+  const targetLen=5.2*prefs.carScale;
+  return replaceGroupVisual(car,item.file,{targetLen,yOff:-0.70,rotY,autoOrientCar:true},ch=>ch===cao||ch===bar||ch===pStripe);
 }
 
 // منارة القصة + نقاط التفتيش ثلاثية الأبعاد
@@ -612,6 +611,17 @@ function openShowroom(){
       shopEl.style.display='none';
     },active);
   });
+  btn('🔄 عكس اتجاه السيارة 180°',()=>{
+    prefs.carFlip=!(prefs.carFlip!==false);savePrefs();
+    applyPlayerCarModel(prefs.carIdx||0).then(()=>{note=prefs.carFlip?'تم عكس الاتجاه (للأمام)':'تم عكس الاتجاه (الوضع الثاني)';noteT=3});
+    openShowroom();
+  });
+  const sc=prefs.carScale||1;
+  btn('📏 الحجم: '+(sc===1?'عادي':sc<1.25?'كبير':'ضخم'),()=>{
+    prefs.carScale=sc<1.1?1.2:sc<1.35?1.4:1;savePrefs();
+    applyPlayerCarModel(prefs.carIdx||0).then(()=>{note='تم تغيير حجم السيارة';noteT=2.5});
+    openShowroom();
+  });
   btn('إغلاق',()=>shopEl.style.display='none');
   shopEl.style.display='flex';
 }
@@ -639,15 +649,19 @@ function walk(g,moving,dt,aim){
     if(u.mixer){
       u.mixer.update(dt*(moving?1.15:0.45));
       if(u.idleAction&&u.walkAction){
-        if(moving){u.idleAction.fadeOut(.15);u.walkAction.fadeIn(.15).play()}
-        else{u.walkAction.fadeOut(.15);u.idleAction.fadeIn(.15).play()}
+        const st=moving?'w':'i';
+        if(u.curAnim!==st){
+          u.curAnim=st;
+          if(moving){u.idleAction.fadeOut(.2);u.walkAction.reset().fadeIn(.2).play()}
+          else{u.walkAction.fadeOut(.2);u.idleAction.reset().fadeIn(.2).play()}
+        }
       }
     }else if(u.glbModel){
       // حركة مشي خفيفة وطبيعية لو المجسم ما فيه أنميشن مدمج
       u.t+=moving?dt*10:0;
-      u.glbModel.position.y=moving?Math.abs(Math.sin(u.t))*.12:0;
-      u.glbModel.rotation.z=moving?Math.sin(u.t)*.045:0;
-      u.glbModel.rotation.x=moving?.05:0;
+      u.glbModel.position.y=moving?Math.abs(Math.sin(u.t))*.06:0;
+      u.glbModel.rotation.z=moving?Math.sin(u.t)*.02:0;
+      u.glbModel.rotation.x=0;
     }
     return;
   }
@@ -989,12 +1003,12 @@ function applyLoadedModel(f){
   }else if(f==='gang.glb'){
     foes.forEach(o=>replaceCharVisual(o.g,'gang.glb'));
   }else if(f==='gang_car.glb'){
-    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i===0)replaceGroupVisual(o.c,'gang_car.glb',{targetLen:4.5,yOff:0,autoOrientCar:true})}));
+    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i===0)replaceGroupVisual(o.c,'gang_car.glb',{targetLen:5.2,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
   }else if(f==='gang_member_car.glb'){
-    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:4.5,yOff:0,autoOrientCar:true})}));
+    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:5.2,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
   }else if(f==='swat_car.glb'){
-    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true},ch=>o.L.includes(ch)));
-    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true});
+    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:5.4,yOff:0,rotY:Math.PI,autoOrientCar:true},ch=>o.L.includes(ch)));
+    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:5.4,yOff:0,rotY:Math.PI,autoOrientCar:true});
   }
 }
 async function loadAllModels(){
