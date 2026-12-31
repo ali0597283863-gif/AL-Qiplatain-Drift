@@ -275,11 +275,15 @@ function relaxTPose(model){
     }
   });
 }
+function safeCloneGLB(rawScene,isChar){
+  if(isChar&&THREE.SkeletonUtils&&typeof THREE.SkeletonUtils.clone==='function'){
+    try{return THREE.SkeletonUtils.clone(rawScene)}catch(e){console.warn('SkeletonUtils fallback:',e)}
+  }
+  return rawScene.clone(true);
+}
 function normalizeGLB(rawScene,opts={}){
   const root=new THREE.Group();
-  const model=(opts.isChar&&THREE.SkeletonUtils&&typeof THREE.SkeletonUtils.clone==='function')
-    ?THREE.SkeletonUtils.clone(rawScene)
-    :rawScene.clone(true);
+  const model=safeCloneGLB(rawScene,opts.isChar);
   model.updateMatrixWorld(true);
   // حساب الأبعاد من الـ Meshes الحقيقية فقط (تجنّب العظام المخفية)
   const box=new THREE.Box3();
@@ -301,6 +305,7 @@ function normalizeGLB(rawScene,opts={}){
   }else if(opts.targetH&&size.y>0.001){
     s=opts.targetH/size.y;
   }
+  if(!isFinite(s)||s<=0||s>500)s=1;
   model.scale.multiplyScalar(s);
   model.position.set(-center.x*s,-box.min.y*s+(opts.yOff||0),-center.z*s);
   if(opts.rotY)root.rotation.y=opts.rotY;
@@ -342,7 +347,7 @@ function replaceGroupVisual(group,file,opts,keepFn){
     model.userData.isGLB=true;
     group.add(model);
     return model;
-  }).catch(()=>{return null});
+  }).catch(e=>{lastGlbErr=file+': '+(e&&e.message||e);console.warn('replaceGroupVisual err',file,e);return null});
 }
 function replaceCharVisual(g,file){
   return loadGLB(file).then(data=>{
@@ -380,7 +385,7 @@ function replaceCharVisual(g,file){
       relaxTPose(inner);
     }
     return model;
-  }).catch(()=>{return null});
+  }).catch(e=>{lastGlbErr=file+': '+(e&&e.message||e);console.warn('replaceCharVisual err',file,e);return null});
 }
 
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]}
@@ -974,7 +979,7 @@ async function loadAllModels(){
   patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true},ch=>o.L.includes(ch)));
   replaceGroupVisual(psParked,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true});
   if(glbFail>0&&glbOk===0){note='فشل تحميل المجسمات: '+lastGlbErr;noteT=10}
-  else if(glbOk>0){note='تم تحميل '+glbOk+' مجسم'+(glbFail?' (تعذّر '+glbFail+')':'');noteT=4}
+  else if(glbOk>0){note='تم تحميل '+glbOk+' مجسم'+(glbFail?' (تعذّر '+glbFail+')':(lastGlbErr?' • '+lastGlbErr:''));noteT=6}
 }
 
 // =========================================================================
