@@ -125,6 +125,10 @@ canvas{touch-action:none;display:block}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+window.addEventListener('error',function(e){var t=document.getElementById('loadText');if(t)t.textContent='خطأ JS: '+(e.message||'غير معروف')+' (سطر '+e.lineno+')';});
+window.addEventListener('unhandledrejection',function(e){var t=document.getElementById('loadText');if(t&&e.reason)t.textContent='خطأ: '+(e.reason.message||String(e.reason));});
+</script>
 <script type="module">
 // =========================================================================
 // 1) الإعدادات العامة والبيانات الأساسية
@@ -1222,7 +1226,7 @@ btn('🚘 معرض السيارات (car_0 إلى car_4)',openShowroom,'#1d4fb8'
 [['eng','المكينة'],['tire','الكفرات (تفحيط)'],['brk','الفرامل'],['arm','تصفيح']].forEach(u=>{const l=upg[u[0]],cost=150*(l+1);btn(u[1]+' '+l+'/3'+(l<3?' - '+cost:''),()=>{if(l<3)buy(cost,()=>upg[u[0]]++)})});
 btn('لون الجنوط - 80',()=>buy(80,()=>chrome.color.setHex(Math.random()*0xffffff)));btn('الجناح - 100',()=>buy(100,()=>{wing.visible=!wing.visible}));
 btn('اطلع',()=>shopEl.style.display='none');shopEl.style.display='flex'}
-$('T').onclick=talk;
+if($('T'))$('T').onclick=talk;
 $('K').onclick=()=>{
   if($('K').dataset.m==='steal'&&stealCarTarget){
     if(!hasTheftKit){note='ما تقدر تسرق السيارة! اشترِ «عدة السرقة» من محل الأسلحة';noteT=4;return}
