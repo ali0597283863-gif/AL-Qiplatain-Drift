@@ -379,7 +379,14 @@ function normalizeGLB(rawScene,opts={}){
   }
   if(!isFinite(s)||s<=0||s>500)s=1;
   model.scale.multiplyScalar(s);
-  model.position.set(-center.x*s,-box.min.y*s+(opts.yOff||0),-center.z*s);
+  model.position.set(-center.x*s,-box.min.y*s,-center.z*s);
+  model.updateMatrixWorld(true);
+  // تثبيت كل سيارة/مبنى على سطح الأرض مباشرة (منع الطيران أو الغوص)
+  const finalBox=new THREE.Box3().setFromObject(model);
+  if(isFinite(finalBox.min.y)){
+    model.position.y-=finalBox.min.y;
+  }
+  model.position.y+=(opts.yOff||0);
   root.rotation.x=0;root.rotation.z=0;
   if(opts.rotY)root.rotation.y=opts.rotY;
   if(opts.autoOrientCar&&size.x>size.z*1.15){
@@ -398,7 +405,8 @@ function normalizeGLB(rawScene,opts={}){
               if(m.metalness>0.85)m.metalness=0.2;
               m.envMapIntensity=0.9;
             }else{
-              // تحسين لمعان وانعكاس جميع السيارات
+              // تحسين لمعان وانعكاس جميع السيارات والمباني + DoubleSide لمنع اختفاء الجدران أو الأجزاء
+              m.side=THREE.DoubleSide;
               if(m.metalness<0.2)m.metalness=0.25;
               if(m.roughness>0.55)m.roughness=0.45;
               m.envMapIntensity=1.35;
@@ -648,7 +656,7 @@ function applyPlayerCarModel(idx){
   savePrefs();
   const rotY=prefs.carRotDeg*Math.PI/180;
   const targetLen=5.2*prefs.carScale;
-  return replaceGroupVisual(car,item.file,{targetLen,yOff:-0.70,rotY,autoOrientCar:true},ch=>ch===cao||ch===bar||ch===pStripe);
+  return replaceGroupVisual(car,item.file,{targetLen,yOff:-0.72,rotY,autoOrientCar:true},ch=>ch===cao||ch===bar||ch===pStripe);
 }
 
 // منارة القصة + نقاط التفتيش ثلاثية الأبعاد
@@ -856,7 +864,7 @@ return {z}});
 const SRX=-22,SRZ=82;
 const inHouse=()=>(Math.abs(me.position.x-SRX)<10&&Math.abs(me.position.z-SRZ)<9)||(Math.abs(me.position.x+72)<8&&me.position.z>11&&me.position.z<25)||(Math.abs(me.position.x-PSX)<8&&me.position.z>PSZ-6&&me.position.z<PSZ+6)||enterableBoxes.some(b=>Math.abs(me.position.x-b.x)<b.hw&&Math.abs(me.position.z-b.z)<b.hd)||(houses.some(h=>me.position.x>-19&&me.position.x<-9&&Math.abs(me.position.z-h.z)<5)||gangs.some(G=>Math.abs(me.position.x-G.hx)<5&&Math.abs(me.position.z-G.hz)<5));
 const shops=[
-  {n:'محل الأسلحة',x:-5,z:51,it:[['مسدس (فرد)',150,()=>give(0)],['عدة السرقة (للسيارات والمحلات)',120,()=>{hasTheftKit=true;note='تم شراء عدة السرقة!';noteT=3}],['درع (يمتص 100 ضرر)',150,()=>armor=100],['رشاش',400,()=>give(1)],['شوزن',300,()=>give(2)],['قناص',650,()=>give(3)],['ذخيرة 60',80,()=>ammo+=60],['دريل',300,()=>drill=true],['سيفور (متفجرات)',400,()=>c4++]]},
+  {n:'محل الأسلحة',x:-5,z:51,it:[['مسدس (فرد)',150,()=>give(0)],['عدة السرقة (للسيارات والمحلات)',120,()=>{hasTheftKit=true;note='تم شراء عدة السرقة!';noteT=3}],['كاسر أبواب (لفتح قسم الشرطة)',250,()=>{hasDoorBreacher=true;note='تم شراء كاسر الأبواب!';noteT=3}],['درع (يمتص 100 ضرر)',150,()=>armor=100],['رشاش',400,()=>give(1)],['شوزن',300,()=>give(2)],['قناص',650,()=>give(3)],['ذخيرة 60',80,()=>ammo+=60],['دريل',300,()=>drill=true],['سيفور (متفجرات)',400,()=>c4++]]},
   {n:'بوفية طيبات المدائن',x:-5,z:22,it:[['زنجر (+40 صحة)',8,()=>hp=Math.min(100,hp+40)],['مسحب (+25 صحة)',5,()=>hp=Math.min(100,hp+25)]]},
   {n:'صيدلية ترياق',x:-5,z:32,it:[['علاج كامل',60,()=>hp=100],['شنطة إسعاف',40,()=>meds++]]},
   {n:'نجمة سحاب',x:-5,z:42,it:[['موية (+15 صحة)',5,()=>hp=Math.min(100,hp+15)],['ذخيرة 30',50,()=>ammo+=30]]},
@@ -1246,12 +1254,12 @@ $('K').onclick=()=>{
   }
   if($('K').dataset.m==='sr')return openShowroom();if($('K').dataset.m==='ws')return workshop();dialog('المواقف','سيارتك',[['طلّع سيارتي هنا',()=>{const P=new Jolt.RVec3(lot[0],.75,lot[1]),Q=new Jolt.Quat(0,1,0,0);BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car)}],['🚘 بدّل السيارة من المعرض',openShowroom]])};
 
-let job=null,mission=null,hostage=null,wanted=false,pay=60,drill=false,c4=0;
+let job=null,mission=null,hostage=null,wanted=false,pay=60,drill=false,c4=0,hasPoliceKey=false,hasDoorBreacher=false,psDoorOpen=false,inPsBasement=false,psBaseY=-8;
 function skin(t,h,pants,glbFile){const p=me.position.clone(),r=me.rotation.y,v=me.visible;scene.remove(me);me=man(t,h,pants);me.position.copy(p);me.rotation.y=r;me.visible=v;setGun(gun);if(glbFile)replaceCharVisual(me,glbFile)}
 const bar=new THREE.Group();[[-.4,0xff0000],[.4,0x0040ff]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.18,.3),std({color:a[1],emissive:a[1],emissiveIntensity:1.5}));m.position.x=a[0];bar.add(m)});bar.position.set(0,1.15,-.2);bar.visible=false;car.add(bar);
 const pStripe=new THREE.Mesh(new THREE.BoxGeometry(2.16,.28,1.8),std({color:0x1f6b3a,roughness:.35,metalness:.25}));pStripe.position.set(0,.02,0);pStripe.visible=false;car.add(pStripe);
 function quit(){if(job&&job!=='police'){job.helping=false;sendHome(job)}job=null;bar.visible=false;pStripe.visible=false;paint.color.setHex(0x9c1216);skin(0xf4f4f4,0xd03030,0xf4f4f4,'civ_1.glb')}
-function joinPolice(){job='police';pay=60;mission=null;bar.visible=true;pStripe.visible=true;paint.color.setHex(0xf2f2f2);skin(0x6b6a45,0x23304a,0x4c4b31,'cop.glb');note='صرت شرطي، راتبك 200 كل دقيقة';noteT=4}
+function joinPolice(){job='police';hasPoliceKey=true;pay=60;mission=null;bar.visible=true;pStripe.visible=true;paint.color.setHex(0xf2f2f2);skin(0x6b6a45,0x23304a,0x4c4b31,'cop.glb');note='صرت شرطي، راتبك 200 كل دقيقة';noteT=4}
 function joinGang(G){job=G;bar.visible=false;pStripe.visible=false;G.hot=false;foes.forEach(f=>{if(f.G===G)f.angry=0});paint.color.setHex(G.c);skin(G.t,G.h,0x222222,'gang.glb');note='انضميت إلى '+G.n;noteT=4}
 
 const walls=(x,z,w,d,c=0xd9d2c0)=>{wallBox(x,z,w,d,c);statics.push([[w,4,d],x,2,z])};
@@ -1261,7 +1269,7 @@ const m=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial(
 const lasers=[[BX-8,BX+3,15.5],[BX-3,BX+8,18.5]].map(l=>{for(const y of [.5,1.2]){const m=new THREE.Mesh(new THREE.BoxGeometry(l[1]-l[0],.05,.05),new THREE.MeshBasicMaterial({color:0xff1010}));m.position.set((l[0]+l[1])/2,y,l[2]);scene.add(m)}return l});
 const vdoor=wallBox(BX,21.5,4,.3,0x777f88,3),vault=wallBox(BX,23.6,2.4,1.6,0xc9a227,1.8);vdoor.st=[[4,4,.3],BX,2,21.5];statics.push(vdoor.st,[[2.4,4,1.6],BX,2,23.6]);
 
-const psModelGroup=new THREE.Group();psModelGroup.position.set(PSX,0,PSZ);scene.add(psModelGroup);
+const psModelGroup=new THREE.Group();psModelGroup.position.set(PSX,-8,PSZ);scene.add(psModelGroup);
 const psFallbackWalls=[];
 const psW=(x,z,w,d,c)=>{const m=wallBox(x,z,w,d,c);statics.push([[w,4,d],x,2,z]);psFallbackWalls.push(m);return m};
 psW(PSX,PSZ-6,16.4,.4,0xe8edf2);psW(PSX-8,PSZ,.4,12,0xe8edf2);psW(PSX+8,PSZ,.4,12,0xe8edf2);
@@ -1271,7 +1279,7 @@ plane(PSX,PSZ,15.6,11.6,0xd6dce2,.08,asN,asR);
 plane(PSX,PSZ+12,24,14,0x3a3a3c,.04,asN,asR);
 line(PSX-3,PSZ+12,.25,6);line(PSX+3,PSZ+12,.25,6);
 {const [c,g]=canvas(512,128);g.fillStyle='#0f2e6b';g.fillRect(0,0,512,128);g.strokeStyle='#ffd766';g.lineWidth=8;g.strokeRect(4,4,504,120);g.fillStyle='#ffffff';g.font='bold 72px Arial';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText('مركز الشرطة',256,66);
-const m=new THREE.Mesh(new THREE.PlaneGeometry(9,2.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));m.position.set(PSX,5.6,PSZ+6.1);scene.add(m)}
+const m=new THREE.Mesh(new THREE.PlaneGeometry(9,2.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));m.position.set(PSX,8.2,PSZ+8.5);scene.add(m)}
 const psL=[new THREE.Mesh(new THREE.BoxGeometry(1.1,.4,.6),std({color:0x660000,emissive:0xff1515,emissiveIntensity:1.8})),new THREE.Mesh(new THREE.BoxGeometry(1.1,.4,.6),std({color:0x000066,emissive:0x1a66ff,emissiveIntensity:1.8}))];
 psL[0].position.set(PSX-6.5,4.9,PSZ+6);psL[1].position.set(PSX+6.5,4.9,PSZ+6);scene.add(psL[0],psL[1]);
 const psBadge=document.createElement('canvas');psBadge.width=psBadge.height=128;{const g=psBadge.getContext('2d');g.fillStyle='#0f2e6b';g.beginPath();g.arc(64,64,58,0,Math.PI*2);g.fill();g.strokeStyle='#ffd766';g.lineWidth=8;g.stroke();g.fillStyle='#fff';g.font='bold 36px Arial';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText('شرطة',64,66)}
@@ -1282,34 +1290,58 @@ wallBox(psLock.x,psLock.z,2.6,1.1,0x1d4fb8,2.2);statics.push([[2.6,2.2,1.1],psLo
 const psOfficer=man(0x6b6a45,0x23304a,0x4c4b31);psOfficer.position.set(psDesk.x,0,psDesk.z-1.2);psOfficer.rotation.y=0;
 // مكاتب إضافية + أجهزة كمبيوتر + كراسي + عساكر مستلمين داخل مركز الشرطة
 const psDutyOfficers=[psOfficer];
+// باب أمني مقفل بين الاستقبال (فوق الأرض) وبقية القسم (تحت الأرض y=-8)
+const psSecDoorPos={x:PSX+3.6,z:PSZ+2.5};
+const psLiftUpPos={x:PSX+3.6,z:PSZ+2.5};
+const psSecDoorMesh=wallBox(psSecDoorPos.x,psSecDoorPos.z,2.4,0.35,0x1e3a8a,3.2);
+const psSecFrame=new THREE.Mesh(new THREE.BoxGeometry(2.8,0.35,0.45),std({color:0xffd066,emissive:0xb45309,emissiveIntensity:0.5}));
+psSecFrame.position.set(psSecDoorPos.x,3.35,psSecDoorPos.z);scene.add(psSecFrame);
+const psSecDoorCol=[[2.4,3.4,0.4],psSecDoorPos.x,1.7,psSecDoorPos.z];
+statics.push(psSecDoorCol);
+// لوحة الاستقبال فوق الأرض
 {
-  const dkMat=std({color:0x3b2d22,roughness:.55}),chMat=std({color:0x1a202c,roughness:.6}),scMat=std({color:0x0f172a,emissive:0x2277cc,emissiveIntensity:0.9}),papMat=std({color:0xf8fafc,roughness:.9});
+  const [rc,rg]=canvas(384,96);rg.fillStyle='#0f2e6b';rg.fillRect(0,0,384,96);rg.strokeStyle='#ffd766';rg.lineWidth=6;rg.strokeRect(4,4,376,88);
+  rg.fillStyle='#fff';rg.font='bold 42px Arial';rg.textAlign='center';rg.textBaseline='middle';rg.direction='rtl';rg.fillText('الاستقبال • مدخل القسم',192,50);
+  const rSign=new THREE.Mesh(new THREE.PlaneGeometry(5.5,1.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rc),side:THREE.DoubleSide}));
+  rSign.position.set(PSX-2.0,3.2,PSZ-1.8);scene.add(rSign);
+}
+// بناء الطابق السفلي لقسم الشرطة تحت الأرض (y = -8)
+const PSBY=-8;
+{
+  // تم إزالة الصندوق السفلي الإضافي — مجسم police_station.glb نفسه هو القسم تحت الأرض بحجم 200
+  // المكاتب + الكمبيوترات + الكراسي + العساكر المستلمين تحت الأرض
+  const psUnderGroup=window.psUnderGroup=new THREE.Group();psUnderGroup.position.y=psBaseY;scene.add(psUnderGroup);
+  const dkMat=std({color:0x3b2d22,roughness:.55}),chMat=std({color:0x1a202c,roughness:.6}),scMat=std({color:0x0f172a,emissive:0x2277cc,emissiveIntensity:1.1}),papMat=std({color:0xf8fafc,roughness:.9});
   const addWorkstation=(dx,dz,rotY,hasCop=true)=>{
-    const wg=new THREE.Group();wg.position.set(dx,0,dz);wg.rotation.y=rotY;scene.add(wg);
-    const addB=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=!prefs.lowQ;b.receiveShadow=true;wg.add(b)};
-    addB(2.4,0.1,1.0,dkMat,0,0.82,0); // سطح المكتب
-    addB(0.12,0.82,0.9,dkMat,-1.08,0.41,0);addB(0.12,0.82,0.9,dkMat,1.08,0.41,0); // أرجل
-    addB(0.55,0.36,0.06,scMat,-0.4,1.08,0.08); // شاشة الكمبيوتر
-    addB(0.12,0.12,0.08,chMat,-0.4,0.88,0.08); // قاعدة الشاشة
-    addB(0.45,0.03,0.18,chMat,-0.35,0.89,-0.22); // لوحة مفاتيح
-    addB(0.32,0.04,0.4,papMat,0.55,0.89,-0.08); // أوراق ومحاضر
-    addB(0.56,0.52,0.56,chMat,0,0.46,-0.78); // كرسي العسكري
-    addB(0.56,0.58,0.1,chMat,0,0.92,-1.04); // مسند الكرسي
-    statics.push([[2.4,1.2,1.1],dx,0.6,dz]);
+    const wg=new THREE.Group();wg.position.set(dx,0,dz);wg.rotation.y=rotY;psUnderGroup.add(wg);
+    const addB=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;wg.add(b)};
+    addB(2.6,0.1,1.0,dkMat,0,0.82,0);
+    addB(0.12,0.82,0.9,dkMat,-1.18,0.41,0);addB(0.12,0.82,0.9,dkMat,1.18,0.41,0);
+    addB(0.6,0.38,0.06,scMat,-0.45,1.1,0.08);
+    addB(0.12,0.12,0.08,chMat,-0.45,0.88,0.08);
+    addB(0.45,0.03,0.18,chMat,-0.35,0.89,-0.22);
+    addB(0.32,0.04,0.4,papMat,0.58,0.89,-0.08);
+    addB(0.56,0.52,0.56,chMat,0,0.46,-0.78);
+    addB(0.56,0.58,0.1,chMat,0,0.92,-1.04);
     if(hasCop){
       const co=man(0x6b6a45,0x23304a,0x4c4b31);
-      co.position.set(dx-Math.sin(rotY)*1.05,0,dz-Math.cos(rotY)*1.05);
+      co.position.set(dx-Math.sin(rotY)*1.08,0,dz-Math.cos(rotY)*1.08);
       co.rotation.y=rotY;
+      psUnderGroup.add(co);
       psDutyOfficers.push(co);
     }
   };
-  addWorkstation(PSX+4.6,PSZ+0.8,-Math.PI/2,true);  // مكتب التحقيق (يمين)
-  addWorkstation(PSX-4.6,PSZ+0.8,Math.PI/2,true);   // مكتب البلاغات (يسار)
-  addWorkstation(PSX+0.8,PSZ-2.5,0,true);           // مكتب الضابط المناوب
-  // عسكري حراسة عند المدخل
+  addWorkstation(PSX-6.2,PSZ-2.0,0,true,PSBY);       // مكتب التحقيق
+  addWorkstation(PSX+0.2,PSZ-2.0,0,true,PSBY);       // مكتب العمليات
+  addWorkstation(PSX+6.2,PSZ-2.0,0,true,PSBY);       // مكتب الضابط المناوب
+  addWorkstation(PSX-5.2,PSZ+4.0,Math.PI/2,true,PSBY); // مكتب الملفات
+  // عسكري حراسة عند مدخل الاستقبال فوق الأرض
   const psGateCop=man(0x1e3a6e,0x162544,0x18253a);
   psGateCop.position.set(PSX-2.3,0,PSZ+4.7);psGateCop.rotation.y=0;
   psDutyOfficers.push(psGateCop);
+  // نقطة مضيئة للمصعد/الدرج داخل القبو
+  const upRing=new THREE.Mesh(new THREE.RingGeometry(1.1,1.6,24),new THREE.MeshBasicMaterial({color:0x60a5fa,side:THREE.DoubleSide}));
+  upRing.rotation.x=-Math.PI/2;upRing.position.set(psLiftUpPos.x,0.05,psLiftUpPos.z);psUnderGroup.add(upRing);
 }
 const psParked=new THREE.Group();{const box_=(w,h,d,col,y,z,x,e)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std({color:col,emissive:e||0,emissiveIntensity:1.5}));m.position.set(x||0,y,z||0);m.castShadow=true;psParked.add(m);return m};
 box_(2.1,.7,4.4,0xf2f2f2,.75);box_(2.14,.45,1.8,0x1f6b3a,.75);box_(1.8,.65,2.1,0x16202b,1.4,-.2);box_(1.85,.1,1.8,0xf2f2f2,1.76,-.2);for(const z of [-1.4,1.4])box_(2.3,.7,.8,0x0c0c0c,.4,z);
@@ -1407,19 +1439,29 @@ function applyLoadedModel(f){
   }else if(f==='gang.glb'){
     foes.forEach(o=>replaceCharVisual(o.g,'gang.glb'));
   }else if(f==='gang_car.glb'){
-    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i===0)replaceGroupVisual(o.c,'gang_car.glb',{targetLen:5.2,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
+    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i===0)replaceGroupVisual(o.c,'gang_car.glb',{targetLen:6.8,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
   }else if(f==='gang_member_car.glb'){
-    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:5.2,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
+    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:6.2,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
   }else if(f==='swat_car.glb'){
-    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:5.4,yOff:0,rotY:Math.PI,autoOrientCar:true},ch=>o.L.includes(ch)));
-    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:5.4,yOff:0,rotY:Math.PI,autoOrientCar:true});
+    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:6.6,yOff:0,rotY:Math.PI,autoOrientCar:true},ch=>o.L.includes(ch)));
+    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:6.6,yOff:0,rotY:Math.PI,autoOrientCar:true}).then(m=>{if(!m){psParked.children.forEach(ch=>ch.visible=true);note='تعذّر تحميل سيارة الشرطة (swat_car.glb)';noteT=6}});
   }else if(f==='police_station.glb'){
     loadGLB('police_station.glb').then(data=>{
-      const m=normalizeGLB(data.scene,{targetLen:22,yOff:0,rotY:0,autoOrientCar:false});
+      const m=normalizeGLB(data.scene,{targetLen:200,yOff:0,rotY:0,autoOrientCar:false});
       while(psModelGroup.children.length)psModelGroup.remove(psModelGroup.children[0]);
       psModelGroup.add(m);
-      psFallbackWalls.forEach(w=>w.visible=false);
-      note='تم تركيب مركز الشرطة الجديد!';noteT=4;
+      m.updateMatrixWorld(true);
+      const b=new THREE.Box3().setFromObject(m);
+      const h=Math.max(8,b.max.y-b.min.y);
+      // ندفن سقف المبنى بالكامل تحت سطح الأرض (y <= -2) عشان ما يطلع أي جزء أو زنزانة فوق الأرض!
+      const newY=-(h+2);
+      const dy=newY-psBaseY;
+      psBaseY=newY;
+      psModelGroup.position.y=psBaseY;
+      // مزامنة ارتفاع المكاتب والعساكر ونقطة الصعود مع أرضية المبنى تحت الأرض
+      if(window.psUnderGroup)window.psUnderGroup.position.y=psBaseY;
+      if(inPsBasement)me.position.y=psBaseY;
+      note='تم تركيب مركز الشرطة (200) بالكامل تحت الأرض!';noteT=4;
     }).catch(e=>{note='خطأ مركز الشرطة: '+(e&&e.message||e);noteT=8});
   }
 }
@@ -1945,7 +1987,22 @@ if(!job?.helping&&Math.hypot(P.x-BX,P.z-18)<25)crew.forEach((f,i)=>{const q=f.g.
 if(bank.step===2){bank.t+=dt;if(!inBank||Math.hypot(me_.x-BX,me_.z-22.5)>2.6){bank.step=1;note='وقف الدريل، ابق جنب الخزنة';noteT=2}else{note='الدريل '+Math.floor(bank.t/8*100)+'%';noteT=.2;if(bank.t>=8)bank.step=3}}
 if(bank.step===4){bank.t+=dt;if(bank.t>180&&!inBank){bank.step=0;vdoor.visible=true;statics.push(vdoor.st)}}
 const near=(x,z,r)=>foot&&Math.hypot(me_.x-x,me_.z-z)<r;let a=null;
-if(near(psDesk.x,psDesk.z,3.4))a=['مكتب مركز الشرطة',openPoliceDesk];
+if(inPsBasement&&near(psLiftUpPos.x,psLiftUpPos.z,3.0)){
+  a=['⬆ اصعد للاستقبال',()=>{inPsBasement=false;me.position.y=0;note='صعدت للاستقبال فوق الأرض';noteT=2.5}];
+}else if(!inPsBasement&&near(psSecDoorPos.x,psSecDoorPos.z,3.4)){
+  if(!psDoorOpen){
+    a=[hasPoliceKey||hasDoorBreacher?'🔓 افتح باب القسم':'🔒 مقفل (تحتاج مفتاح قسم أو كاسر أبواب)',()=>{
+      if(hasPoliceKey||hasDoorBreacher){
+        psDoorOpen=true;psSecDoorMesh.visible=false;
+        const ci=statics.indexOf(psSecDoorCol);if(ci>=0)statics.splice(ci,1);
+        inPsBasement=true;me.position.y=psBaseY;
+        note=hasPoliceKey?'تم فتح الباب بمفتاح القسم — نزلت تحت الأرض!':'تم كسر الباب بكاسر الأبواب — نزلت تحت الأرض!';noteT=4;
+      }else{note='الباب مقفل! تحتاج «مفتاح قسم» أو اشترِ «كاسر أبواب» من محل الأسلحة';noteT=4}
+    }];
+  }else{
+    a=['⬇ انزل للقسم تحت الأرض',()=>{inPsBasement=true;me.position.y=psBaseY;note='دخلت القسم تحت الأرض';noteT=2.5}];
+  }
+}else if(near(psDesk.x,psDesk.z,3.4))a=['مكتب مركز الشرطة',openPoliceDesk];
 else if(near(psLock.x,psLock.z,3.2))a=['خزانة الملابس',openLocker];
 else if(near(psParked.position.x,psParked.position.z,4))a=['خذ سيارة الشرطة',takePoliceCar];
 const canRobBank=(job&&job!=='police')||story.stage===12;
@@ -2281,7 +2338,7 @@ carH=Math.atan2(fx,fz);if(V)city(dt);tick(dt,!onFoot&&driftInput&&sp>10);
 const p=foot?me.position:car.position,a=foot?me.rotation.y:Math.atan2(fx,fz),ind=foot&&inHouse();
 const yaw2=foot?camYaw:a+(camYaw-carH),dist=ind?4.0:foot?7:13,el=ind?Math.min(camPitch,0.32):camPitch;
 if(!foot&&!look){camYaw+=Math.atan2(Math.sin(carH-camYaw),Math.cos(carH-camYaw))*Math.min(1,dt*2);camPitch+=(.38-camPitch)*Math.min(1,dt*2)}
-const h=dist*Math.cos(el),target=new THREE.Vector3(p.x-Math.sin(yaw2)*h,ind?2.35:1.5+dist*Math.sin(el),p.z-Math.cos(yaw2)*h);
+const baseY=foot?me.position.y:0,h=dist*Math.cos(el),target=new THREE.Vector3(p.x-Math.sin(yaw2)*h,baseY+(ind?2.35:1.5+dist*Math.sin(el)),p.z-Math.cos(yaw2)*h);
 const targetFov=aim?(gun===3?34:48):(foot?65:65+Math.min(13,sp*.34));
 cam.fov+=(targetFov-cam.fov)*Math.min(1,dt*8);cam.updateProjectionMatrix();
 if(aim&&gun>=0){
