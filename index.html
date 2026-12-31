@@ -265,13 +265,13 @@ const CAR_CATALOG=[
 ];
 const activeMixers=[];
 const glbPending=new Set(),glbProg=new Map();
-function loadGLB(file,timeoutMs=35000,retries=1){
+function loadGLB(file,timeoutMs=0,retries=1){
   if(!gltfLoader)return Promise.reject(new Error('GLTFLoader غير متوفر'));
   if(glbCache.has(file))return glbCache.get(file);
   glbPending.add(file);
   const ctrl=typeof AbortController==='function'?new AbortController():null;
   const p=(async()=>{
-    const timer=setTimeout(()=>{if(ctrl)ctrl.abort()},timeoutMs);
+    const timer=timeoutMs>0?setTimeout(()=>{if(ctrl)ctrl.abort()},timeoutMs):null;
     let noRetry=false;
     try{
       const res=await fetch('models/'+file,ctrl?{signal:ctrl.signal}:undefined);
