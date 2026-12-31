@@ -249,7 +249,7 @@ const CAR_CATALOG=[
 ];
 const activeMixers=[];
 const glbPending=new Set();
-function loadGLB(file,timeoutMs=25000){
+function loadGLB(file,timeoutMs=60000,retries=1){
   if(!gltfLoader)return Promise.reject(new Error('GLTFLoader غير متوفر'));
   if(glbCache.has(file))return glbCache.get(file);
   glbPending.add(file);
@@ -273,11 +273,15 @@ function loadGLB(file,timeoutMs=25000){
       });
     }catch(err){
       clearTimeout(timer);
+      glbCache.delete(file);
+      if(retries>0){
+        glbPending.delete(file);
+        return loadGLB(file,timeoutMs,retries-1);
+      }
       glbFail++;
       const msg=(err&&err.name==='AbortError')?'انتهت المهلة (ملف ثقيل)':((err&&err.message)?err.message:'تعذّر التحميل');
       lastGlbErr=file+': '+msg;
       console.warn('GLB load failed:',file,err);
-      glbCache.delete(file);
       throw err;
     }finally{
       glbPending.delete(file);
@@ -493,24 +497,7 @@ scene.environment=env;
 const car=new THREE.Group(),wheels=[];
 function part(geo,mat,x,y,z,to){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;(to||car).add(m);return m}
 const paint=rim(0x9c1216,.2),black=rim(0x101010,.7),glassM=rim(0x0b1219,.05),chrome=rim(0xd8dce0,.15);
-paint.metalness=.45;glassM.metalness=.9;chrome.metalness=1;[paint,glassM,chrome].forEach(m=>{m.envMap=env;m.envMapIntensity=.9});
-function side(pts,width,mat,bevel){const sh=new THREE.Shape();pts.forEach((p,i)=>p.length>2?sh.quadraticCurveTo(p[0],p[1],p[2],p[3]):i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
-const g=new THREE.ExtrudeGeometry(sh,{depth:width,bevelThickness:bevel,bevelSize:bevel,bevelSegments:4,curveSegments:14});g.rotateY(-Math.PI/2);g.translate(width/2,0,0);return part(g,mat,0,0,0)}
-side([[-2.4,-.35],[-1.9,-.38],[-1.9,.28,-1.38,.28],[-.84,.28,-.84,-.38],[.96,-.38],[.96,.28,1.5,.28],[2.04,.28,2.04,-.38],[2.5,-.34],[2.58,.1,2.4,.2],[.7,.34],[-1.55,.34],[-2.35,.44,-2.5,.2]],1.9,paint,.12);
-side([[-1.5,.4],[-.85,.82,-.55,.84],[.05,.83],[.7,.38]],1.6,glassM,.08);
-side([[-.95,.8],[-.6,.93,.1,.86],[.06,.82],[-.6,.89,-.9,.78]],1.64,paint,.05);
-part(new THREE.BoxGeometry(.6,.16,.8),black,0,.5,1.4);for(const x of [-.25,.25])part(new THREE.BoxGeometry(.22,.02,1.5),black,x,.52,-.15+2.1);
-const wing=part(new THREE.BoxGeometry(2,.08,.35),black,0,.62,-2.25);
-for(const x of [-.89,.89]){part(new THREE.BoxGeometry(.04,.56,.09),paint,x*.95,.7,-.15);part(new THREE.BoxGeometry(.3,.16,.18),paint,x*1.27,.52,.8);
-part(new THREE.BoxGeometry(.03,.04,.22),chrome,x*1.17,.22,-.05);part(new THREE.BoxGeometry(.03,.09,1.6),black,x*1.17,-.25,0)}
-part(new THREE.BoxGeometry(1.1,.22,.06),black,0,-.05,2.47);for(const y of [-.11,-.05,.01])part(new THREE.BoxGeometry(1.05,.018,.03),chrome,0,y,2.5);
-part(new THREE.BoxGeometry(.6,.16,.03),std({color:0xf5f5f5}),0,-.02,-2.47);
-for(const x of [-.66,.66]){part(new THREE.BoxGeometry(.5,.14,.08),std({color:0x660000,emissive:0xff1515,emissiveIntensity:1.3}),x,.17,-2.43);
-part(new THREE.BoxGeometry(.48,.13,.08),std({color:0xffffff,emissive:0xfff0c0,emissiveIntensity:1.1}),x,.08,2.42);
-part(new THREE.CylinderGeometry(.07,.07,.2,12).rotateX(Math.PI/2),chrome,x*.8,-.33,-2.4)}
-const tyre=new THREE.CylinderGeometry(.44,.44,.34,24).rotateZ(Math.PI/2),disc=new THREE.CylinderGeometry(.29,.29,.36,24).rotateZ(Math.PI/2),cap=new THREE.CylinderGeometry(.08,.08,.4,10).rotateZ(Math.PI/2),spoke=new THREE.BoxGeometry(.38,.52,.06);
-[[-1.08,1.5],[1.08,1.5],[-1.08,-1.36],[1.08,-1.36]].forEach(p=>{const hub=new THREE.Group(),spin=new THREE.Group();hub.position.set(p[0],-.28,p[1]);hub.add(spin);car.add(hub);
-part(tyre,black,0,0,0,spin);part(disc,black,0,0,0,spin);for(let i=0;i<5;i++)part(spoke,chrome,0,0,0,spin).rotation.x=i*Math.PI/5;part(cap,chrome,0,0,0,spin);wheels.push({hub,spin,front:p[1]>0})});
+const wing={visible:false}; // تم حذف مجسم السيارة القديمة بالكامل — يتم تركيب car_0.glb..car_4.glb فقط
 const cao=aoPatch(2.4,4.6);cao.position.y=-.64;car.add(cao);scene.add(car);
 car.position.set(0,.75,75);car.rotation.y=Math.PI;
 
@@ -1029,14 +1016,21 @@ async function loadAllModels(){
     if(barEl)barEl.style.width=Math.min(99,Math.round(78+done/files.length*21))+'%';
   };
   updateTxt();
-  const allP=Promise.allSettled(files.map(f=>loadGLB(f).then(()=>{applyLoadedModel(f)}).catch(()=>null).finally(()=>{
+  const runOne=f=>loadGLB(f).then(()=>{applyLoadedModel(f)}).catch(()=>null).finally(()=>{
     done++;
     updateTxt();
     if(done>=files.length){
       if(glbFail>0&&glbOk===0){note='فشل تحميل المجسمات: '+lastGlbErr;noteT=10}
       else if(glbOk>0){note='تم تحميل '+glbOk+' مجسم'+(glbFail?' (تعذّر '+glbFail+' • '+lastGlbErr+')':'');noteT=7}
     }
-  })));
+  });
+  const prio=files.slice(0,3),rest=files.slice(3);
+  const allP=(async()=>{
+    await Promise.allSettled(prio.map(runOne));
+    for(let i=0;i<rest.length;i+=2){
+      await Promise.allSettled(rest.slice(i,i+2).map(runOne));
+    }
+  })();
   await Promise.race([allP,skipP,new Promise(res=>setTimeout(res,10000))]);
   if(done<files.length){
     const rem=[...glbPending].join('، ');
