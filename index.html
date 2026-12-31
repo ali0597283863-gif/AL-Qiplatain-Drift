@@ -93,6 +93,9 @@ canvas{touch-action:none;display:block}
   #W{width:122px;height:122px;bottom:14px}
   #X{left:148px;bottom:14px;font-size:14px;padding:7px 14px}
   #I{left:148px;bottom:62px;font-size:13px;padding:6px 12px}
+  #F{right:18px;bottom:18px;font-size:14px;padding:10px 18px}
+  #A{right:112px;bottom:18px;font-size:13px;padding:9px 14px}
+  #S{right:18px;bottom:70px;font-size:12.5px;padding:7px 12px}
   .smCard{padding:14px 16px}.smTitle{font-size:18px}.smText{font-size:13.5px;line-height:1.6}
 }
 </style></head><body>
@@ -116,6 +119,7 @@ canvas{touch-action:none;display:block}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
@@ -243,11 +247,12 @@ const CAR_CATALOG=[
   {idx:3,file:'car_3.glb',name:'سيارة المعرض 3',cost:0},
   {idx:4,file:'car_4.glb',name:'سيارة المعرض 4',cost:0}
 ];
+const activeMixers=[];
 function loadGLB(file){
   if(!gltfLoader)return Promise.reject(new Error('GLTFLoader غير متوفر'));
   if(glbCache.has(file))return glbCache.get(file);
   const p=new Promise((resolve,reject)=>{
-    gltfLoader.load('models/'+file,gltf=>{glbOk++;resolve(gltf.scene)},undefined,err=>{
+    gltfLoader.load('models/'+file,gltf=>{glbOk++;resolve({scene:gltf.scene,animations:gltf.animations||[]})},undefined,err=>{
       glbFail++;
       const msg=(err&&err.message)?err.message:'تعذّر التحميل';
       lastGlbErr=file+': '+msg;
@@ -258,11 +263,36 @@ function loadGLB(file){
   glbCache.set(file,p);
   return p;
 }
-function normalizeGLB(raw,opts={}){
+function relaxTPose(model){
+  // إنزال الذراعين تلقائياً إذا كان المجسم جامداً على شكل حرف T
+  model.traverse(n=>{
+    if(!n.isBone&&n.type!=='Object3D')return;
+    const nm=(n.name||'').toLowerCase();
+    if(/leftarm|left_arm|l_upperarm|upperarm_l|arm_l/.test(nm)&&!/fore|lower/.test(nm)){
+      if(Math.abs(n.rotation.z)<0.35&&Math.abs(n.rotation.x)<0.35)n.rotation.z=-1.05;
+    }else if(/rightarm|right_arm|r_upperarm|upperarm_r|arm_r/.test(nm)&&!/fore|lower/.test(nm)){
+      if(Math.abs(n.rotation.z)<0.35&&Math.abs(n.rotation.x)<0.35)n.rotation.z=1.05;
+    }
+  });
+}
+function normalizeGLB(rawScene,opts={}){
   const root=new THREE.Group();
-  const model=raw.clone(true);
+  const model=(opts.isChar&&THREE.SkeletonUtils&&typeof THREE.SkeletonUtils.clone==='function')
+    ?THREE.SkeletonUtils.clone(rawScene)
+    :rawScene.clone(true);
   model.updateMatrixWorld(true);
-  const box=new THREE.Box3().setFromObject(model);
+  // حساب الأبعاد من الـ Meshes الحقيقية فقط (تجنّب العظام المخفية)
+  const box=new THREE.Box3();
+  model.traverse(n=>{
+    if(n.isMesh&&n.geometry){
+      n.geometry.computeBoundingBox();
+      if(n.geometry.boundingBox){
+        const mb=n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld);
+        box.union(mb);
+      }
+    }
+  });
+  if(box.isEmpty())box.setFromObject(model);
   const size=new THREE.Vector3(),center=new THREE.Vector3();
   box.getSize(size);box.getCenter(center);
   let s=1;
@@ -274,7 +304,6 @@ function normalizeGLB(raw,opts={}){
   model.scale.multiplyScalar(s);
   model.position.set(-center.x*s,-box.min.y*s+(opts.yOff||0),-center.z*s);
   if(opts.rotY)root.rotation.y=opts.rotY;
-  // إذا كان عرض المجسم أكبر من طوله على محور Z، نلفّه 90 درجة ليكون وجهه للأمام
   if(opts.autoOrientCar&&size.x>size.z*1.15){
     root.rotation.y+=Math.PI/2;
   }
@@ -282,21 +311,31 @@ function normalizeGLB(raw,opts={}){
     if(n.isMesh){
       n.castShadow=!prefs.lowQ;
       n.receiveShadow=true;
+      n.frustumCulled=false;
+      if(n.material){
+        const mats=Array.isArray(n.material)?n.material:[n.material];
+        mats.forEach(m=>{
+          if(m.isMeshStandardMaterial){
+            if(m.metalness>0.85&&opts.isChar)m.metalness=0.2;
+            m.envMapIntensity=opts.isChar?0.9:1.1;
+            m.needsUpdate=true;
+          }
+        });
+      }
     }
   });
   root.add(model);
+  root.userData.innerModel=model;
   return root;
 }
 function replaceGroupVisual(group,file,opts,keepFn){
-  return loadGLB(file).then(raw=>{
-    const model=normalizeGLB(raw,opts);
-    // إخفاء المجسمات الهندسية القديمة فقط بعد نجاح التحميل
+  return loadGLB(file).then(data=>{
+    const model=normalizeGLB(data.scene,opts);
     group.children.forEach(ch=>{
       if(ch.userData&&ch.userData.isGLB)return;
       if(keepFn&&keepFn(ch))return;
       ch.visible=false;
     });
-    // إزالة أي مجسم GLB سابق إذا وجد
     for(let i=group.children.length-1;i>=0;i--){
       if(group.children[i].userData&&group.children[i].userData.isGLB)group.remove(group.children[i]);
     }
@@ -306,8 +345,9 @@ function replaceGroupVisual(group,file,opts,keepFn){
   }).catch(()=>{return null});
 }
 function replaceCharVisual(g,file){
-  return loadGLB(file).then(raw=>{
-    const model=normalizeGLB(raw,{targetH:1.95});
+  return loadGLB(file).then(data=>{
+    const model=normalizeGLB(data.scene,{targetH:2.15,isChar:true});
+    const inner=model.userData.innerModel;
     const hbGrp=g.userData&&g.userData.hbGrp;
     g.children.forEach(ch=>{
       if(ch===hbGrp||(ch.userData&&ch.userData.isGLB))return;
@@ -319,6 +359,26 @@ function replaceCharVisual(g,file){
     model.userData.isGLB=true;
     g.add(model);
     g.userData.hasGLB=true;
+    g.userData.glbModel=model;
+    g.userData.walkAction=null;
+    g.userData.idleAction=null;
+    // ربط أنميشن المشي الحقيقي إن كان موجوداً داخل الملف
+    if(data.animations&&data.animations.length>0){
+      const mixer=new THREE.AnimationMixer(inner);
+      const walkClip=data.animations.find(a=>/walk|run|move|jog/i.test(a.name))||data.animations[0];
+      const idleClip=data.animations.find(a=>/idle|stand|breath/i.test(a.name))||null;
+      const wa=mixer.clipAction(walkClip);
+      g.userData.mixer=mixer;
+      g.userData.walkAction=wa;
+      if(idleClip){
+        const ia=mixer.clipAction(idleClip);ia.play();g.userData.idleAction=ia;
+      }else{
+        wa.play();
+      }
+      activeMixers.push({mixer,g});
+    }else{
+      relaxTPose(inner);
+    }
     return model;
   }).catch(()=>{return null});
 }
@@ -407,6 +467,7 @@ const pm=new THREE.PMREMGenerator(ren),es=new THREE.Scene();
 const [sk,sg]=canvas(16,128),gr=sg.createLinearGradient(0,0,0,128);[[0,'#5f8fd0'],[.48,'#f4efe6'],[.52,'#8d7a62'],[1,'#3a3128']].forEach(a=>gr.addColorStop(...a));sg.fillStyle=gr;sg.fillRect(0,0,16,128);
 es.add(new THREE.Mesh(new THREE.SphereGeometry(50,24,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sk),side:THREE.BackSide})));
 const env=pm.fromScene(es).texture;
+scene.environment=env;
 const car=new THREE.Group(),wheels=[];
 function part(geo,mat,x,y,z,to){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;(to||car).add(m);return m}
 const paint=rim(0x9c1216,.2),black=rim(0x101010,.7),glassM=rim(0x0b1219,.05),chrome=rim(0xd8dce0,.15);
@@ -544,7 +605,27 @@ add(new THREE.SphereGeometry(.245,16,8,0,7,0,1.25),head,0,1.98,-.01);add(new THR
 add(new THREE.TorusGeometry(.19,.03,6,20),0x111111,0,2.13,-.01).rotation.x=Math.PI/2;
 g.userData={gun:add(new THREE.BoxGeometry(.09,.45,.12),0x111111,0,-.9,.04,arms[0]),torso,baseColor:thobe};
 Object.assign(g.userData,{legs,arms,t:0});scene.add(g);return g}
-function walk(g,moving,dt,aim){const u=g.userData;if(!u||u.hasGLB)return;u.t+=moving?dt*9:0;const a=moving?Math.sin(u.t)*.6:0;u.legs[0].rotation.x=a;u.legs[1].rotation.x=-a;u.arms[0].rotation.x=aim?-1.57:-a;u.arms[1].rotation.x=aim?-1.35:a;u.arms[1].rotation.z=aim?-.55:0}
+function walk(g,moving,dt,aim){
+  const u=g.userData;if(!u)return;
+  if(u.hasGLB){
+    if(u.mixer){
+      u.mixer.update(dt*(moving?1.15:0.45));
+      if(u.idleAction&&u.walkAction){
+        if(moving){u.idleAction.fadeOut(.15);u.walkAction.fadeIn(.15).play()}
+        else{u.walkAction.fadeOut(.15);u.idleAction.fadeIn(.15).play()}
+      }
+    }else if(u.glbModel){
+      // حركة مشي خفيفة وطبيعية لو المجسم ما فيه أنميشن مدمج
+      u.t+=moving?dt*10:0;
+      u.glbModel.position.y=moving?Math.abs(Math.sin(u.t))*.12:0;
+      u.glbModel.rotation.z=moving?Math.sin(u.t)*.045:0;
+      u.glbModel.rotation.x=moving?.05:0;
+    }
+    return;
+  }
+  u.t+=moving?dt*9:0;const a=moving?Math.sin(u.t)*.6:0;
+  u.legs[0].rotation.x=a;u.legs[1].rotation.x=-a;u.arms[0].rotation.x=aim?-1.57:-a;u.arms[1].rotation.x=aim?-1.35:a;u.arms[1].rotation.z=aim?-.55:0
+}
 
 // شريط صحة مشترك للأعداء (يظهر فقط عند الإصابة)
 const hpBgGeo=new THREE.PlaneGeometry(.95,.14),hpBgMat=new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false});
@@ -594,11 +675,25 @@ function openShop(){const sh=shopNow;if(!sh)return;shopEl.innerHTML='<b>'+sh.n+'
 const btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;shopEl.appendChild(b)};
 sh.it.forEach(it=>btn(it[0]+' - '+it[1]+' ريال',()=>{if(money>=it[1]){money-=it[1];it[2]();openShop()}}));btn('اطلع',()=>shopEl.style.display='none');shopEl.style.display='flex'}
 $('E').onclick=openShop;
-$('X').onclick=()=>{if(!V)return;const p=car.position;
-if(!foot){const r=new THREE.Vector3(2.4,0,0).applyQuaternion(car.quaternion);let x=p.x+r.x,z=p.z+r.z;if(blocked(x,z,.5)){x=p.x-r.x;z=p.z-r.z}
-foot=true;camYaw=carH;camPitch=.35;me.position.set(x,0,z);me.rotation.y=carH;me.visible=true}
-else if(Math.hypot(me.position.x-p.x,me.position.z-p.z)<6){foot=false;me.visible=false}
-else {note='قرّب من سيارتك';noteT=2}};
+const carTrans={active:false,mode:'exit',t:0,dur:.55,from:new THREE.Vector3(),to:new THREE.Vector3()};
+$('X').onclick=()=>{if(!V||carTrans.active)return;const p=car.position;
+if(!foot){
+  const r=new THREE.Vector3(2.4,0,0).applyQuaternion(car.quaternion);
+  let x=p.x+r.x,z=p.z+r.z;
+  let doorX=p.x+r.x*.45,doorZ=p.z+r.z*.45;
+  if(blocked(x,z,.5)){x=p.x-r.x;z=p.z-r.z;doorX=p.x-r.x*.45;doorZ=p.z-r.z*.45}
+  snd(.38,.14,380);
+  carTrans.active=true;carTrans.mode='exit';carTrans.t=0;carTrans.dur=.55;
+  carTrans.from.set(doorX,0,doorZ);carTrans.to.set(x,0,z);
+  me.position.copy(carTrans.from);me.rotation.y=Math.atan2(x-doorX,z-doorZ);me.visible=true;
+  camYaw=carH;camPitch=.32;foot=true;
+}else if(Math.hypot(me.position.x-p.x,me.position.z-p.z)<6){
+  const r=new THREE.Vector3(1.1,0,0).applyQuaternion(car.quaternion);
+  snd(.35,.13,440);
+  carTrans.active=true;carTrans.mode='enter';carTrans.t=0;carTrans.dur=.45;
+  carTrans.from.copy(me.position);carTrans.to.set(p.x+r.x,0,p.z+r.z);
+  me.rotation.y=Math.atan2(carTrans.to.x-carTrans.from.x,carTrans.to.z-carTrans.from.z);
+}else{note='قرّب من سيارتك';noteT=2}};
 
 // =========================================================================
 // 6) تجمّع خطوط الرصاص والوميض (بدون تسريب ذاكرة)
@@ -802,7 +897,7 @@ let job=null,mission=null,hostage=null,wanted=false,pay=60,drill=false,c4=0;
 function skin(t,h,pants,glbFile){const p=me.position.clone(),r=me.rotation.y,v=me.visible;scene.remove(me);me=man(t,h,pants);me.position.copy(p);me.rotation.y=r;me.visible=v;setGun(gun);if(glbFile)replaceCharVisual(me,glbFile)}
 const bar=new THREE.Group();[[-.4,0xff0000],[.4,0x0040ff]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.18,.3),std({color:a[1],emissive:a[1],emissiveIntensity:1.5}));m.position.x=a[0];bar.add(m)});bar.position.set(0,1.15,-.2);bar.visible=false;car.add(bar);
 const pStripe=new THREE.Mesh(new THREE.BoxGeometry(2.16,.28,1.8),std({color:0x1f6b3a,roughness:.35,metalness:.25}));pStripe.position.set(0,.02,0);pStripe.visible=false;car.add(pStripe);
-function quit(){if(job&&job!=='police'){job.helping=false;sendHome(job)}job=null;bar.visible=false;pStripe.visible=false;paint.color.setHex(0x9c1216);skin(0xf4f4f4,0xd03030,0xf4f4f4)}
+function quit(){if(job&&job!=='police'){job.helping=false;sendHome(job)}job=null;bar.visible=false;pStripe.visible=false;paint.color.setHex(0x9c1216);skin(0xf4f4f4,0xd03030,0xf4f4f4,'civ1.glb')}
 function joinPolice(){job='police';pay=60;mission=null;bar.visible=true;pStripe.visible=true;paint.color.setHex(0xf2f2f2);skin(0x6b6a45,0x23304a,0x4c4b31,'cop.glb');note='صرت شرطي، راتبك 200 كل دقيقة';noteT=4}
 function joinGang(G){job=G;bar.visible=false;pStripe.visible=false;G.hot=false;foes.forEach(f=>{if(f.G===G)f.angry=0});paint.color.setHex(G.c);skin(G.t,G.h,0x222222,'gang.glb');note='انضميت إلى '+G.n;noteT=4}
 
@@ -849,9 +944,20 @@ opts.push(['البس ملابس الشرطة',openLocker]);opts.push(['خذ سي
 dialog('مركز الشرطة','أهلاً بك في مكتب الضابط',opts)}
 
 // تحميل مجسمات GLB تلقائياً في الخلفية بدون تعطيل تشغيل اللعبة
-function loadAllModels(){
-  // سيارة اللاعب (car_0 = البداية، أو آخر سيارة اختارها من المعرض)
-  applyPlayerCarModel(prefs.carIdx||0);
+async function loadAllModels(){
+  const files=['car_0.glb','cop.glb','civ1.glb','civ2.glb','civ3.glb','gang.glb','gang_car.glb','gang_member_car.glb','swat_car.glb'];
+  let done=0;
+  const txt=$('loadText'),barEl=$('loadBar');
+  if(txt)txt.textContent='جاري تحميل الشخصيات والسيارات (0 / '+files.length+')...';
+  await Promise.allSettled(files.map(f=>loadGLB(f).catch(()=>null).finally(()=>{
+    done++;
+    if(txt)txt.textContent='جاري تحميل الشخصيات والسيارات ('+done+' / '+files.length+')...';
+    if(barEl)barEl.style.width=Math.min(99,Math.round(78+done/files.length*21))+'%';
+  })));
+  // تركيب سيارة اللاعب (car_0 = البداية، أو آخر سيارة اختارها)
+  await applyPlayerCarModel(prefs.carIdx||0);
+  // تركيب شخصية اللاعب الافتراضية (بدل الشكل القديم)
+  replaceCharVisual(me,'civ1.glb');
   // شخصية العسكري (cop.glb)
   replaceCharVisual(psOfficer,'cop.glb');
   cops.forEach(c=>replaceCharVisual(c.g,'cop.glb'));
@@ -867,10 +973,8 @@ function loadAllModels(){
   // سيارات الشرطة / السوات (swat_car.glb) مع إبقاء السفتي
   patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true},ch=>o.L.includes(ch)));
   replaceGroupVisual(psParked,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true});
-  setTimeout(()=>{
-    if(glbFail>0&&glbOk===0){note='فشل تحميل المجسمات: '+lastGlbErr;noteT=10}
-    else if(glbOk>0){note='تم تحميل '+glbOk+' مجسم'+(glbFail?' (تعذّر '+glbFail+')':'');noteT=5}
-  },4500);
+  if(glbFail>0&&glbOk===0){note='فشل تحميل المجسمات: '+lastGlbErr;noteT=10}
+  else if(glbOk>0){note='تم تحميل '+glbOk+' مجسم'+(glbFail?' (تعذّر '+glbFail+')':'');noteT=4}
 }
 
 // =========================================================================
@@ -1519,7 +1623,18 @@ cool-=dt;if(reload>0){reload-=dt;if(reload<=0)clip=Math.min(guns[gun].mag,ammo)}
 if(hitMarkT>0){hitMarkT-=dt;$('hitmark').style.opacity=1}else $('hitmark').style.opacity=0;
 updateTracers(dt);
 
-if(foot&&!story.modalOpen){const p=me.position,mx=jx||(key.R||0)-(key.L||0),my=jy||(key.B||0)-(key.G||0),mag=Math.min(1,Math.hypot(mx,my));
+if(carTrans.active){
+  carTrans.t+=dt;
+  const k=Math.min(1,carTrans.t/carTrans.dur);
+  const ease=1-Math.pow(1-k,3);
+  me.position.lerpVectors(carTrans.from,carTrans.to,ease);
+  walk(me,true,dt,false);
+  if(k>=1){
+    carTrans.active=false;
+    if(carTrans.mode==='enter'){foot=false;me.visible=false}
+    else me.rotation.y=carH;
+  }
+}else if(foot&&!story.modalOpen){const p=me.position,mx=jx||(key.R||0)-(key.L||0),my=jy||(key.B||0)-(key.G||0),mag=Math.min(1,Math.hypot(mx,my));
 if(mag>.15){const a=camYaw+Math.atan2(-mx,-my),go=6*mag*dt,nx=p.x+Math.sin(a)*go,nz=p.z+Math.cos(a)*go;me.rotation.y=a;if(!blocked(nx,p.z,.4))p.x=nx;if(!blocked(p.x,nz,.4))p.z=nz}
 walk(me,mag>.15,dt,aim||firing||cool>-.6);if(firing&&gun===1)fire()}
 let loot=null,where='';
@@ -1658,7 +1773,7 @@ cb=make(shape(2,1.4,4.2),0,.75,75,true,s=>{s.mOverrideMassProperties=Jolt.EOverr
 gangs.forEach(G=>G.cars.forEach(o=>{const p=o.c.position;o.b=make(shape(2.4,2,4.6),p.x,1,p.z,false);moveBody(o)}));
 mkDoor=d=>make(shape(d.w,4,d.d),d.x,2,d.z,false);gangs.forEach(closeDoor);
 V=new Jolt.Vec3(0,0,0);
-loadAllModels();
+await loadAllModels();
 $('loadBar').style.width='100%';
 const ld=$('loader');if(ld){ld.style.opacity='0';setTimeout(()=>ld.style.display='none',360)}
 showPathSelector();
