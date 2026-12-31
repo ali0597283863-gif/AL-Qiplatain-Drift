@@ -247,25 +247,44 @@ const CAR_CATALOG=[
   {idx:4,file:'car_4.glb',name:'سيارة المعرض 4',cost:0}
 ];
 const activeMixers=[];
-const glbPending=new Set();
-function loadGLB(file,timeoutMs=60000,retries=1){
+const glbPending=new Set(),glbProg=new Map();
+function loadGLB(file,timeoutMs=35000,retries=1){
   if(!gltfLoader)return Promise.reject(new Error('GLTFLoader غير متوفر'));
   if(glbCache.has(file))return glbCache.get(file);
   glbPending.add(file);
   const ctrl=typeof AbortController==='function'?new AbortController():null;
   const p=(async()=>{
     const timer=setTimeout(()=>{if(ctrl)ctrl.abort()},timeoutMs);
+    let noRetry=false;
     try{
       const res=await fetch('models/'+file,ctrl?{signal:ctrl.signal}:undefined);
-      clearTimeout(timer);
-      if(!res.ok)throw new Error(res.status===404?'HTTP 404 غير موجود':'HTTP '+res.status);
-      const buf=await res.arrayBuffer();
-      if(buf.byteLength<100)throw new Error('ملف فارغ ('+buf.byteLength+' بايت)');
+      if(!res.ok){noRetry=true;throw new Error(res.status===404?'HTTP 404 غير موجود':'HTTP '+res.status)}
+      const total=+res.headers.get('content-length')||0;
+      let buf;
+      if(res.body&&res.body.getReader){
+        const r=res.body.getReader(),chunks=[];let got=0;
+        while(true){
+          const {done,value}=await r.read();
+          if(done)break;
+          chunks.push(value);got+=value.byteLength;
+          glbProg.set(file,(got/1048576).toFixed(1)+(total?'/'+(total/1048576).toFixed(1):'')+'MB');
+          if(window.__updLoadTxt)window.__updLoadTxt();
+        }
+        clearTimeout(timer);
+        const out=new Uint8Array(got);let off=0;
+        chunks.forEach(c=>{out.set(c,off);off+=c.byteLength});
+        buf=out.buffer;
+      }else{
+        buf=await res.arrayBuffer();
+        clearTimeout(timer);
+      }
+      if(buf.byteLength<100){noRetry=true;throw new Error('ملف فارغ ('+buf.byteLength+' بايت)')}
       return await new Promise((resolve,reject)=>{
         gltfLoader.parse(buf,'models/',gltf=>{
           glbOk++;
           resolve({scene:gltf.scene,animations:gltf.animations||[]});
         },err=>{
+          noRetry=true;
           const m=(err&&err.message)?err.message:String(err||'خطأ في قراءة GLB');
           reject(new Error(m));
         });
@@ -273,9 +292,9 @@ function loadGLB(file,timeoutMs=60000,retries=1){
     }catch(err){
       clearTimeout(timer);
       glbCache.delete(file);
-      if(retries>0){
-        glbPending.delete(file);
-        return loadGLB(file,timeoutMs,retries-1);
+      if(!noRetry&&retries>0){
+        glbPending.delete(file);glbProg.delete(file);
+        return await loadGLB(file,timeoutMs,retries-1);
       }
       glbFail++;
       const msg=(err&&err.name==='AbortError')?'انتهت المهلة (ملف ثقيل)':((err&&err.message)?err.message:'تعذّر التحميل');
@@ -283,7 +302,7 @@ function loadGLB(file,timeoutMs=60000,retries=1){
       console.warn('GLB load failed:',file,err);
       throw err;
     }finally{
-      glbPending.delete(file);
+      glbPending.delete(file);glbProg.delete(file);
     }
   })();
   glbCache.set(file,p);
@@ -1403,10 +1422,11 @@ async function loadAllModels(){
   const txt=$('loadText'),barEl=$('loadBar');
   const updateTxt=()=>{
     if(!txt)return;
-    const rem=[...glbPending].slice(0,2).join('، ');
+    const rem=[...glbPending].slice(0,2).map(f=>f+(glbProg.has(f)?' '+glbProg.get(f):'')).join('، ');
     txt.textContent='جاري تحميل المجسمات ('+done+' / '+files.length+')'+(rem?' • '+rem:'');
     if(barEl)barEl.style.width=Math.min(99,Math.round(78+done/files.length*21))+'%';
   };
+  window.__updLoadTxt=updateTxt;
   updateTxt();
   const runOne=f=>loadGLB(f).then(()=>{applyLoadedModel(f)}).catch(()=>null).finally(()=>{
     done++;
