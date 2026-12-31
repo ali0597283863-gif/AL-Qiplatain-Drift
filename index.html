@@ -115,6 +115,7 @@ canvas{touch-action:none;display:block}
 <div id="rot">لفّ الجوال بالعرض ↻</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
@@ -228,7 +229,13 @@ scene.add(sun,sun.target);
 // محمّل المجسمات ثلاثية الأبعاد (GLB) مع كاش وحماية من الأخطاء
 // =========================================================================
 const gltfLoader=typeof THREE.GLTFLoader==='function'?new THREE.GLTFLoader():null;
+if(gltfLoader&&typeof THREE.DRACOLoader==='function'){
+  const draco=new THREE.DRACOLoader();
+  draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/');
+  gltfLoader.setDRACOLoader(draco);
+}
 const glbCache=new Map();
+let lastGlbErr='',glbOk=0,glbFail=0;
 const CAR_CATALOG=[
   {idx:0,file:'car_0.glb',name:'السيارة الأولى (البداية)',cost:0},
   {idx:1,file:'car_1.glb',name:'سيارة المعرض 1',cost:0},
@@ -237,10 +244,16 @@ const CAR_CATALOG=[
   {idx:4,file:'car_4.glb',name:'سيارة المعرض 4',cost:0}
 ];
 function loadGLB(file){
-  if(!gltfLoader)return Promise.reject(new Error('GLTFLoader missing'));
+  if(!gltfLoader)return Promise.reject(new Error('GLTFLoader غير متوفر'));
   if(glbCache.has(file))return glbCache.get(file);
   const p=new Promise((resolve,reject)=>{
-    gltfLoader.load('models/'+file,gltf=>resolve(gltf.scene),undefined,err=>reject(err));
+    gltfLoader.load('models/'+file,gltf=>{glbOk++;resolve(gltf.scene)},undefined,err=>{
+      glbFail++;
+      const msg=(err&&err.message)?err.message:'تعذّر التحميل';
+      lastGlbErr=file+': '+msg;
+      console.warn('GLB load failed:',file,err);
+      reject(err);
+    });
   });
   glbCache.set(file,p);
   return p;
@@ -505,7 +518,7 @@ function openShowroom(){
     btn((active?'✓ ':'')+c.name,()=>{
       note='جاري تحميل '+c.name+'...';noteT=3;
       applyPlayerCarModel(c.idx).then(m=>{
-        note=m?'تم اختيار '+c.name:'تعذّر تحميل '+c.file;noteT=3;
+        note=m?'تم اختيار '+c.name:('خطأ '+c.file+': '+(lastGlbErr||'فشل'));noteT=6;
       });
       shopEl.style.display='none';
     },active);
@@ -854,6 +867,10 @@ function loadAllModels(){
   // سيارات الشرطة / السوات (swat_car.glb) مع إبقاء السفتي
   patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true},ch=>o.L.includes(ch)));
   replaceGroupVisual(psParked,'swat_car.glb',{targetLen:4.7,yOff:0,autoOrientCar:true});
+  setTimeout(()=>{
+    if(glbFail>0&&glbOk===0){note='فشل تحميل المجسمات: '+lastGlbErr;noteT=10}
+    else if(glbOk>0){note='تم تحميل '+glbOk+' مجسم'+(glbFail?' (تعذّر '+glbFail+')':'');noteT=5}
+  },4500);
 }
 
 // =========================================================================
