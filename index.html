@@ -304,19 +304,35 @@ function normalizeGLB(rawScene,opts={}){
   const root=new THREE.Group();
   const model=safeCloneGLB(rawScene,opts.isChar);
   model.updateMatrixWorld(true);
-  // حساب الأبعاد من الـ Meshes الحقيقية فقط وتجاهل الأرضيات أو الطبقات المخفية
-  const box=new THREE.Box3();
+  // حساب الأبعاد من جسم المجسم الحقيقي فقط (تجاهل الأرضيات المسطّحة والعناصر الشاذة البعيدة)
+  const items=[];
   model.traverse(n=>{
     if(n.isMesh&&n.visible!==false&&n.geometry){
       const nm=(n.name||'').toLowerCase();
       if(/ground|floor|plane|shadow|backdrop|stage|platform|base_plane/.test(nm))return;
       n.geometry.computeBoundingBox();
-      if(n.geometry.boundingBox){
-        const mb=n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld);
-        box.union(mb);
-      }
+      if(!n.geometry.boundingBox)return;
+      const mb=n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld);
+      const ms=new THREE.Vector3(),mc=new THREE.Vector3();
+      mb.getSize(ms);mb.getCenter(mc);
+      const maxD=Math.max(ms.x,ms.y,ms.z);
+      if(!isFinite(maxD)||maxD<0.0001)return;
+      // تجاهل الألواح/الظلال المسطّحة تماماً إذا كان فيه أكثر من جزء
+      const isFlat=ms.y<Math.max(ms.x,ms.z)*0.03&&Math.max(ms.x,ms.z)>0.01;
+      items.push({mb,ms,mc,maxD,vol:ms.x*ms.y*ms.z,isFlat});
     }
   });
+  const solid=items.filter(it=>!it.isFlat);
+  const use=solid.length>0?solid:items;
+  const box=new THREE.Box3();
+  if(use.length>0){
+    // نأخذ أكبر جزء حجماً كمرجع (جسم السيارة/الشخصية) ونتجاهل أي شوائب بعيدة عنه
+    const main=use.reduce((a,b)=>b.vol>a.vol?b:a,use[0]);
+    const limit=Math.max(main.maxD*2.8,0.5);
+    use.forEach(it=>{
+      if(it===main||it.mc.distanceTo(main.mc)<=limit)box.union(it.mb);
+    });
+  }
   if(box.isEmpty())box.setFromObject(model);
   const size=new THREE.Vector3(),center=new THREE.Vector3();
   box.getSize(size);box.getCenter(center);
@@ -603,10 +619,20 @@ function openShowroom(){
     applyPlayerCarModel(prefs.carIdx||0).then(()=>{note=prefs.carFlip?'تم عكس الاتجاه (للأمام)':'تم عكس الاتجاه (الوضع الثاني)';noteT=3});
     openShowroom();
   });
-  const sc=prefs.carScale||1;
-  btn('📏 الحجم: '+(sc===1?'عادي':sc<1.25?'كبير':'ضخم'),()=>{
-    prefs.carScale=sc<1.1?1.2:sc<1.35?1.4:1;savePrefs();
-    applyPlayerCarModel(prefs.carIdx||0).then(()=>{note='تم تغيير حجم السيارة';noteT=2.5});
+  const sc=+(prefs.carScale||1).toFixed(2);
+  btn('➕ تكبير السيارة (الحالي: '+sc+'×)',()=>{
+    prefs.carScale=Math.min(10,+(sc*1.35).toFixed(2));savePrefs();
+    applyPlayerCarModel(prefs.carIdx||0).then(()=>{note='حجم السيارة: '+prefs.carScale+'×';noteT=2.5});
+    openShowroom();
+  });
+  btn('➖ تصغير السيارة (الحالي: '+sc+'×)',()=>{
+    prefs.carScale=Math.max(0.4,+(sc/1.35).toFixed(2));savePrefs();
+    applyPlayerCarModel(prefs.carIdx||0).then(()=>{note='حجم السيارة: '+prefs.carScale+'×';noteT=2.5});
+    openShowroom();
+  });
+  if(sc!==1)btn('↩ إعادة الحجم الأصلي (1×)',()=>{
+    prefs.carScale=1;savePrefs();
+    applyPlayerCarModel(prefs.carIdx||0).then(()=>{note='رجع الحجم 1×';noteT=2});
     openShowroom();
   });
   btn('إغلاق',()=>shopEl.style.display='none');
