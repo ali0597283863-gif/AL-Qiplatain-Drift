@@ -454,19 +454,9 @@ function keepSingleCharacter(scene){
 }
 function replaceCharVisual(g,file){
   return loadGLB(file).then(data=>{
-    if(file==='gang.glb'){
-      const cloned=safeCloneGLB(data.scene,true);
-      keepSingleCharacter(cloned);
-      const model=normalizeGLB(cloned,{targetH:2.15,isChar:true});
-      const inner=model.userData.innerModel;
-      const hbGrp=g.userData&&g.userData.hbGrp;
-      g.children.forEach(ch=>{if(ch===hbGrp||(ch.userData&&ch.userData.isGLB))return;ch.visible=false});
-      for(let i=g.children.length-1;i>=0;i--){if(g.children[i].userData&&g.children[i].userData.isGLB)g.remove(g.children[i])}
-      model.userData.isGLB=true;g.add(model);g.userData.hasGLB=true;g.userData.glbModel=model;
-      return model;
-    }
     const model=normalizeGLB(data.scene,{targetH:2.15,isChar:true});
     const inner=model.userData.innerModel;
+    if(file==='gang.glb')keepSingleCharacter(inner);
     const hbGrp=g.userData&&g.userData.hbGrp;
     g.children.forEach(ch=>{
       if(ch===hbGrp||(ch.userData&&ch.userData.isGLB))return;
@@ -606,8 +596,9 @@ g.strokeStyle='#777';g.lineWidth=8;g.strokeRect(40,260,560,210);g.beginPath();g.
 g.fillStyle=o.bg;g.fillRect(0,150,640,90);g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font='bold '+o.fs+'px Arial';g.fillStyle=o.fg;g.fillText(o.t,320,196,600);
 const [e,eg]=canvas(640,512);eg.fillStyle='#000';eg.fillRect(0,0,640,512);eg.globalAlpha=.3;eg.drawImage(c,0,260,640,210,0,260,640,210);
 eg.globalAlpha=1;eg.textAlign='center';eg.textBaseline='middle';eg.direction='rtl';eg.font=g.font;eg.fillStyle=o.glow;eg.fillText(o.t,320,196,600);
-const m=new THREE.Mesh(new THREE.PlaneGeometry(w,7.8),std({map:new THREE.CanvasTexture(c),emissive:0xffffff,emissiveMap:new THREE.CanvasTexture(e),emissiveIntensity:1.3}));
-m.position.set(x+Math.sin(ry)*.08,3.9,z+Math.cos(ry)*.08);m.rotation.y=ry;scene.add(m)}
+// رفع لوحة المحل فوق المدخل (3.5 متر مفتوحة للدخول!) حتى لا تسدّ باب المحل
+const m=new THREE.Mesh(new THREE.PlaneGeometry(w,4.2),std({map:new THREE.CanvasTexture(c),emissive:0xffffff,emissiveMap:new THREE.CanvasTexture(e),emissiveIntensity:1.3}));
+m.position.set(x+Math.sin(ry)*.12,5.6,z+Math.cos(ry)*.12);m.rotation.y=ry;scene.add(m)}
 const many=(a,b)=>Array.from({length:16},(_,i)=>i%3?a:b);
 building(-12,22,10,9,8,0xbdb29c);shop(-7,22,Math.PI/2,9,{wall:'#bdb29c',bg:'#bdb29c',fg:'#a81818',glow:'#ff8080',fs:48,t:'مؤسسة طيبات المدائن لتقديم الوجبات',glass:'#f4f4f0',goods:many('#a32222','#d8a02a')});
 building(-12,32,10,9,8,0x4a413a);shop(-7,32,Math.PI/2,9,{wall:'#4a413a',bg:'#232a55',fg:'#fff',glow:'#cfd8ff',fs:64,t:'صيدلية ترياق',glass:'#fff',goods:many('#2f9a52','#e8e8e8')});
@@ -1424,12 +1415,12 @@ function applyLoadedModel(f){
     replaceGroupVisual(psParked,'swat_car.glb',{targetLen:5.4,yOff:0,rotY:Math.PI,autoOrientCar:true});
   }else if(f==='police_station.glb'){
     loadGLB('police_station.glb').then(data=>{
-      const m=normalizeGLB(data.scene,{targetLen:18,yOff:0,rotY:0,autoOrientCar:false});
+      const m=normalizeGLB(data.scene,{targetLen:22,yOff:0,rotY:0,autoOrientCar:false});
       while(psModelGroup.children.length)psModelGroup.remove(psModelGroup.children[0]);
       psModelGroup.add(m);
       psFallbackWalls.forEach(w=>w.visible=false);
-      note='تم تحميل مركز الشرطة الجديد!';noteT=4;
-    }).catch(()=>null);
+      note='تم تركيب مركز الشرطة الجديد!';noteT=4;
+    }).catch(e=>{note='خطأ مركز الشرطة: '+(e&&e.message||e);noteT=8});
   }
 }
 async function loadAllModels(){
@@ -2288,9 +2279,9 @@ sync(cb,car);barrels.forEach(b=>sync(b[0],b[1]));
 wheels.forEach(w=>{w.spin.rotation.x+=fs*dt/.44;if(w.front)w.hub.rotation.y=-steer*.55});
 carH=Math.atan2(fx,fz);if(V)city(dt);tick(dt,!onFoot&&driftInput&&sp>10);
 const p=foot?me.position:car.position,a=foot?me.rotation.y:Math.atan2(fx,fz),ind=foot&&inHouse();
-const yaw2=foot?camYaw:a+(camYaw-carH),dist=ind?5:foot?7:13,el=ind?1.2:camPitch;
+const yaw2=foot?camYaw:a+(camYaw-carH),dist=ind?4.0:foot?7:13,el=ind?Math.min(camPitch,0.32):camPitch;
 if(!foot&&!look){camYaw+=Math.atan2(Math.sin(carH-camYaw),Math.cos(carH-camYaw))*Math.min(1,dt*2);camPitch+=(.38-camPitch)*Math.min(1,dt*2)}
-const h=dist*Math.cos(el),target=new THREE.Vector3(p.x-Math.sin(yaw2)*h,1.5+dist*Math.sin(el)*(ind?2.4:1),p.z-Math.cos(yaw2)*h);
+const h=dist*Math.cos(el),target=new THREE.Vector3(p.x-Math.sin(yaw2)*h,ind?2.35:1.5+dist*Math.sin(el),p.z-Math.cos(yaw2)*h);
 const targetFov=aim?(gun===3?34:48):(foot?65:65+Math.min(13,sp*.34));
 cam.fov+=(targetFov-cam.fov)*Math.min(1,dt*8);cam.updateProjectionMatrix();
 if(aim&&gun>=0){
