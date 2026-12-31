@@ -99,7 +99,7 @@ canvas{touch-action:none;display:block}
   .smCard{padding:14px 16px}.smTitle{font-size:18px}.smText{font-size:13.5px;line-height:1.6}
 }
 </style></head><body>
-<div id="loader"><h1>قبلتين دريفت</h1><p id="loadText">جاري تجهيز المدينة والمركبات...</p><div id="loadBarWrap"><div id="loadBar"></div></div></div>
+<div id="loader"><h1>قبلتين دريفت</h1><p id="loadText">جاري تجهيز المدينة والمركبات...</p><div id="loadBarWrap"><div id="loadBar"></div></div><p id="loadPct" style="font-size:15px;font-weight:700;color:#ffd066;margin:4px 0 0">0%</p></div>
 <div id="hud">جاري التحميل...</div>
 <div id="info"></div>
 <div id="topLeftControls">
@@ -128,6 +128,19 @@ canvas{touch-action:none;display:block}
 <script>
 window.addEventListener('error',function(e){var t=document.getElementById('loadText');if(t)t.textContent='خطأ JS: '+(e.message||'غير معروف')+' (سطر '+e.lineno+')';});
 window.addEventListener('unhandledrejection',function(e){var t=document.getElementById('loadText');if(t&&e.reason)t.textContent='خطأ: '+(e.reason.message||String(e.reason));});
+(function(){
+  var p=0,bar=document.getElementById('loadBar'),pct=document.getElementById('loadPct');
+  var iv=setInterval(function(){
+    if(!bar||!pct){bar=document.getElementById('loadBar');pct=document.getElementById('loadPct');return}
+    var ld=document.getElementById('loader');
+    if(!ld||ld.style.display==='none'){clearInterval(iv);return}
+    var w=parseFloat(bar.style.width)||0;
+    if(w>p)p=w;
+    else if(p<16)p=Math.min(16,p+1);
+    bar.style.width=Math.round(p)+'%';
+    pct.textContent=Math.round(p)+'%';
+  },120);
+})();
 </script>
 <script type="module">
 // =========================================================================
