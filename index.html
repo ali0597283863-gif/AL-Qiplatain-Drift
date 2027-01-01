@@ -112,7 +112,7 @@ canvas{touch-action:none;display:block}
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
 <svg class="p" id="G" viewBox="0 0 50 110"><rect x="5" y="4" width="40" height="102" rx="12" fill="#b9bcc0" stroke="#222" stroke-width="5"/><path d="M14 20H36M14 36H36M14 52H36M14 68H36M14 84H36" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
-<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="PACT" style="display:none;left:50%;bottom:84px;transform:translateX(-50%);background:linear-gradient(135deg,#7e22ce,#581c87);border-color:#d8b4fe;color:#fff;font-weight:700;box-shadow:0 4px 18px rgba(168,85,247,.55)">● خيارات</button><button id="REL" style="display:none;left:50%;bottom:136px;transform:translateX(-50%);background:linear-gradient(135deg,#dc2626,#7f1d1d);border-color:#fca5a5;color:#fff;font-weight:700">فك الرهينة</button><button id="K">الورشة</button><div id="cross">+</div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
+<div id="stamWrap" style="position:fixed;top:48px;left:50%;transform:translateX(-50%);width:140px;height:6px;background:rgba(0,0,0,.55);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.35);display:none;z-index:4;pointer-events:none"><i id="stamBar" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .08s"></i></div><button id="SPR" style="display:none;right:18px;bottom:146px;background:rgba(14,116,144,.88);border-color:#7dd3fc;color:#fff;font-size:13px;padding:7px 13px">🏃 ركض</button><button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="PACT" style="display:none;left:50%;bottom:84px;transform:translateX(-50%);background:linear-gradient(135deg,#7e22ce,#581c87);border-color:#d8b4fe;color:#fff;font-weight:700;box-shadow:0 4px 18px rgba(168,85,247,.55)">● خيارات</button><button id="REL" style="display:none;left:50%;bottom:136px;transform:translateX(-50%);background:linear-gradient(135deg,#dc2626,#7f1d1d);border-color:#fca5a5;color:#fff;font-weight:700">فك الرهينة</button><button id="K">الورشة</button><div id="cross">+</div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
 <div id="storyModal"><div class="smCard" id="smCard"></div></div>
 <div id="rot">لفّ الجوال بالعرض ↻</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -383,6 +383,11 @@ function normalizeGLB(rawScene,opts={}){
   model.updateMatrixWorld(true);
   // تثبيت كل سيارة/مبنى على سطح الأرض مباشرة (منع الطيران أو الغوص)
   const finalBox=new THREE.Box3().setFromObject(model);
+  const finalC=new THREE.Vector3();finalBox.getCenter(finalC);
+  if(isFinite(finalC.x)&&isFinite(finalC.z)){
+    model.position.x-=finalC.x;
+    model.position.z-=finalC.z;
+  }
   if(isFinite(finalBox.min.y)){
     model.position.y-=finalBox.min.y;
   }
@@ -481,18 +486,15 @@ function replaceCharVisual(g,file){
     g.userData.idleAction=null;
     // ربط أنميشن المشي الحقيقي إن كان موجوداً داخل الملف
     if(data.animations&&data.animations.length>0){
-      const mixer=new THREE.AnimationMixer(inner);
-      const walkClip=data.animations.find(a=>/walk|run|move|jog/i.test(a.name))||data.animations[0];
-      const idleClip=data.animations.find(a=>/idle|stand|breath/i.test(a.name))||null;
-      const wa=mixer.clipAction(walkClip);
-      g.userData.mixer=mixer;
-      g.userData.walkAction=wa;
-      if(idleClip){
-        const ia=mixer.clipAction(idleClip);ia.play();g.userData.idleAction=ia;
-      }else{
-        wa.play();
+      const walkClip=data.animations.find(a=>/walk|run|jog/i.test(a.name)&&!/jump|dance|wave|tpose|t-pose|cheer|hands/i.test(a.name))||null;
+      const idleClip=data.animations.find(a=>/idle|stand|breath/i.test(a.name)&&!/jump|wave|hands/i.test(a.name))||null;
+      if(walkClip||idleClip){
+        const mixer=new THREE.AnimationMixer(inner);
+        g.userData.mixer=mixer;
+        if(walkClip){g.userData.walkAction=mixer.clipAction(walkClip);if(!idleClip)g.userData.walkAction.play()}
+        if(idleClip){g.userData.idleAction=mixer.clipAction(idleClip);g.userData.idleAction.play()}
+        activeMixers.push({mixer,g});
       }
-      activeMixers.push({mixer,g});
     }else{
       relaxTPose(inner);
     }
@@ -655,8 +657,8 @@ function applyPlayerCarModel(idx){
   if(!prefs.carScale)prefs.carScale=1.0;
   savePrefs();
   const rotY=prefs.carRotDeg*Math.PI/180;
-  const targetLen=5.2*prefs.carScale;
-  return replaceGroupVisual(car,item.file,{targetLen,yOff:-0.72,rotY,autoOrientCar:true},ch=>ch===cao||ch===bar||ch===pStripe);
+  const targetLen=6.4*prefs.carScale;
+  return replaceGroupVisual(car,item.file,{targetLen,yOff:-0.75,rotY,autoOrientCar:true},ch=>ch===cao||ch===bar||ch===pStripe);
 }
 
 // منارة القصة + نقاط التفتيش ثلاثية الأبعاد
@@ -946,7 +948,16 @@ function findAimTarget(){
   }
   return best?{target:best.o,pos:best.p,dist:bestDist,kind:best.isCop}:null;
 }
-const fire=()=>{if(gun<0||!guns[gun]){note='ما معك سلاح! اشترِ من محل الأسلحة';noteT=2.5;return}const W_=guns[gun];if(!foot||cool>0||reload>0||story.modalOpen)return;if(clip<1){if(ammo>0&&reload<=0){reload=1.4;snd(.3,.15,900)}return}
+const fire=()=>{if(gun<0||!guns[gun]){
+  if(!foot||cool>0||story.modalOpen)return;
+  cool=0.45;punchAnim=0.35;snd(.28,.12,180);
+  const p=me.position;
+  let hit=false;
+  foes.forEach(f=>{if(hit||f.dead||!f.g.visible)return;if(f.g.position.distanceTo(p)<2.8){f.hp-=2;f.hit=0.25;f.angry=15;f.G.hot=true;hit=true;if(f.hp<1){f.dead=1;f.hb.grp.visible=false;f.cash=40+Math.floor(Math.random()*60);f.g.rotation.x=-1.57;f.g.position.y=.3}note='ضربة باليد!';noteT=1.2}});
+  if(!hit)cops.forEach(c=>{if(hit||c.down>0||!c.g.visible)return;if(c.g.position.distanceTo(p)<2.8){c.hp-=2;c.hit=0.25;hit=true;alarm('اعتداء على رجل أمن');if(c.hp<1){c.down=25;c.g.rotation.x=-1.57;c.g.position.y=.3}note='ضربة باليد!';noteT=1.2}});
+  if(!hit)civ.forEach(c=>{if(hit||c.down>0||!c.g.visible)return;if(c.g.position.distanceTo(p)<2.8){c.panic=7;hit=true;if(Math.random()<.4)alarm('مشاجرة باليد');note='ضربت المواطن وهرب!';noteT=1.5}});
+  return;
+}const W_=guns[gun];if(!foot||cool>0||reload>0||story.modalOpen)return;if(clip<1){if(ammo>0&&reload<=0){reload=1.4;snd(.3,.15,900)}return}
 clip--;ammo--;cool=W_.cd;snd(W_.v,.25,2500);
 camShake=Math.min(.45,camShake+(gun===2?.28:gun===3?.24:.08));
 const p=me.position;let dx=Math.sin(camYaw),dz=Math.cos(camYaw);
@@ -978,6 +989,7 @@ if(hitInfo){
   }
 }
 if(clip<1&&ammo>0){reload=1.4}};
+$('SPR').onpointerdown=e=>{e.preventDefault();sprinting=true};['pointerup','pointercancel','pointerleave'].forEach(t=>$('SPR').addEventListener(t,()=>sprinting=false));
 $('F').onpointerdown=()=>{firing=true;fire()};['pointerup','pointercancel','pointerleave'].forEach(t=>$('F').addEventListener(t,()=>firing=false));
 $('S').onclick=()=>setGun(owned[(owned.indexOf(gun)+1)%owned.length]);
 let aim=false,reload=0,clip=12,lastHp=100,red=0,msg=0;
@@ -994,7 +1006,7 @@ if(!trail[o.k]||o.k>=tn){let bd=1e9;for(const n in trail){const d=Math.hypot(tra
 const t=trail[o.k];if(!t)return [q.x,q.z];if(Math.hypot(t[0]-q.x,t[1]-q.z)<2.5)o.k++;return t}
 function sendHome(G){G.hot=false;G.cars.forEach(o=>{o.c.position.set(o.home[0],0,o.home[1]);o.c.rotation.y=o.ry;moveBody(o)});foes.forEach(f=>{if(f.G!==G)return;f.angry=0;f.g.visible=true;f.g.position.set(f.home[0],f.dead?.3:0,f.home[1])})}
 const guns=[{n:'مسدس',mag:12,dmg:1,cd:.25,range:40,len:.4,v:.7},{n:'رشاش',mag:30,dmg:1.2,cd:.1,range:45,len:.85,v:.5},{n:'شوزن',mag:6,dmg:4,cd:.8,range:16,len:.7,v:1},{n:'قناص',mag:5,dmg:9,cd:1.1,range:90,len:1.1,v:1}];
-let gun=-1,armor=0,firing=false,hasTheftKit=false,hostageHold=null,ransomT=0,actionAnim=0,actionType='',stealCarTarget=null;
+let gun=-1,armor=0,firing=false,hasTheftKit=false,hostageHold=null,ransomT=0,actionAnim=0,actionType='',stealCarTarget=null,stamina=100,sprinting=false,punchAnim=0;
 const owned=[];
 function setGun(i){
   if(!owned.length){gun=-1;clip=0;reload=0;if(me.userData.gun)me.userData.gun.visible=false;return}
@@ -1449,7 +1461,7 @@ const srPads=[];
 function populateShowroomPads(){
   srPads.forEach(p=>{
     loadGLB(p.file).then(data=>{
-      const m=normalizeGLB(data.scene,{targetLen:4.4,yOff:0,rotY:Math.PI/2,autoOrientCar:true});
+      const m=normalizeGLB(data.scene,{targetLen:5.8,yOff:0,rotY:Math.PI/2,autoOrientCar:true});
       while(p.holder.children.length)p.holder.remove(p.holder.children[0]);
       p.holder.add(m);
     }).catch(()=>null);
@@ -1479,12 +1491,12 @@ function applyLoadedModel(f){
   }else if(f==='gang.glb'){
     foes.forEach(o=>replaceCharVisual(o.g,'gang.glb'));
   }else if(f==='gang_car.glb'){
-    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i===0)replaceGroupVisual(o.c,'gang_car.glb',{targetLen:6.8,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
+    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i===0)replaceGroupVisual(o.c,'gang_car.glb',{targetLen:8.5,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
   }else if(f==='gang_member_car.glb'){
-    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:6.2,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
+    gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:7.8,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
   }else if(f==='swat_car.glb'){
-    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:6.6,yOff:0,rotY:Math.PI,autoOrientCar:true},ch=>o.L.includes(ch)));
-    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:6.6,yOff:0,rotY:Math.PI,autoOrientCar:true}).then(m=>{if(!m){psParked.children.forEach(ch=>ch.visible=true);note='تعذّر تحميل سيارة الشرطة (swat_car.glb)';noteT=6}});
+    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:8.2,yOff:0,rotY:Math.PI,autoOrientCar:true},ch=>o.L.includes(ch)));
+    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:8.2,yOff:0,rotY:Math.PI,autoOrientCar:true}).then(m=>{if(!m){psParked.children.forEach(ch=>ch.visible=true);note='تعذّر تحميل سيارة الشرطة (swat_car.glb)';noteT=6}});
   }else if(f==='police_station.glb'){
     loadGLB('police_station.glb').then(data=>{
       const m=normalizeGLB(data.scene,{targetLen:200,yOff:0,rotY:0,autoOrientCar:false});
@@ -2213,8 +2225,13 @@ if(carTrans.active){
     else me.rotation.y=carH;
   }
 }else if(foot&&!story.modalOpen){const p=me.position,mx=jx||(key.R||0)-(key.L||0),my=jy||(key.B||0)-(key.G||0),mag=Math.min(1,Math.hypot(mx,my));
-if(mag>.15){const a=camYaw+Math.atan2(-mx,-my),go=6*mag*dt,nx=p.x+Math.sin(a)*go,nz=p.z+Math.cos(a)*go;me.rotation.y=a;if(!blocked(nx,p.z,.4))p.x=nx;if(!blocked(p.x,nz,.4))p.z=nz}
-walk(me,mag>.15,dt,aim||firing||cool>-.6);if(firing&&gun===1)fire()}
+const wantRun=sprinting&&mag>.15&&stamina>1.5;
+if(wantRun)stamina=Math.max(0,stamina-24*dt);else stamina=Math.min(100,stamina+18*dt);
+if(stamina<=0.5)sprinting=false;
+const spd=wantRun?10.5:6.0;
+if(mag>.15){const a=camYaw+Math.atan2(-mx,-my),go=spd*mag*dt,nx=p.x+Math.sin(a)*go,nz=p.z+Math.cos(a)*go;me.rotation.y=a;if(!blocked(nx,p.z,.4))p.x=nx;if(!blocked(p.x,nz,.4))p.z=nz}
+if(punchAnim>0){punchAnim=Math.max(0,punchAnim-dt);if(me.userData&&me.userData.glbModel)me.userData.glbModel.rotation.x=Math.sin(punchAnim/0.35*Math.PI)*0.26}
+walk(me,mag>.15,dt*(wantRun?1.45:1),aim||firing||cool>-.6);if(firing&&gun===1)fire()}
 let loot=null,where='';
 const P=foot?me.position:car.position,last=trail[tn-1];if(!last||Math.hypot(P.x-last[0],P.z-last[1])>2){trail[tn++]=[P.x,P.z];delete trail[tn-600]}
 
@@ -2330,7 +2347,14 @@ if(drifting&&smoke.length<40){const m=new THREE.Sprite(smokeM),r=new THREE.Vecto
 for(let i=smoke.length-1;i>=0;i--){const o=smoke[i];o.t+=dt;o.m.scale.setScalar(.6+o.t*3);o.m.position.y+=dt;if(o.t>.9){scene.remove(o.m);smoke.splice(i,1)}}
 const who=foot?me.position:null;shopNow=who?shops.find(h=>Math.hypot(who.x-h.x,who.z-h.z)<4):null;
 $('E').style.display=shopNow?'block':'none';
-$('F').style.display=foot&&gun>=0?'block':'none';$('A').style.display=foot&&gun>=0?'block':'none';$('I').style.display=foot?'block':'none';$('S').style.display=foot&&owned.length>1?'block':'none';if(!foot||gun<0){firing=false;aim=false}J.style.display=foot?'block':'none';['W','G','B'].forEach(i=>$(i).style.display=foot?'none':'block');$('X').textContent=foot?'اركب':'انزل';
+$('F').style.display=foot?'block':'none';$('F').textContent=gun>=0?'إطلاق':'🥊 ضرب';$('F').style.background=gun>=0?'#b22c':'#b45309cc';
+$('SPR').style.display=foot?'block':'none';$('SPR').style.opacity=stamina>2?'1':'0.45';
+$('stamWrap').style.display=foot&&(stamina<99.5||sprinting)?'block':'none';$('stamBar').style.width=Math.round(stamina)+'%';
+$('A').style.display=foot&&gun>=0?'block':'none';$('I').style.display=foot?'block':'none';$('S').style.display=foot&&owned.length>1?'block':'none';
+if(!foot||gun<0){firing=false;aim=false}
+J.style.display=foot?'block':'none';['W','G','B'].forEach(i=>$(i).style.display=foot?'none':'block');
+const nearMyCar=foot?me.position.distanceTo(car.position)<6.0:true;
+$('X').style.display=nearMyCar?'block':'none';$('X').textContent=foot?'اركب':'انزل';
 $('info').textContent=msg>0?'صحيت في صيدلية ترياق، وراح منك 50 ريال':noteT>0?note:Math.round(hp)+' صحة | '+(armor>0?'درع '+Math.round(armor)+' | ':'')+(gun>=0&&guns[gun]?guns[gun].n:'أعزل')+' | '+money+' ريال'+(gun>=0?' | '+(reload>0?'تعبئة...':clip+' / '+(ammo-clip)):'')+(gangName?' | '+gangName:'')+(wanted?' | مطلوب ★':'')+(job?' | '+(job==='police'?'شرطي':job.n):'')+(isHelping?' | فزعة '+job.n:'')}
 
 let jolt,BI,cb,V,score=0,last=performance.now(),first=true;
