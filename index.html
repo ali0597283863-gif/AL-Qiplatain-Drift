@@ -12,7 +12,17 @@ body{margin:0;overflow:hidden;background:#c4b7a6;touch-action:none;font-family:s
 #storyBtn.cop{border-color:rgba(90,175,255,.8);color:#7cc2ff}
 .utilBtn{border-color:rgba(255,255,255,.4);color:#f3f4f6;padding:6px 10px;font-size:12px}
 #storyBtn:active,.utilBtn:active{transform:scale(.95)}
-#minimapWrap{position:fixed;top:156px;right:12px;width:118px;height:118px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.55);background:rgba(14,18,24,.82);box-shadow:0 4px 18px rgba(0,0,0,.52),inset 0 0 10px rgba(0,0,0,.4);pointer-events:none;z-index:3}
+#minimapWrap{position:fixed;top:156px;right:12px;width:118px;height:118px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.55);background:rgba(14,18,24,.82);box-shadow:0 4px 18px rgba(0,0,0,.52),inset 0 0 10px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;z-index:3}
+#storyBar{cursor:pointer}
+#fullMapModal{position:fixed;inset:0;background:rgba(4,7,14,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:12px;z-index:15;direction:rtl}
+.fmCard{width:min(620px,95vw);max-height:92vh;background:#0f141e;border:1.5px solid #ffd066;border-radius:18px;padding:12px;color:#fff;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.88)}
+.fmHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fmHead b{font-size:15.5px;color:#ffd066}
+#fmClose{position:static;border-radius:10px;padding:5px 12px;font-size:12.5px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}
+#fullMapCanvas{width:100%;height:auto;max-height:66vh;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:#1b2028;display:block}
+.fmLegend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11.5px;color:#e2e8f0;justify-content:center}
+.fmLegend span{display:inline-flex;align-items:center;gap:4px}
+.fmLegend i{display:inline-block;width:9px;height:9px;border-radius:50%}
 #minimap{width:100%;height:100%;display:block}
 #storyBar{position:fixed;top:54px;right:10px;max-width:295px;background:rgba(12,14,20,.85);backdrop-filter:blur(6px);border:1.5px solid rgba(255,205,90,.6);border-radius:14px;padding:8px 12px;color:#fff;direction:rtl;z-index:3;box-shadow:0 4px 18px rgba(0,0,0,.48)}
 #storyBar.cop{border-color:rgba(90,175,255,.72)}
@@ -126,10 +136,11 @@ canvas{touch-action:none;display:block}
 <div id="info"></div>
 <div id="topLeftControls">
   <button id="storyBtn">📖 القصة</button>
+  <button id="mapBtn" class="utilBtn" title="فتح الخريطة الكاملة">🗺️ الخريطة</button>
   <button id="muteBtn" class="utilBtn" title="كتم/تشغيل الصوت">🔊</button>
   <button id="qualBtn" class="utilBtn" title="تغيير جودة الرسوميات">جودة: عالية</button>
 </div>
-<div id="minimapWrap"><canvas id="minimap" width="124" height="124"></canvas></div>
+<div id="minimapWrap"><canvas id="minimap" width="124" height="124"></canvas></div><div id="fullMapModal"><div class="fmCard"><div class="fmHead"><b>🗺️ خريطة المدينة المنورة الكاملة</b><button id="fmClose">إغلاق</button></div><canvas id="fullMapCanvas" width="600" height="520"></canvas><div class="fmLegend"><span><i style="background:#ef4444"></i>موقعك</span><span><i style="background:#facc15"></i>هدف المهمة</span><span><i style="background:#f43f5e"></i>قصر كافح</span><span><i style="background:#22c55e"></i>المسجد النبوي</span><span><i style="background:#10b981"></i>مسجد قباء</span><span><i style="background:#a16207"></i>جبل أحد</span><span><i style="background:#3b82f6"></i>الشرطة</span><span><i style="background:#ffd766"></i>البنك</span><span><i style="background:#fde047"></i>المعرض</span></div></div></div>
 <div id="storyBar" style="display:none"><div class="ch"><span id="sbCh"></span><span id="sbPath"></span></div><div class="obj" id="sbObj"></div><div class="meta"><span id="sbDist"></span><span id="sbExtra"></span></div><div class="prog"><i id="sbProg"></i></div></div>
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
@@ -318,7 +329,7 @@ for(let i=0;i<6;i++)for(let j=0;j<3;j++)building(80+j*14,14+i*13,11,10,8+(i+j)%3
 [0,4,5,6].forEach(i=>building(-14,60+i*12,10,10,8+i%3*2,cols[i%5]));
 building(-40,-40,12,8,7,0xa8503e);
 for(let i=0;i<11;i++)for(let j=0;j<3;j++){building(-110-j*16,-40+i*18,11,12,7+(i+j)%3*2,cols[(i+j)%5]);if(i<8)building(145+j*16,-60+i*24,11,12,8+(i*j)%3*2,cols[(i+j*2)%5])}
-for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);building(-70+i*22,-97,13,11,8+i%2*3,cols[(i+2)%5])}
+for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-70+i*22;if(Math.abs(bx)>=42)building(bx,-97,13,11,8+i%2*3,cols[(i+2)%5])}
 // =========================================================================
 // توسعة خريطة المدينة المنورة: المسجد النبوي، جبل أحد، مسجد قباء، أحياء خارجية
 // =========================================================================
@@ -1906,15 +1917,7 @@ function startPath(pathKey,fromSaved){
   updateStoryUI();
   if(!fromSaved){
     const ch=getCurChapter();
-    showStoryModal({
-      badge:CAMPAIGNS[pathKey].label+' • '+CAMPAIGNS[pathKey].title,
-      title:'المهمة 1 من '+TOTAL_CH+': '+ch.t,
-      text:pathKey==='cop'
-        ?'مهمة طويلة من 12 فصلًا (ساعة إلى ساعة ونصف من اللعب): تحقيقات، دوريات أمنية، كمائن، اقتحامات، ومواجهة الفساد داخل المركز والبنك.\n\nتقدمك يُحفظ تلقائياً في المتصفح.'
-        :'مهمة طويلة من 12 فصلًا (ساعة إلى ساعة ونصف من اللعب): تتبّع خيوط اختفاء أخوك فهد، تحديات دريفت، اقتحام عصابات الحي الخمس، وسرقة خزنة البنك.\n\nتقدمك يُحفظ تلقائياً في المتصفح.',
-      hint:'تابع العمود المضيء في الشارع (ذهبي للمجرم / أزرق للعسكري) أو الخريطة المصغّرة باليسار.',
-      buttons:[{label:'انطلق الآن',fn:null}]
-    });
+    note='المهمة 1/'+TOTAL_CH+': '+ch.obj;noteT=5.5;
   }
 }
 
@@ -1965,6 +1968,75 @@ function showStoryLog(){
   });
 }
 $('storyBtn').onclick=showStoryLog;
+$('storyBar').onclick=showStoryLog;
+function drawFullMap(){
+  const c=$('fullMapCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  // عرض النطاق الكامل للخريطة (-520..520, -640..480)
+  const toXY=(wx,wz)=>[(wx+520)/1040*w,(wz+640)/1120*h];
+  ctx.fillStyle='#2b2620';ctx.fillRect(0,0,w,h);
+  // الطرق
+  ctx.fillStyle='#4b5563';
+  for(const r of ROADS){
+    const [x1,y1]=toXY(r[0]-r[2]/2,r[1]-r[3]/2);
+    const rw=r[2]/1040*w,rh=r[3]/1120*h;
+    ctx.fillRect(x1,y1,Math.max(2,rw),Math.max(2,rh));
+  }
+  // الحديقة
+  const [gx,gy]=toXY(-48,-48);
+  ctx.fillStyle='#3b6e35';ctx.fillRect(gx,gy,30/1040*w,32/1120*h);
+  // مقرات العصابات
+  gangs.forEach(G=>{
+    const [x,y]=toXY(G.hx,G.hz);
+    ctx.fillStyle='#'+G.c.toString(16).padStart(6,'0');
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.stroke();
+  });
+  // المعالم الرئيسية مع أسمائها
+  const lms=[
+    [0,-245,'#22c55e','المسجد النبوي'],
+    [0,-118,'#f43f5e','قصر كافح'],
+    [0,320,'#10b981','مسجد قباء'],
+    [0,-580,'#a16207','جبل أحد'],
+    [PSX,PSZ,'#3b82f6','الشرطة'],
+    [BX,18,'#ffd766','البنك'],
+    [-20,-13,'#f59e0b','الورشة'],
+    [SRX,SRZ,'#fde047','المعرض']
+  ];
+  ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';
+  lms.forEach(([lx,lz,col,name])=>{
+    const [x,y]=toXY(lx,lz);
+    ctx.fillStyle=col;ctx.strokeStyle='#000';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.85)';ctx.lineWidth=3;
+    ctx.strokeText(name,x,y-10);ctx.fillText(name,x,y-10);
+  });
+  // هدف المهمة الحالية (نجمة/دائرة ذهبية)
+  const cur=getCurChapter();
+  if(cur){
+    let tx=cur.x,tz=cur.z;
+    if(cur.type==='route'&&cur.pts&&cur.pts[story.cpIdx]){tx=cur.pts[story.cpIdx][0];tz=cur.pts[story.cpIdx][1]}
+    if(tx!=null&&tz!=null){
+      const [mx,my]=toXY(tx,tz);
+      ctx.strokeStyle='#facc15';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(mx,my,12,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(mx,my,5,0,Math.PI*2);ctx.fill();
+    }
+  }
+  // موقع اللاعب الحالي
+  const P=foot?me.position:car.position;
+  const [px,py]=toXY(P.x,P.z);
+  ctx.fillStyle='#ef4444';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.arc(px,py,6.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+}
+function openFullMap(){
+  drawFullMap();
+  $('fullMapModal').style.display='flex';
+}
+$('minimapWrap').onclick=openFullMap;
+$('mapBtn').onclick=openFullMap;
+$('fmClose').onclick=()=>{$('fullMapModal').style.display='none'};
+$('fullMapModal').addEventListener('click',e=>{if(e.target===$('fullMapModal'))$('fullMapModal').style.display='none'});
 
 function advanceChapter(){
   const cur=getCurChapter();if(!cur)return;
@@ -2090,14 +2162,14 @@ function updateStoryUI(){
   if(story.stage>TOTAL_CH){
     $('sbCh').textContent='✓ اكتملت القصة';
     $('sbObj').textContent=story.ending||'يمكنك الآن اللعب الحر أو تجربة المسار الآخر.';
-    $('sbDist').textContent='12 / 12';
+    $('sbDist').textContent=TOTAL_CH+' / '+TOTAL_CH;
     $('sbExtra').textContent='100%';
     $('sbProg').style.width='100%';
     beacon.visible=false;
     return;
   }
   const cur=getCurChapter();
-  $('sbCh').textContent='الفصل '+cur.ch+' / 12 — '+cur.t;
+  $('sbCh').textContent='مهمة '+cur.ch+' / '+TOTAL_CH+' — '+cur.t;
   $('sbObj').textContent=cur.obj;
   const pct=Math.round(((cur.ch-1)/TOTAL_CH)*100);
   $('sbProg').style.width=pct+'%';
