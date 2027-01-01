@@ -112,7 +112,7 @@ canvas{touch-action:none;display:block}
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
 <svg class="p" id="G" viewBox="0 0 50 110"><rect x="5" y="4" width="40" height="102" rx="12" fill="#b9bcc0" stroke="#222" stroke-width="5"/><path d="M14 20H36M14 36H36M14 52H36M14 68H36M14 84H36" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
-<div id="stamWrap" style="position:fixed;top:48px;left:50%;transform:translateX(-50%);width:140px;height:6px;background:rgba(0,0,0,.55);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.35);display:none;z-index:4;pointer-events:none"><i id="stamBar" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .08s"></i></div><button id="SPR" style="display:none;right:18px;bottom:146px;background:rgba(14,116,144,.88);border-color:#7dd3fc;color:#fff;font-size:13px;padding:7px 13px">🏃 ركض</button><button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="PACT" style="display:none;left:50%;bottom:84px;transform:translateX(-50%);background:linear-gradient(135deg,#7e22ce,#581c87);border-color:#d8b4fe;color:#fff;font-weight:700;box-shadow:0 4px 18px rgba(168,85,247,.55)">● خيارات</button><button id="REL" style="display:none;left:50%;bottom:136px;transform:translateX(-50%);background:linear-gradient(135deg,#dc2626,#7f1d1d);border-color:#fca5a5;color:#fff;font-weight:700">فك الرهينة</button><button id="K">الورشة</button><div id="cross">+</div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
+<div id="stamWrap" style="position:fixed;top:48px;left:50%;transform:translateX(-50%);width:140px;height:6px;background:rgba(0,0,0,.55);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.35);display:none;z-index:4;pointer-events:none"><i id="stamBar" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .08s"></i></div><button id="SPR" style="display:none;right:18px;bottom:96px;background:rgba(14,116,144,.88);border-color:#7dd3fc;color:#fff;font-size:13px;padding:7px 13px">🏃 ركض</button><button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="PACT" style="display:none;left:50%;bottom:84px;transform:translateX(-50%);background:linear-gradient(135deg,#7e22ce,#581c87);border-color:#d8b4fe;color:#fff;font-weight:700;box-shadow:0 4px 18px rgba(168,85,247,.55)">● خيارات</button><button id="REL" style="display:none;left:50%;bottom:136px;transform:translateX(-50%);background:linear-gradient(135deg,#dc2626,#7f1d1d);border-color:#fca5a5;color:#fff;font-weight:700">فك الرهينة</button><button id="K">الورشة</button><div id="cross">+</div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
 <div id="storyModal"><div class="smCard" id="smCard"></div></div>
 <div id="rot">لفّ الجوال بالعرض ↻</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -401,6 +401,21 @@ function normalizeGLB(rawScene,opts={}){
     }
   });
   if(!verifyBox.isEmpty()){
+    const vs=new THREE.Vector3();verifyBox.getSize(vs);
+    // حماية إضافية تمنع أي مجسم (شخصية أو سيارة) من التضخم بشكل ضخم يملأ الشاشة
+    if(opts.targetH&&vs.y>opts.targetH*1.8){
+      const fix=opts.targetH/vs.y;
+      model.scale.multiplyScalar(fix);
+      model.updateMatrixWorld(true);
+      verifyBox.makeEmpty();
+      use.forEach(it=>{if(it.clustered&&it.mesh&&it.mesh.geometry&&it.mesh.geometry.boundingBox)verifyBox.union(it.mesh.geometry.boundingBox.clone().applyMatrix4(it.mesh.matrixWorld))});
+    }else if(opts.targetLen&&Math.max(vs.x,vs.z)>opts.targetLen*1.6){
+      const fix=opts.targetLen/Math.max(vs.x,vs.z);
+      model.scale.multiplyScalar(fix);
+      model.updateMatrixWorld(true);
+      verifyBox.makeEmpty();
+      use.forEach(it=>{if(it.clustered&&it.mesh&&it.mesh.geometry&&it.mesh.geometry.boundingBox)verifyBox.union(it.mesh.geometry.boundingBox.clone().applyMatrix4(it.mesh.matrixWorld))});
+    }
     const vc=new THREE.Vector3();verifyBox.getCenter(vc);
     if(isFinite(vc.x))model.position.x-=vc.x;
     if(isFinite(vc.z))model.position.z-=vc.z;
@@ -1549,8 +1564,8 @@ function applyLoadedModel(f){
   }else if(f==='gang_member_car.glb'){
     gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:7.8,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
   }else if(f==='swat_car.glb'){
-    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:18,yOff:0,rotY:Math.PI,autoOrientCar:true}));
-    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:18,yOff:0,rotY:Math.PI,autoOrientCar:true}).then(m=>{if(!m){psParked.children.forEach(ch=>ch.visible=true);note='تعذّر تحميل سيارة الشرطة (swat_car.glb)';noteT=6}});
+    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:11.5,yOff:0,rotY:Math.PI,autoOrientCar:true}));
+    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:11.5,yOff:0,rotY:Math.PI,autoOrientCar:true}).then(m=>{if(!m){psParked.children.forEach(ch=>ch.visible=true);note='تعذّر تحميل سيارة الشرطة (swat_car.glb)';noteT=6}});
   }else if(f==='police_station.glb'){
     loadGLB('police_station.glb').then(data=>{
       const m=normalizeGLB(data.scene,{targetLen:200,yOff:0,rotY:0,autoOrientCar:false});
