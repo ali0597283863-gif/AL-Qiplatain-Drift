@@ -46,8 +46,8 @@ button{position:fixed;border:2px solid #fff8;border-radius:22px;background:#000a
 #J i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffc;pointer-events:none}
 canvas{touch-action:none;display:block}
 #A{right:170px;bottom:160px;display:none}
-#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);color:#fff;font-size:30px;font-weight:700;text-shadow:0 0 6px #000;display:none;pointer-events:none;z-index:2;transition:color .08s,transform .08s}
-#cross.lock{color:#ff4040;transform:translate(-50%,-50%) scale(1.18);text-shadow:0 0 10px #ff2222}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#ffffff;box-shadow:0 0 0 1.5px rgba(0,0,0,.8),0 0 4px rgba(0,0,0,.7);display:none;pointer-events:none;z-index:2;font-size:0;transition:background .08s,transform .08s}
+#cross.lock{background:#ff3b3b;transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 0 1.5px rgba(0,0,0,.85),0 0 8px #ff2222}
 #loader{position:fixed;inset:0;background:radial-gradient(circle at center,#1d232f,#0c0f15);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30;direction:rtl;transition:opacity .35s}
 #loader h1{margin:0;font-size:28px;color:#ffd066;letter-spacing:.5px}
 #loader p{margin:0;font-size:14px;color:#cbd5e1}
@@ -111,6 +111,23 @@ canvas{touch-action:none;display:block}
 .logItem{border-right:3px solid #ffd066;padding:6px 10px;margin:7px 0;background:rgba(255,255,255,.045);border-radius:6px;font-size:13px;line-height:1.5}
 .smCard.cop .logItem{border-color:#69b8ff}
 .logItem.done{border-color:#5ec469;opacity:.92}
+#phoneModal{position:fixed;inset:0;background:rgba(4,6,12,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:12px;z-index:16;direction:rtl}
+.phFrame{width:min(310px,90vw);max-height:88vh;background:linear-gradient(170deg,#0f172a,#020617);border:3px solid #475569;border-radius:30px;padding:12px 12px 14px;color:#f8fafc;box-shadow:0 22px 60px rgba(0,0,0,.85);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.phNotch{width:78px;height:12px;background:#1e293b;border-radius:99px;margin:0 auto 2px}
+.phTop{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#cbd5e1;padding:0 4px}
+.phScreen{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.phGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phApp{position:static;border-radius:16px;padding:12px 8px;font:700 12.5px system-ui,sans-serif;border:1px solid rgba(255,255,255,.16);background:rgba(30,41,59,.88);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.phApp:active{transform:scale(.95)}
+.phApp span{font-size:22px}
+.phBox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 10px;font-size:12.5px;line-height:1.55}
+.phBtnRow{display:flex;gap:6px;margin-top:4px}
+.phBtnRow button{position:static;flex:1;padding:7px 10px;font-size:12.5px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:#1e293b;color:#fff;font-weight:700}
+@media (max-height:500px){.phFrame{max-height:92vh;padding:8px 10px}.phApp{padding:8px 6px;font-size:11.5px}.phApp span{font-size:18px}}
+#jailBar{position:fixed;top:110px;left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:6px;background:rgba(15,8,10,.94);border:2px solid #ef4444;border-radius:16px;padding:10px 16px;color:#fecaca;z-index:14;direction:rtl;box-shadow:0 10px 30px rgba(0,0,0,.78);max-width:92vw;text-align:center}
+#jailBar b{font-size:14.5px;color:#fca5a5}
+#jailBar .jBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#jailBar button{position:static;padding:6px 12px;font-size:12.5px;border-radius:11px;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#991b1b,#450a0a);color:#fff;font-weight:700}
 #rot{position:fixed;inset:0;background:#111;color:#fff;font-size:26px;display:none;align-items:center;justify-content:center;z-index:20}
 @media (orientation:portrait){#rot{display:flex}}
 @media (max-width:600px){.pathGrid{grid-template-columns:1fr}}
@@ -139,13 +156,17 @@ canvas{touch-action:none;display:block}
   <button id="mapBtn" class="utilBtn" title="فتح الخريطة الكاملة">🗺️ الخريطة</button>
   <button id="muteBtn" class="utilBtn" title="كتم/تشغيل الصوت">🔊</button>
   <button id="qualBtn" class="utilBtn" title="تغيير جودة الرسوميات">جودة: عالية</button>
+  <button id="phoneBtn" class="utilBtn" title="فتح الجوال">📱 الجوال</button>
+  <button id="unstuckBtn" class="utilBtn" title="فك العلق والرجوع للشارع">🔄</button>
 </div>
-<div id="minimapWrap"><canvas id="minimap" width="124" height="124"></canvas></div><div id="fullMapModal"><div class="fmCard"><div class="fmHead"><b>🗺️ خريطة المدينة المنورة الكاملة</b><button id="fmClose">إغلاق</button></div><canvas id="fullMapCanvas" width="600" height="520"></canvas><div class="fmLegend"><span><i style="background:#ef4444"></i>موقعك</span><span><i style="background:#facc15"></i>هدف المهمة</span><span><i style="background:#3b82f6"></i>مسار الوجهة (GPS)</span><span><i style="background:#f43f5e"></i>قصر كافح</span><span><i style="background:#22c55e"></i>المسجد النبوي</span><span><i style="background:#10b981"></i>مسجد قباء</span><span><i style="background:#a16207"></i>جبل أحد</span><span><i style="background:#3b82f6"></i>الشرطة</span><span><i style="background:#ffd766"></i>البنك</span><span><i style="background:#fde047"></i>المعرض</span></div></div></div>
+<div id="minimapWrap"><canvas id="minimap" width="124" height="124"></canvas></div><div id="fullMapModal"><div class="fmCard"><div class="fmHead"><b>🗺️ خريطة المدينة المنورة الكاملة</b><button id="fmClose">إغلاق</button></div><canvas id="fullMapCanvas" width="600" height="520"></canvas><div class="fmLegend"><span><i style="background:#ef4444"></i>موقعك</span><span><i style="background:#facc15"></i>هدف المهمة</span><span><i style="background:#3b82f6"></i>مسار الوجهة (GPS)</span><span><i style="background:#f43f5e"></i>قصر كافح</span><span><i style="background:#22c55e"></i>المسجد النبوي</span><span><i style="background:#10b981"></i>مسجد قباء</span><span><i style="background:#a16207"></i>جبل أحد</span><span><i style="background:#14b8a6"></i>مسجد القبلتين</span><span><i style="background:#3b82f6"></i>الشرطة</span><span><i style="background:#ffd766"></i>البنك</span><span><i style="background:#fde047"></i>المعرض</span></div></div></div>
 <div id="storyBar" style="display:none"><div class="ch"><span id="sbCh"></span><span id="sbPath"></span></div><div class="obj" id="sbObj"></div><div class="meta"><span id="sbDist"></span><span id="sbExtra"></span></div><div class="prog"><i id="sbProg"></i></div></div>
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
 <svg class="p" id="G" viewBox="0 0 50 110"><rect x="5" y="4" width="40" height="102" rx="12" fill="#b9bcc0" stroke="#222" stroke-width="5"/><path d="M14 20H36M14 36H36M14 52H36M14 68H36M14 84H36" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
-<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross">+</div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
+<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross"></div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
+<div id="phoneModal"><div class="phFrame"><div class="phNotch"></div><div class="phTop"><span id="phTime">08:00</span><span>📶 5G 🔋 94%</span></div><div class="phScreen" id="phScreen"></div><div class="phBtnRow"><button id="phBack" style="display:none">↩ رجوع</button><button id="phClose">إغلاق الجوال</button></div></div></div>
+<div id="jailBar"><b id="jailTxt">⛓️ مكلبش في زنزانات القصر</b><div id="jailSub" style="font-size:12px;color:#fde68a"></div><div class="jBtns"><button id="jailBail">💸 دفع كفالة (1,000 ريال)</button></div></div>
 <div id="storyModal"><div class="smCard" id="smCard"></div></div>
 <div id="rot">لفّ الجوال بالعرض ↻</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -165,7 +186,7 @@ addEventListener('error',e=>{const ld=$('loader');if(ld)ld.style.display='none';
 
 const SAVE_KEY='qiblatain_story_v4';
 const PREF_KEY='qiblatain_prefs_v1';
-const ROADS=[[-95,60,10,200],[-30,135,200,10],[30,-80,260,10],[130,30,10,230],[30,0,240,12],[0,60,12,130],[-52,-10,10,110],[70,60,8,130],[35,105,80,8],[0,-85,16,30],[0,-370,16,160],[0,290,16,320],[280,0,340,16],[-280,0,340,16],[0,-380,920,18],[0,420,920,18],[460,20,18,820],[-460,20,18,820],[230,-190,14,380],[-230,-190,14,380],[230,220,14,380],[-230,220,14,380],[0,-150,520,12],[0,195,520,12]];
+const ROADS=[[-95,60,10,200],[-30,135,200,10],[30,-80,260,10],[130,30,10,230],[30,0,240,12],[0,60,12,130],[-52,-10,10,110],[70,60,8,130],[35,105,80,8],[0,-260,16,380],[0,290,16,320],[280,0,340,16],[-280,0,340,16],[0,-380,920,18],[0,420,920,18],[460,20,18,820],[-460,20,18,820],[230,-190,14,380],[-230,-190,14,380],[230,220,14,380],[-230,220,14,380],[0,-150,520,12],[0,195,520,12]];
 const PSX=-32,PSZ=56,BX=-72;
 
 // تفضيلات الصوت والجودة
@@ -342,7 +363,6 @@ for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-7
   const mtnDark=std({color:0x5f4234,roughness:.98,metalness:0});
   const distCols=[0xe5d7be,0xd5c4a3,0xefe7d6,0xc9b491,0xdfd0b4,0xb8a68a];
   function minaret(x,z,h,w=2.4){
-    body(boxShape(w,h*.45,w),x,h*.225,z);
     const base=new THREE.Mesh(new THREE.BoxGeometry(w,h*0.45,w),whiteM);base.position.set(x,h*0.225,z);scene.add(base);
     const shaft=new THREE.Mesh(new THREE.CylinderGeometry(w*.34,w*.42,h*0.42,8),whiteM);shaft.position.set(x,h*0.66,z);scene.add(shaft);
     const cap=new THREE.Mesh(new THREE.ConeGeometry(w*.36,h*0.14,8),goldM);cap.position.set(x,h*0.93,z);scene.add(cap);
@@ -368,7 +388,6 @@ for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-7
   // جبل أحد في الشمال (0, -590)
   const ridge=[[-220,-570,130,68,90,mtnM],[-90,-590,150,96,110,mtnDark],[45,-595,180,108,120,mtnM],[190,-580,155,84,100,mtnDark],[320,-560,120,62,85,mtnM],[-340,-555,115,58,85,mtnDark]];
   ridge.forEach(([rx,rz,rw,rh,rd,mat])=>{
-    body(boxShape(rw*1.2,8,rd),rx,4,rz);
     const m=new THREE.Mesh(new THREE.ConeGeometry(rw*.72,rh,7),mat);
     m.scale.set(1.25,1,rd/rw);m.position.set(rx,rh/2-6,rz);scene.add(m);
   });
@@ -409,14 +428,6 @@ for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-7
   }
 })();
 
-function nameSign(t,x,y,z){const [c,g]=canvas(512,96);g.fillStyle='#0d3b2e';g.fillRect(0,0,512,96);g.fillStyle='#fff';g.font='bold 48px Arial';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(t,256,50);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.position.set(x,y,z);sp.scale.set(10,1.9,1);scene.add(sp)}
-{const white=std({color:0xf4f1ea,roughness:.55});const put=(geo,x,y,z)=>{const m=new THREE.Mesh(geo,white);m.position.set(x,y,z);m.receiveShadow=true;scene.add(m)};
-plane(-185,40,44,40,0xe8e2d5,.07,saN,saR);
-put(new THREE.BoxGeometry(28,9,22),-185,4.5,42);body(boxShape(28,9,22),-185,4.5,42);
-for(const x of [-192,-178])put(new THREE.SphereGeometry(4.5,18,12,0,Math.PI*2,0,Math.PI*.55),x,9,42);
-for(const x of [-202,-168]){put(new THREE.CylinderGeometry(.9,1.2,24,8),x,12,28);put(new THREE.ConeGeometry(1.3,4,8),x,26,28);body(boxShape(2.4,24,2.4),x,12,28)}
-nameSign('مسجد القبلتين',-185,17,30)}
-nameSign('حديقة الدولتين',-33,7,-16);
 function shop(x,z,ry,w,o){const [c,g]=canvas(640,512);g.fillStyle=o.wall;g.fillRect(0,0,640,512);
 g.fillStyle='#24303a';g.fillRect(90,20,140,100);g.fillRect(410,20,140,100);
 g.fillStyle=o.glass;g.fillRect(40,260,560,210);(o.goods||[]).forEach((k,i)=>{g.fillStyle=k;g.fillRect(60+i%8*66,290+(i>>3)*55,52,42)});
@@ -447,6 +458,7 @@ inst(new THREE.CylinderGeometry(.2,.28,3,6),std({color:0x6b4a2a}),trees.map(t=>[
 inst(new THREE.IcosahedronGeometry(1.6,1),std({color:0x2f7a35,flatShading:true}),trees.map(t=>[t[0],3.8,t[2]]),true);
 trees.forEach(t=>body(boxShape(.5,3,.5),t[0],1.5,t[2]));
 inst(new THREE.SphereGeometry(.4,8,8),std({roughness:.3}),Array.from({length:15},(_,i)=>[-24+Math.cos(Math.PI*i/14)*3.4,.5+Math.sin(Math.PI*i/14)*3.4,7,0,i%2?0xffffff:0xcc2222]));
+for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(50,60,5),std({color:0x5a4a40,flatShading:true}));m.position.set(-200+i*70,28,-230);scene.add(m)}
 
 const barrels=[],bm=std({color:0xd2541e,roughness:.45});
 for(let i=0;i<14;i++){const x=i<7?-3.5+i%2*7:12+(i-7)*8,z=i<7?15+i*11:(i%2?3.5:-3.5);
@@ -479,6 +491,14 @@ const tyre=new THREE.CylinderGeometry(.44,.44,.34,24).rotateZ(Math.PI/2),disc=ne
 [[-1.08,1.5],[1.08,1.5],[-1.08,-1.36],[1.08,-1.36]].forEach(p=>{const hub=new THREE.Group(),spin=new THREE.Group();hub.position.set(p[0],-.28,p[1]);hub.add(spin);car.add(hub);
 part(tyre,black,0,0,0,spin);part(disc,black,0,0,0,spin);for(let i=0;i<5;i++)part(spoke,chrome,0,0,0,spin).rotation.x=i*Math.PI/5;part(cap,chrome,0,0,0,spin);wheels.push({hub,spin,front:p[1]>0})});
 const cao=aoPatch(2.4,4.6);cao.position.y=-.64;car.add(cao);scene.add(car);
+const headBeamMat=new THREE.MeshBasicMaterial({color:0xfff6d1,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+const headBeamL=new THREE.Mesh(new THREE.PlaneGeometry(1.5,10),headBeamMat);headBeamL.rotation.x=-Math.PI/2;headBeamL.position.set(-.68,-.66,7.4);
+const headBeamR=new THREE.Mesh(new THREE.PlaneGeometry(1.5,10),headBeamMat);headBeamR.rotation.x=-Math.PI/2;headBeamR.position.set(.68,-.66,7.4);
+car.add(headBeamL,headBeamR);
+const nitroFlameMat=new THREE.MeshBasicMaterial({color:0xff7b1c,transparent:true,opacity:.92});
+const nitroFlameL=new THREE.Mesh(new THREE.ConeGeometry(.14,.95,8).rotateX(-Math.PI/2),nitroFlameMat);nitroFlameL.position.set(-.53,-.33,-2.9);
+const nitroFlameR=new THREE.Mesh(new THREE.ConeGeometry(.14,.95,8).rotateX(-Math.PI/2),nitroFlameMat);nitroFlameR.position.set(.53,-.33,-2.9);
+nitroFlameL.visible=nitroFlameR.visible=false;car.add(nitroFlameL,nitroFlameR);
 car.position.set(0,.75,75);car.rotation.y=Math.PI;
 
 // منارة القصة + نقاط التفتيش ثلاثية الأبعاد
@@ -489,6 +509,23 @@ const bRingMat=new THREE.MeshBasicMaterial({color:0xffd766,transparent:true,opac
 const bRing=new THREE.Mesh(new THREE.RingGeometry(1.8,2.6,30),bRingMat);bRing.rotation.x=-Math.PI/2;bRing.position.y=.2;beacon.add(bRing);
 const bDiaMat=new THREE.MeshBasicMaterial({color:0xffe484});
 const bDiamond=new THREE.Mesh(new THREE.OctahedronGeometry(.95),bDiaMat);bDiamond.position.y=5.8;beacon.add(bDiamond);
+const _glC=document.createElement('canvas');_glC.width=256;_glC.height=64;
+const _glG=_glC.getContext('2d');
+const _glTex=new THREE.CanvasTexture(_glC);
+const gpsLabel=new THREE.Sprite(new THREE.SpriteMaterial({map:_glTex,transparent:true,depthTest:false}));
+gpsLabel.scale.set(7.5,1.88,1);gpsLabel.position.set(0,9.5,0);beacon.add(gpsLabel);
+let _lastGlDist=-1;
+function updateGpsLabel(d,title){
+  const rd=Math.round(d);
+  if(Math.abs(rd-_lastGlDist)<2)return;
+  _lastGlDist=rd;
+  _glG.clearRect(0,0,256,64);
+  _glG.fillStyle='rgba(15,23,42,.86)';_glG.fillRect(8,8,240,48);
+  _glG.strokeStyle='#38bdf8';_glG.lineWidth=4;_glG.strokeRect(8,8,240,48);
+  _glG.fillStyle='#ffffff';_glG.font='bold 24px system-ui,sans-serif';_glG.textAlign='center';_glG.textBaseline='middle';
+  _glG.fillText((title||'الهدف')+' • '+rd+' م',128,33);
+  _glTex.needsUpdate=true;
+}
 beacon.visible=false;scene.add(beacon);
 // خط الملاحة الأزرق ثلاثي الأبعاد فوق الشارع (مثل قوقل ماب)
 const gpsMat=new THREE.MeshBasicMaterial({color:0x2563eb,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false});
@@ -554,6 +591,7 @@ const km={
   ' ':'H'
 };
 addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
   if(km[e.key]){
     if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault();
     ensureAudio();
@@ -586,13 +624,12 @@ $('qualBtn').onclick=()=>{
 // =========================================================================
 // 5) الشخصيات والأعداء والمقرات (مع شريط صحة ووميض إصابة)
 // =========================================================================
-const people=[];
-function man(thobe,head,pants,bare){
+function man(thobe,head,pants){
   const g=new THREE.Group(),M=(c,r=.82,m=.05)=>std({color:c,roughness:r,metalness:m});
   const isCop=(head===0x23304a||head===0x162544||head===0x2b3626);
   const isGang=!isCop&&(pants===0x222222||pants===0x333333);
   const skin=0xc28c63,bootCol=0x111316,gloveCol=(isCop||isGang)?0x181b20:skin;
-  const add=(geo,c,x,y,z,to,r=.82,m=.05)=>{const mesh=new THREE.Mesh(geo,M(c,r,m));mesh.position.set(x,y,z);mesh.castShadow=c===thobe||c===pants;mesh.receiveShadow=true;(to||g).add(mesh);return mesh};
+  const add=(geo,c,x,y,z,to,r=.82,m=.05)=>{const mesh=new THREE.Mesh(geo,M(c,r,m));mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;(to||g).add(mesh);return mesh};
 
   // أرجل متناسقة + أحذية تكتيكية
   const makeLeg=x=>{
@@ -679,7 +716,7 @@ function man(thobe,head,pants,bare){
     // شعر داكن قصير / مظهر قتالي مثل الشخصية بالخلف في الصورة
     const hair=add(new THREE.SphereGeometry(.18,14,10,0,Math.PI*2,0,Math.PI*.52),0x1c1612,0,1.96,-.015,g,.92);
     hair.scale.set(.97,1.02,1.02);
-  }else if(!bare){
+  }else{
     // شماغ وعقال مرتب للشخصيات المدنية
     add(new THREE.SphereGeometry(.192,16,10,0,Math.PI*2,0,1.25),head,0,1.96,-.01,g,.86);
     add(new THREE.BoxGeometry(.34,.36,.06),head,0,1.82,-.16,g,.86);
@@ -688,7 +725,6 @@ function man(thobe,head,pants,bare){
 
   g.userData={gun:add(new THREE.BoxGeometry(.075,.38,.12),0x14171a,0,-.78,.06,arms[0],.35,.5),torso,baseColor:isCop?0xe8edf2:thobe};
   Object.assign(g.userData,{legs,arms,t:0});
-  people.push(g);
   scene.add(g);
   return g;
 }
@@ -725,13 +761,84 @@ p(2.1,.7,4.4,G.c,.75);p(1.8,.65,2.1,0x10161d,1.4,-.2);p(1.85,.1,1.8,G.c,1.76,-.2
 c.position.set(x,0,z);c.rotation.y=along?Math.PI/2:0;scene.add(c);G.cars.push({c,home:[x,z],ry:c.rotation.y,k:0,cd:2,b:null})}});
 const blocked=(x,z,r)=>statics.some(t=>t[2]>0&&Math.abs(x-t[1])<t[0][0]/2+r&&Math.abs(z-t[3])<t[0][2]/2+r);
 
-const houses=[72,84,96].map((z,i)=>{const wall=(x,dz,w,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,3.4,d),std({color:cols[i]}));m.position.set(x,1.7,z+dz);m.castShadow=m.receiveShadow=true;scene.add(m);body(boxShape(w,3.4,d),x,1.7,z+dz)};
-wall(-19,0,.4,10);wall(-14,-5,10,.4);wall(-14,5,10,.4);wall(-9,-3.25,.4,3.5);wall(-9,3.25,.4,3.5);
-const f=(x,y,dz,w,h,d,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std({color:c}));m.position.set(x,y,z+dz);scene.add(m)};
-f(-14,.09,0,9.6,.06,9.6,0xa9825c);f(-14,.14,0,5,.04,4,[0x7a1f2b,0x1f4d6b,0x2f5a32][i]);f(-18,.5,0,1.2,.8,5,0x6b4a8a);f(-14,.45,0,1.6,.5,1.6,0x5a3a1e);f(-14,.9,-4.5,3,1.6,.6,0x222222);
-return {z}});
+// نظام العقار والبيوت المؤثثة (كل ما زاد السعر، صار المنظر الخارجي والأثاث أفخم!)
+const HOME_CATALOG=[
+  {id:0,n:'شقة الحي البسيطة',price:12000,cx:-14,cz:72,w:10,d:10,h:3.4,wallCol:0xd9cbb0,trimCol:0x8c7b65,floorCol:0xa9825c,rugCol:0x7a1f2b,sofaCol:0x6b4a8a,doorCol:0x5a3a1e,tier:'عادي',desc:'أثاث أساسي + خزنة صغيرة',safeX:-17.6,safeZ:68.6,enterX:-6.5,enterZ:72},
+  {id:1,n:'بيت عائلي أنيق',price:32000,cx:-14,cz:84,w:10,d:10,h:3.8,wallCol:0xe8dfd1,trimCol:0x64748b,floorCol:0xd6cfc2,rugCol:0x1f4d6b,sofaCol:0x334155,doorCol:0x1e293b,tier:'متوسط',desc:'واجهة حجرية + كنب كبير + طاولة + ثريا + خزنة',safeX:-17.6,safeZ:80.6,enterX:-6.5,enterZ:84},
+  {id:2,n:'فيلا راقية بلمسة ذهبية',price:68000,cx:-14,cz:96,w:10,d:10,h:4.3,wallCol:0xf5efe6,trimCol:0xd4af37,floorCol:0xece7db,rugCol:0x14532d,sofaCol:0x78350f,doorCol:0xb45309,tier:'فاخر',desc:'واجهة فخمة بإطار ذهبي + مجلس فاخر + ثريا ذهبية + خزنة',safeX:-17.6,safeZ:92.6,enterX:-6.5,enterZ:96},
+  {id:3,n:'قصر سكني ملكي',price:140000,cx:38,cz:-36,w:14,d:12,h:5.2,wallCol:0xfcfaf5,trimCol:0xd4af37,floorCol:0xf3eee3,rugCol:0x7f1d1d,sofaCol:0x1f2937,doorCol:0xd4af37,tier:'ملكي 👑',desc:'قصر مستقل بأعمدة رخامية + إضاءة ملكية + أثاث كامل + خزنة كبيرة',safeX:32.8,safeZ:-40.5,enterX:47.5,enterZ:-36}
+];
+let ownedHouses=[];
+let homeStash={money:0,c4:0,drill:false,meds:0,weapons:[]};
 
-const inHouse=()=>(Math.abs(me.position.x+72)<8&&me.position.z>11&&me.position.z<25)||(Math.abs(me.position.x-PSX)<8&&me.position.z>PSZ-6&&me.position.z<PSZ+6)||(houses.some(h=>me.position.x>-19&&me.position.x<-9&&Math.abs(me.position.z-h.z)<5)||gangs.some(G=>Math.abs(me.position.x-G.hx)<5&&Math.abs(me.position.z-G.hz)<5));
+const houses=HOME_CATALOG.map((hm,i)=>{
+  const {cx,cz,w,d,h}=hm;
+  const hw=w/2,hd=d/2;
+  const wall=(wx,wz,ww,wd,col=hm.wallCol)=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(ww,h,wd),std({color:col,roughness:.75}));
+    m.position.set(wx,h/2,wz);m.castShadow=m.receiveShadow=true;scene.add(m);body(boxShape(ww,h,wd),wx,h/2,wz);
+  };
+  wall(cx-hw,cz,.4,d);wall(cx,cz-hd,w,.4);wall(cx,cz+hd,w,.4);
+  wall(cx+hw,cz-hd/2-.65,.4,hd-1.3);wall(cx+hw,cz+hd/2+.65,.4,hd-1.3);
+  // كورنيش خارجي يزداد فخامة مع السعر
+  const trim=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.38,d+.5),std({color:hm.trimCol,metalness:i>=2?.75:.15,roughness:.3}));
+  trim.position.set(cx,h+.19,cz);scene.add(trim);
+  // لافتة باب + إضاءة خارجية للبيوت الفخمة
+  const [hc,hg]=canvas(256,64);
+  hg.fillStyle=i>=2?'#1c1917':'#0f172a';hg.fillRect(0,0,256,64);
+  hg.strokeStyle=i>=2?'#facc15':'#cbd5e1';hg.lineWidth=4;hg.strokeRect(2,2,252,60);
+  hg.fillStyle=i>=2?'#fde047':'#fff';hg.font='bold 22px system-ui,sans-serif';hg.textAlign='center';hg.fillText(hm.n,128,40);
+  const hSign=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(hc),side:THREE.DoubleSide}));
+  hSign.position.set(cx+hw+.28,h-.35,cz);hSign.rotation.y=Math.PI/2;scene.add(hSign);
+  const f=(x,y,z,ww,hh,dd,c,m=.05)=>{const ms=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,dd),std({color:c,metalness:m,roughness:m>.4?.25:.8}));ms.position.set(x,y,z);scene.add(ms);return ms};
+  // أرضية + سجادة + أثاث داخلي يتطور حسب الفخامة
+  f(cx,.09,cz,w-.4,.06,d-.4,hm.floorCol);
+  f(cx,.14,cz,w*.52,.04,d*.44,hm.rugCol);
+  f(cx-hw+1.2,.5,cz,1.25,.85,d*.5,hm.sofaCol);
+  if(i>=1){f(cx-1.2,.48,cz+hd-1.25,w*.48,.82,1.2,hm.sofaCol);f(cx,.44,cz,1.9,.5,1.9,0x5a3a1e,.2)}
+  if(i>=2){
+    const chand=new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),new THREE.MeshBasicMaterial({color:0xfef08a}));
+    chand.position.set(cx,h-.55,cz);scene.add(chand);
+    const hl=new THREE.PointLight(0xffe4a0,.95,18);hl.position.set(cx,h-.6,cz);scene.add(hl);
+    f(cx,.62,cz,.7,.28,.7,0xd4af37,.85);
+  }
+  if(i===3){
+    // أعمدة رخامية ملكية أمام القصر السكني
+    [-3.4,3.4].forEach(oz=>{
+      const col=new THREE.Mesh(new THREE.CylinderGeometry(.38,.44,h,10),std({color:0xf8fafc,roughness:.3}));
+      col.position.set(cx+hw+1.1,h/2,cz+oz);scene.add(col);
+    });
+    const terrace=new THREE.Mesh(new THREE.BoxGeometry(3.2,.2,d+.8),std({color:0xe5e0d5,roughness:.35}));
+    terrace.position.set(cx+hw+1.4,.1,cz);scene.add(terrace);
+  }
+  // تلفاز + خزنة البيت الفولاذية (لتخزين الأسلحة والممنوعات والفلوس!)
+  f(cx,.9,cz-hd+.55,3.2,1.65,.45,0x111827,.3);
+  f(hm.safeX,.72,hm.safeZ,1.15,1.35,1.0,i>=2?0xb45309:0x334155,.85);
+  f(hm.safeX+.6,.76,hm.safeZ,.08,.36,.36,0xfacc15,.9);
+  return {id:hm.id,x:cx,z:cz,w,d,safeX:hm.safeX,safeZ:hm.safeZ};
+});
+
+function openHouseSafe(hm){bfTrack('safeUses',1);
+  shopEl.innerHTML='<b>🔐 خزنة '+hm.n+'</b><div>كاش معك: '+money.toLocaleString()+' ريال | في الخزنة: '+homeStash.money.toLocaleString()+' ريال</div>';
+  const btn=(t,fn,bg)=>{const b=document.createElement('button');b.textContent=t;if(bg)b.style.background=bg;b.onclick=fn;shopEl.appendChild(b)};
+  btn('إيداع 1,000 ريال',()=>{if(money>=1000){money-=1000;homeStash.money+=1000;saveStory();openHouseSafe(hm)}},'#15803d');
+  btn('سحب 1,000 ريال',()=>{if(homeStash.money>=1000){homeStash.money-=1000;money+=1000;saveStory();openHouseSafe(hm)}},'#1d4ed8');
+  if(c4>0)btn('تخزين سيفور ('+c4+')',()=>{homeStash.c4+=c4;c4=0;saveStory();openHouseSafe(hm)},'#7c2d12');
+  if(homeStash.c4>0)btn('استرجاع سيفور ('+homeStash.c4+')',()=>{c4+=homeStash.c4;homeStash.c4=0;saveStory();openHouseSafe(hm)},'#9a3412');
+  if(drill)btn('تخزين دريل الخزائن',()=>{homeStash.drill=true;drill=false;saveStory();openHouseSafe(hm)},'#7c2d12');
+  if(homeStash.drill)btn('استرجاع دريل الخزائن',()=>{drill=true;homeStash.drill=false;saveStory();openHouseSafe(hm)},'#9a3412');
+  if(meds>0)btn('تخزين إسعاف ('+meds+')',()=>{homeStash.meds+=meds;meds=0;saveStory();openHouseSafe(hm)});
+  if(homeStash.meds>0)btn('استرجاع إسعاف ('+homeStash.meds+')',()=>{meds+=homeStash.meds;homeStash.meds=0;saveStory();openHouseSafe(hm)});
+  [1,2,3].forEach(wi=>{
+    const wn=guns[wi].n;
+    if(owned.includes(wi))btn('تخزين '+wn+' بالخزنة',()=>{const ix=owned.indexOf(wi);if(ix>=0)owned.splice(ix,1);if(!homeStash.weapons.includes(wi))homeStash.weapons.push(wi);if(gun===wi){setGun(0);gunOut=false;if(me.userData.gun)me.userData.gun.visible=false}saveStory();openHouseSafe(hm)},'#581c87');
+    if(homeStash.weapons.includes(wi))btn('استرجاع '+wn,()=>{homeStash.weapons=homeStash.weapons.filter(x=>x!==wi);if(!owned.includes(wi))owned.push(wi);saveStory();openHouseSafe(hm)},'#6b21a8');
+  });
+  btn('إغلاق الخزنة',()=>shopEl.style.display='none');
+  shopEl.style.display='flex';
+}
+
+const inHouse=()=>(Math.abs(me.position.x+72)<8&&me.position.z>11&&me.position.z<25)||(Math.abs(me.position.x-PSX)<8&&me.position.z>PSZ-6&&me.position.z<PSZ+6)||(houses.some(h=>Math.abs(me.position.x-h.x)<h.w/2&&Math.abs(me.position.z-h.z)<h.d/2)||gangs.some(G=>Math.abs(me.position.x-G.hx)<5&&Math.abs(me.position.z-G.hz)<5));
 const shops=[
   {n:'طاولة تصنيع الأسلحة',x:-5,z:51,it:[['تصنيع درع ثقيل',150,()=>armor=100],['تصنيع رشاش',400,()=>give(1)],['تصنيع شوزن',300,()=>give(2)],['تصنيع قناص',650,()=>give(3)],['تصنيع 60 طلقة',80,()=>ammo+=60],['تصنيع دريل خزائن',300,()=>drill=true],['تصنيع سيفور (C4)',400,()=>c4++]]},
   {n:'بوفية طيبات المدائن',x:-5,z:22,it:[['زنجر (+40 صحة)',8,()=>hp=Math.min(100,hp+40)],['مسحب (+25 صحة)',5,()=>hp=Math.min(100,hp+25)]]},
@@ -780,17 +887,19 @@ function updateTracers(dt){
 let camShake=0,aimTarget=null;
 function findAimTarget(){
   const W_=guns[gun],p=me.position;
-  const fx=Math.sin(camYaw),fz=Math.cos(camYaw);
-  const maxCos=aim?(gun===3?.985:.92):.45; // مخروط تصويب ذكي (أدق للقناص)
+  // تصويب دقيق جداً على مكان النقطة بالوسط (تخفيف الإيم أسست بشكل كبير)
+  const dir=new THREE.Vector3();cam.getWorldDirection(dir);
+  const hLen=Math.hypot(dir.x,dir.z)||1;
+  const fx=dir.x/hLen,fz=dir.z/hLen;
+  const maxCos=aim?(gun===3?.997:.990):.93;
   let best=null,bestScore=1e9,bestDist=W_.range;
   const check=(target,pos,isCop)=>{
     const x=pos.x-p.x,z=pos.z-p.z,d=Math.hypot(x,z);
     if(d<0.8||d>W_.range)return;
     const dot=(x*fx+z*fz)/d;
     if(dot<maxCos)return;
-    for(let t=1;t<d;t+=.7)if(blocked(p.x+x*t/d,p.z+z*t/d,0))return;
-    const anglePenalty=(1-dot)*48;
-    const scoreVal=aim?(anglePenalty+d*.22):(d*.65+anglePenalty*.5);
+    for(let t=1;t<d;t+=.6)if(blocked(p.x+x*t/d,p.z+z*t/d,0))return;
+    const scoreVal=(1-dot)*120+d*.05;
     if(scoreVal<bestScore){bestScore=scoreVal;best={o:target,p:pos,isCop};bestDist=d}
   };
   foes.forEach(f=>{if(!f.dead&&f.g.visible&&f.G!==job)check(f,f.g.position,'foe')});
@@ -808,12 +917,14 @@ const fire=()=>{const W_=guns[gun];if(!foot||!gunOut||cool>0||reload>0||story.mo
   }if(clip<1){if(ammo>0&&reload<=0){reload=1.4;snd(.3,.15,900)}return}
 clip--;ammo--;cool=W_.cd;snd(W_.v,.25,2500);
 camShake=Math.min(.45,camShake+(gun===2?.28:gun===3?.24:.08));
-const p=me.position;let dx=Math.sin(camYaw),dz=Math.cos(camYaw);
+const p=me.position;const _cd=new THREE.Vector3();cam.getWorldDirection(_cd);const _hl=Math.hypot(_cd.x,_cd.z)||1;
+let dx=_cd.x/_hl,dz=_cd.z/_hl;
 const hitInfo=findAimTarget();
-if(hitInfo){dx=(hitInfo.pos.x-p.x)/hitInfo.dist;dz=(hitInfo.pos.z-p.z)/hitInfo.dist}
+// تبقى الطلقة متجهة نحو النقطة بالضبط بدون سحب قوي للهدف
 me.rotation.y=Math.atan2(dx,dz);
-const r=hitInfo?hitInfo.dist:W_.range*.65;
-tracer(new THREE.Vector3(p.x+dx*.8,1.3,p.z+dz*.8),new THREE.Vector3(p.x+dx*r,1.3,p.z+dz*r),0xffe080);
+const r=hitInfo?hitInfo.dist:W_.range*.8;
+const _endPt=hitInfo?new THREE.Vector3(hitInfo.pos.x,1.3,hitInfo.pos.z):new THREE.Vector3(p.x+dx*r,1.3+_cd.y*r*.4,p.z+dz*r);
+tracer(new THREE.Vector3(p.x+dx*.8,1.3,p.z+dz*.8),_endPt,0xffe080);
 camPitch=Math.min(1.05,camPitch+(gun===3?.025:.012));
 if(hitInfo){
   hitMarkT=.14;
@@ -821,14 +932,14 @@ if(hitInfo){
   if(hitInfo.kind==='cop'){
     const c=hitInfo.target;c.hit=.25;c.hp=(c.hp??c.maxHp)-dmg;
     if(c.hp<=0){
-      c.down=60;c.hb.grp.visible=false;c.g.rotation.x=-1.57;c.g.position.y=.3;
+      c.down=35;c.hb.grp.visible=false;c.g.rotation.x=-1.57;c.g.position.y=.3;
       stats.kills++;stats.karma-=2;const bonus=50+Math.floor(Math.random()*50);money+=bonus;
       note='قضيت على الشرطي (+'+bonus+' ريال)';noteT=2.5;
     }
   }else if(hitInfo.kind==='patrol'){
     const pa=hitInfo.target;pa.stun=.45;pa.hp=(pa.hp??pa.maxHp)-dmg;
     if(pa.hp<=0){
-      pa.disabled=60;pa.L[0].visible=pa.L[1].visible=false;camShake=Math.min(.5,camShake+.3);snd(.6,.35,600);
+      pa.disabled=40;pa.L[0].visible=pa.L[1].visible=false;camShake=Math.min(.5,camShake+.3);snd(.6,.35,600);
       note='عطّلت سيارة الدورية!';noteT=3;
     }
   }else{
@@ -843,7 +954,7 @@ let aim=false,reload=0,clip=12,lastHp=100,red=0,msg=0;
 const setAim=v=>{aim=v;$('A').style.background=aim?'#fb0':'#000a';if(aim)camPitch=.08};
 $('A').onclick=()=>setAim(!aim);
 ren.domElement.addEventListener('contextmenu',e=>{e.preventDefault();if(foot)setAim(!aim)});
-addEventListener('keydown',e=>{if(foot&&e.key==='Shift')setAim(true);if(foot&&(e.key==='f'||e.key==='F'))fire()});
+addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;if(foot&&e.key==='Shift')setAim(true);if(foot&&(e.key==='f'||e.key==='F'))fire()});
 addEventListener('keyup',e=>{if(e.key==='Shift')setAim(false)});
 function moveBody(o){if(!o.b)return;const p=o.c.position,a=o.c.rotation.y/2,P=new Jolt.RVec3(p.x,1,p.z),Q=new Jolt.Quat(0,Math.sin(a),0,Math.cos(a));BI.SetPositionAndRotation(o.b.GetID(),P,Q,Jolt.EActivation_DontActivate);Jolt.destroy(P);Jolt.destroy(Q)}
 const trail=[];let tn=0;
@@ -854,7 +965,7 @@ const t=trail[o.k];if(!t)return [q.x,q.z];if(Math.hypot(t[0]-q.x,t[1]-q.z)<2.5)o
 function sendHome(G){G.hot=false;G.cars.forEach(o=>{o.c.position.set(o.home[0],0,o.home[1]);o.c.rotation.y=o.ry;moveBody(o)});foes.forEach(f=>{if(f.G!==G)return;f.angry=0;f.g.visible=true;f.g.position.set(f.home[0],f.dead?.3:0,f.home[1])})}
 const guns=[{n:'مسدس',mag:12,dmg:1,cd:.25,range:40,len:.4,v:.7},{n:'رشاش',mag:30,dmg:1.2,cd:.1,range:45,len:.85,v:.5},{n:'شوزن',mag:6,dmg:4,cd:.8,range:16,len:.7,v:1},{n:'قناص',mag:5,dmg:9,cd:1.1,range:90,len:1.1,v:1}];
 let gun=0,gunOut=true,armor=0,firing=false;const owned=[0];
-function setGun(i){if(!owned.includes(i))i=owned[0]||0;gun=i;gunOut=true;clip=Math.min(guns[i].mag,ammo);reload=0;const g=me.userData.gun;g.visible=true;g.scale.y=guns[i].len/.45;g.scale.x=g.scale.z=i?1.5:1}
+function setGun(i){bfTrack('gunSwitches',1);if(!owned.includes(i))i=owned[0]||0;gun=i;gunOut=true;clip=Math.min(guns[i].mag,ammo);reload=0;const g=me.userData.gun;g.visible=true;g.scale.y=guns[i].len/.45;g.scale.x=g.scale.z=i?1.5:1}
 function give(i){if(!owned.includes(i))owned.push(i);ammo+=guns[i].mag*2;setGun(i)}
 let meds=0;
 
@@ -918,7 +1029,6 @@ function applyCarStats(id){
   for(const [px,pz] of [[-7.8,-6.8],[7.8,-6.8],[-7.8,6.8],[7.8,6.8]]){
     const col=new THREE.Mesh(new THREE.BoxGeometry(.5,5.2,.5),std({color:0xd1d5db,metalness:.8,roughness:.2}));
     col.position.set(SRX+px,2.6,SRZ+pz);col.castShadow=true;scene.add(col);
-    body(boxShape(.5,5.2,.5),SRX+px,2.6,SRZ+pz);
   }
   const trim=new THREE.Mesh(new THREE.BoxGeometry(16.7,.22,14.7),std({color:0xfacc15,emissive:0xeab308,emissiveIntensity:1.1}));
   trim.position.set(SRX,4.9,SRZ);scene.add(trim);
@@ -933,7 +1043,6 @@ function applyCarStats(id){
   const dispCar=(ox,oz,hex)=>{
     const ped=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.8,.32,20),std({color:0x272c35,roughness:.25,metalness:.6}));
     ped.position.set(SRX+ox,.32,SRZ+oz);scene.add(ped);
-    body(boxShape(4.4,2,4.4),SRX+ox,1,SRZ+oz);
     const cg=new THREE.Group();
     const m1=new THREE.Mesh(new THREE.BoxGeometry(2,.65,4.2),std({color:hex,roughness:.15,metalness:.75}));m1.position.y=.72;
     const m2=new THREE.Mesh(new THREE.BoxGeometry(1.7,.55,2.0),std({color:0x0f172a,roughness:.05,metalness:.9}));m2.position.set(0,1.25,-.2);
@@ -975,7 +1084,7 @@ const patrols=[[[30,0],[68,0],[68,103],[0,103],[0,3],[30,3]],[[-52,-60],[-52,40]
 box_(2.1,.7,4.4,0xf2f2f2,.75);box_(2.14,.45,1.8,0x1f6b3a,.75);box_(1.8,.65,2.1,0x16202b,1.4,-.2);box_(1.85,.1,1.8,0xf2f2f2,1.76,-.2);for(const z of [-1.4,1.4])box_(2.3,.7,.8,0x0c0c0c,.4,z);
 const L=[box_(.6,.18,.3,0x550000,1.92,-.2,-.4,0xff0000),box_(.6,.18,.3,0x000055,1.92,-.2,.4,0x0040ff)];c.position.set(r[0][0],0,r[0][1]);scene.add(c);return {c,r,to:1,L,hp:10,maxHp:10,stun:0,disabled:0}});
 
-const fahadMesh=man(0xd9cbb0,0x1a1a1a,0x343434);fahadMesh.userData.gun.visible=false;fahadMesh.position.set(-83.5,0,70);fahadMesh.visible=false;
+const fahadMesh=man(0xd9cbb0,0x1a1a1a,0x333333);fahadMesh.userData.gun.visible=false;fahadMesh.position.set(-83.5,0,70);fahadMesh.visible=false;
 
 let npc=null;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1002,7 +1111,7 @@ function hitNpc(who){
   if(who.type==='cop')alarm('اعتداء على رجل أمن');
   else if(Math.random()<.55)alarm('شجار في الشارع');
   if(who.hp<=0){
-    who.down=who.type==='cop'?60:30;who.g.rotation.x=-Math.PI/2;who.g.position.y=.2;
+    who.down=30;who.g.rotation.x=-Math.PI/2;who.g.position.y=.2;
     note=who.type==='cop'?'أسقطت العسكري!':'أسقطت الشخص!';noteT=3;
   }else{
     note='ضربته! ('+who.hp+' متبقية)';noteT=2;
@@ -1053,7 +1162,7 @@ function execHostage(){
     alarm('إعدام عضو عصابة!');
     note='أعدمت عضو '+h.G.n+'! عصابته والشرطة يطاردونك!';
   }else{
-    h.down=h.type==='cop'?60:45;h.hp=0;h.g.rotation.x=-Math.PI/2;h.g.position.y=.22;
+    h.down=45;h.hp=0;h.g.rotation.x=-Math.PI/2;h.g.position.y=.22;
     alarm('إعدام رهينة!');
     note='أعدمت الرهينة! الشرطة بأقصى استنفار!';
   }
@@ -1066,7 +1175,7 @@ function parseArabicAmount(t){
   const m=norm.match(/(\d+(?:\.\d+)?)/);
   if(m){
     let n=parseFloat(m[1]);
-    if(/ألف|الف|آلاف|الاف|\d\s*k\b/i.test(norm)&&n<1000)n*=1000;
+    if(/\bألف|الف|آلاف|الاف|k\b/i.test(norm)&&n<1000)n*=1000;
     return Math.round(n);
   }
   if(/عشرة\s*(آلاف|الاف|ألف|الف)|عشر\s*(آلاف|الاف)/.test(norm))return 10000;
@@ -1216,10 +1325,240 @@ function aiHandleDemand(raw){
   if(negRound>4){
     if(drainPatience(25,'مماطلة طويلة في التفاوض'))return;
   }
-  pushNegMsg('ai',isGang
-    ?'ما فهمت طلبك بالضبط. اكتب لي وش تبي صريح: مبلغ فلوس، عتاد، أو هدنة وممر آمن.'
-    :'حدد طلبك بوضوح عشان ننفّذه بسرعة: كم المبلغ، تبي ممر آمن، ولا عتاد/سيارة؟');
+  const _smart=smartBrainReply(raw,{mode:'neg',isGang});
+  pushNegMsg('ai',_smart);
 }
+
+// =========================================================================
+// العقل الذكي المطور (يفهم العربي والعامية والأسئلة العامة + حسابات + سياق اللعبة + خيار ربط Gemini API)
+// =========================================================================
+const AI_KEY_STORAGE='qiblatain_gemini_api_key_v1';
+const _aiHist=[];
+let _lastAiReply='';
+function normAr(t){
+  return String(t||'')
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+    .replace(/[أإآ]/g,'ا')
+    .replace(/ة/g,'ه')
+    .replace(/ى/g,'ي')
+    .replace(/ؤ/g,'و')
+    .replace(/ئ/g,'ي')
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/(.)\1{2,}/g,'$1$1')
+    .replace(/[^\u0600-\u06FFa-z0-9+\-*/%.()\s]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function pickFresh(arr){
+  if(!arr||!arr.length)return '';
+  const cand=arr.filter(x=>x!==_lastAiReply);
+  const chosen=(cand.length?cand:arr)[Math.floor(Math.random()*(cand.length?cand.length:arr.length))];
+  _lastAiReply=chosen;
+  return chosen;
+}
+function trySafeMath(raw){
+  const n=normAr(raw);
+  const pct=n.match(/(\d+(?:\.\d+)?)\s*%\s*(?:من|of)?\s*(\d+(?:\.\d+)?)/);
+  if(pct){const v=(parseFloat(pct[1])/100)*parseFloat(pct[2]);return 'الناتج = '+Number(v.toFixed(4))+' (لأن '+pct[1]+'% من '+pct[2]+' هي '+Number(v.toFixed(4))+').';}
+  const sq=n.match(/(?:جذر|sqrt)\s*(\d+(?:\.\d+)?)/);
+  if(sq){const v=Math.sqrt(parseFloat(sq[1]));return 'الجذر التربيعي لـ '+sq[1]+' = '+Number(v.toFixed(4))+'.';}
+  const m=n.match(/(?:^|[\s:])(\d+(?:\.\d+)?(?:\s*[+\-*/×÷x]\s*\d+(?:\.\d+)?)+)(?:[\s=?؟]|$)/);
+  if(m){
+    const expr=m[1].replace(/[×x]/g,'*').replace(/÷/g,'/');
+    if(/^[0-9+\-*/. ()]+$/.test(expr)){
+      try{
+        const val=Function('"use strict";return ('+expr+')')();
+        if(typeof val==='number'&&isFinite(val))return 'الناتج بكل بساطة: '+expr.replace(/\*/g,'×').replace(/\//g,'÷')+' = '+Number(val.toFixed(4));
+      }catch(_){}
+    }
+  }
+  return null;
+}
+function smartBrainReply(raw,ctx){
+  const t=normAr(raw);
+  const mode=(ctx&&ctx.mode)||'phone';
+  const curM=typeof getCurChapter==='function'?getCurChapter():null;
+  const hr=Math.floor((dayT*24+6)%24),mn=Math.floor(((dayT*24+6)%1)*60);
+  const timeTxt=String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0');
+  const mathRes=trySafeMath(raw);
+  if(mathRes)return mode==='neg'?'حلو الحساب… '+mathRes+' بس الحين خلنا نركز على التفاوض: كم تبي بالضبط أو تبي ممر آمن؟':mathRes;
+
+  _aiHist.push(t);if(_aiHist.length>8)_aiHist.shift();
+
+  // متابعة السياق
+  if(/^(كمل|زياده|اكثر|قول اكثر|وش بعد|وبعدين|ليش|ليه|وش تقصد|وضح)/.test(t)){
+    return mode==='neg'
+      ?'قصدي واضح: أنا أبغى أحلها بدون خسائر. أعطني طلب معقول (مبلغ أو عتاد أو ممر آمن) وبنخلص الموضوع الحين.'
+      :pickFresh([
+        'أبشر! إذا تبغى تفاصيل أعمق: قولي بالضبط وش الجزء اللي تبي أركز عليه (اللعبة، معلومة عامة، نصيحة، ولا فكرة مشروع) وبشرحه لك خطوة بخطوة.',
+        'على راسي — الفكرة ببساطة إنك تتحكم بالنتيجة من خلال أسلوبك. عطني سؤال أو موضوع محدد وأنا أفصله لك كامل.',
+        'ممتاز إنك مهتم بالتفاصيل! لو سؤالك عن مهمتك الحالية فهي: '+(curM?curM.t:'استكشاف المدينة الحرة')+'. أو اسألني عن أي شي ثاني بخاطرك.'
+      ]);
+  }
+  // التحية والسؤال عن الحال
+  if(/^(السلام|سلام|هلا|مرحبا|اهلا|اهلين|هاي|hi|hello|صباح|مساء|شلونك|كيفك|كيف حالك|وش اخبارك|علومك)/.test(t)){
+    return mode==='neg'
+      ?'وعليكم السلام… بس الوضع هنا حساس! نزّل توترك وقولي طلبك بهدوء عشان نخلص بسلام.'
+      :pickFresh([
+        'هلا والله وغلا! أنا بخير دامك بخير. وش بخاطرك اليوم؟ سواء باللعبة أو أي موضوع برا اللعبة أنا جاهز لك.',
+        'وعليكم السلام ورحمة الله! نورت. كيف أساعدك الحين؟',
+        'يا هلا! كل شي تمام عندي — تبغى نصيحة لمهمتك الحالية، نحسب شي، ندردش، ولا نكتة؟'
+      ]);
+  }
+  // من أنت / الذكاء
+  if(/(من انت|مين انت|وش اسمك|انت ذكي|انت غبي|ذكائك|ذكاء اصطناعي|gemini|جيمناي|شات جي بي تي|chatgpt)/.test(t)){
+    return pickFresh([
+      'أنا المساعد الذكي داخل «قبلتين دريفت» — مطوّر عشان أفهم العربي والعامية، أحسب لك، أجاوب أسئلتك العامة، وأساعدك بخطط المهمات والـ1200 نهاية. ولو تبغى ذكاء سحابي مباشر مفتوح بدون أي حدود، تقدر تضيف مفتاح Gemini API من زر 🔑 فوق!',
+      'أبشر، الحين صرت أذكى بكثير! أفهم كلامك حتى لو مو عن اللعبة، أجاوب أسئلة عامة وحسابات، وأعطيك ردود طبيعية بدون ما أقولك «ما فهمت».'
+    ]);
+  }
+  // شكر ووداع
+  if(/(شكرا|يسلمو|يعطيك العافيه|مشكور|ما قصرت|كفو|بطل|رائع|ممتاز|حلو|اسطوره|فنان)/.test(t)){
+    return pickFresh(['على راسي والله! أي وقت تحتاجني أنا هنا.','الله يعافيك يا بطل، هذا أقل شي!','تسلم! لو جاك أي سؤال ثاني اكتب لي مباشرة.']);
+  }
+  if(/(باي|مع السلامه|وداعا|اشوفك|تصبح|نوم العوافي|بنام)/.test(t)){
+    return pickFresh(['في أمان الله! خذ راحتك ونشوفك على خير.','تصبح على خير وأحلام سعيدة يا بطل!']);
+  }
+  // ضحك ونكت
+  if(/(نكته|ضحكني|اضحك|طفش|ملل|زهق)/.test(t)){
+    return pickFresh([
+      'مرة واحد سأل صديقه: ليش شايل مظلة والجو صحو؟ قاله: عشان لو طاح عليّ رزق أجمعه!',
+      'واحد راح يشتري سيارة وقال للبائع: تمشي كم؟ قاله: 200. قاله: ما أبغى، أبغاها توقف عندي مو تمشي!',
+      'لو طفشان جرب تشتري بيت أفخم من تطبيق العقار، أو اقتحم مهمة جديدة وشوف أي نهاية من الـ20 بتطلع لك!'
+    ]);
+  }
+  if(/^(هههه+|لوول|xd|ضحك)/.test(t)){
+    return pickFresh(['دوم الضحكة يا رب! 😄','ههههه حلوة، وش الخطوة الجاية؟']);
+  }
+  // الوقت والتاريخ
+  if(/(كم الساعه|الساعه كم|الوقت|التاريخ|اي يوم)/.test(t)){
+    const now=new Date();
+    return 'الساعة داخل المدينة الحين '+timeTxt+' (وفي جهازك '+now.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})+' — '+now.toLocaleDateString('ar-SA')+').';
+  }
+  // أسئلة اللعبة الذكية
+  if(/(مهمه|المهمه|وش اسوي|وين اروح|الخطوه الجايه|القصة|نهايات|النهايات)/.test(t)){
+    return curM
+      ?'مهمتك الحالية ('+curM.ch+'/'+TOTAL_CH+'): «'+curM.t+'» — '+curM.obj+'. وكل مهمة لها 20 نهاية مختلفة توديك لمهمة ثانية تماماً!'
+      :'العب الحر مفتوح! أو اضغط زر القصة عشان تبدأ رحلة الـ75 مهمة والـ1200 نهاية.';
+  }
+  if(/(القصر|كافح|ماثيو|ادخل القصر|البوابه|تفتيش|زنزانه|سجن|ممنوعات)/.test(t)){
+    return 'القصر محروس بصرامة! كافح وماثيو ما يوافقون بسهولة (لازم سمعتك عالية وما تكون مطلوب)، والحراس يفتشون يدك وشنطتك كلها. نصيحة ذكية: خبّي أسلحتك الثقيلة والسيفور والدريل داخل خزنة بيتك قبل تدخل القصر!';
+  }
+  if(/(بيت|بيوت|عقار|خزنه|اثاث|سكن)/.test(t)){
+    return 'عندك الآن '+(Array.isArray(ownedHouses)?ownedHouses.length:0)+' بيت مملوك! افتح تطبيق «العقار» من الجوال وتقدر تشتري من 4 بيوت متدرجة الفخامة والأثاث (من 12,000 إلى 140,000 ريال)، وكل بيت فيه خزنة تحفظ فيها الفلوس والأسلحة والأدوات.';
+  }
+  if(/(فلوس|مال|كم معي|رصيدي|فقير|مفلس|كيف اجيب فلوس|ثروه)/.test(t)){
+    return 'رصيدك الحالي '+money.toLocaleString()+' ريال. أفضل طرق للكسب السريع: إنجاز المهمات والمداهمات، فتح البنك (سيفور + دريل)، أو التفاوض الذكي مع العصابات — أما التفحيط فصار اختياري تماماً ولا يعطي فلوس.';
+  }
+  if(/(صحتي|درعي|سلاح|اسلحه|رصاص|ذخيره|تفحيط|دريفت)/.test(t)){
+    return 'حالتك الحين: الصحة '+Math.round(hp)+'% • الدرع '+Math.round(armor)+'% • الطلقات '+ammo+'. والتصويب صار نقطة صغيرة دقيقة جداً! أما التفحيط فهو اختياري للمتعة فقط وماله أي مهمة إلزامية.';
+  }
+  if(/(ريد|المافيا|الروس|روسيا|النووي)/.test(t)){
+    return '«ريد» والمافيا الروسية يظهرون في النهايات النادرة جداً (#1190 إلى #1200) إذا مشيت في مسار القسوة والفوضى والتصعيد مع التنظيم والعصابات!';
+  }
+  // معرفة عامة — مدن، جغرافيا، تاريخ، علوم، فضاء، رياضة، تقنية، دراسة، نصائح، طعام
+  if(/(المدينه|جده|الرياض|مكه|السعوديه|مصر|دبي|عاصمه|دوله|وين تقع)/.test(t)){
+    if(/المدينه/.test(t))return 'المدينة المنورة فيها المسجد النبوي، جبل أحد، مسجد قباء، ومسجد القبلتين — وأغلب معالم لعبتنا مستوحاة منها!';
+    if(/جده/.test(t))return 'جدة عروس البحر الأحمر! مدينة جميلة بتاريخها (البلد) وكورنيشها وأجوائها البحرية.';
+    if(/الرياض/.test(t))return 'الرياض عاصمة المملكة العربية السعودية، أكبر مدنها ومركزها الاقتصادي والسياسي.';
+    if(/مصر/.test(t))return 'عاصمة مصر القاهرة، وتشتهر بالأهرامات والنيل وتاريخها العريق.';
+    return 'عاصمة السعودية الرياض، وعندنا في العالم العربي عواصم عريقة مثل القاهرة وعمّان وبغداد والرباط وأبوظبي والدوحة والكويت. عن أي دولة بالضبط تسأل؟';
+  }
+  if(/(فضاء|كوكب|شمس|قمر|مجره|ارض|نجوم|ناسا|ثقب اسود)/.test(t)){
+    return 'المجموعة الشمسية فيها 8 كواكب (أقربها عطارد وأكبرها المشتري). الضوء من الشمس يوصل للأرض في حوالي 8 دقائق و20 ثانية!';
+  }
+  if(/(برمجه|كود|بايثون|جافاسكربت|html|موقع|تطبيق|جوال|ايفون|كمبيوتر|ذكاء)/.test(t)){
+    return 'البرمجة ممتعة وسهلة لما تتدرج فيها: ابدأ بأساسيات HTML/CSS/JavaScript لو تحب الألعاب والمواقع (مثل لعبتنا هذه!)، أو Python لو تحب الذكاء الاصطناعي وتحليل البيانات. تبغى أشرح لك فكرة برمجية معينة؟';
+  }
+  if(/(كوره|كورة|قدم|ريال مدريد|برشلونه|الهلال|النصر|الاتحاد|الاهلي|رونالدو|ميسي|مباراه)/.test(t)){
+    return 'كرة القدم أكثر رياضة شعبية بالعالم! من أقوى الأندية السعودية الهلال والاتحاد والنصر والأهلي، وعالمياً ريال مدريد وبرشلونة. مين تشجّع؟';
+  }
+  if(/(اكل|جوعان|غداء|عشاء|فطور|كبسه|بيك|برجر|بيتزا|قهوه|شاي)/.test(t)){
+    return 'صحتين وعافية مقدماً! إذا جوعان وتبغى شي سريع ولذيذ، خذ لك وجبة خفيفة أو كبسة تضبط المزاج — ولا تنسى تشرب موية!';
+  }
+  if(/(نصيحه|انصحني|مهموم|زعلان|متضايق|تعبان|اختبار|مذاكره|مدرسه|جامعه|شغل|حماس|تحفيز)/.test(t)){
+    return pickFresh([
+      'خذ نفس عميق وركّز على خطوة وحدة صغيرة الحين. أكبر الأهداف تنحل لما تقسّمها لمهام قصيرة وتبدأ بأول وحدة.',
+      'أهم نصيحة: لا تقارن يومك بأفضل يوم عند غيرك. استمر ولو بخطوة بسيطة كل يوم، والنتائج راح تفاجئك.',
+      'إذا عليك مذاكرة أو شغل: جرّب قاعدة 25 دقيقة تركيز كامل + 5 دقائق راحة. بتنجز ضعف المعتاد بدون تعب!'
+    ]);
+  }
+  if(/(قصه|احكيلي|حكايه|مغامره)/.test(t)){
+    return 'في ليلة هادئة وسط طيبة، وصلت رسالة مشفّرة بدون اسم مرسل: «كل خطوة تختارها تفتح لك طريقاً ما يراه غيرك». البعض اختار القوة، والبعض اختار الذكاء… لكن الأذكياء عرفوا إن الكلمة الهادئة أحياناً أقوى من الرصاص. تبغى أكمّلها لك؟';
+  }
+  if(/(معني|يعني|وش هو|ما هو|عرف|تفسير)/.test(t)){
+    const kw=t.replace(/(معني|يعني|وش هو|ما هو|عرف|تفسير|كلمه)/g,'').trim();
+    return kw
+      ?'موضوع «'+kw+'» جميل! بشكل عام أقدر أجاوبك عليه بدقة أعلى لو حددت سؤالك أكثر (هل تبي تعريف بسيط، مثال عملي، ولا علاقته بموضوع معين؟).'
+      :'اسألني عن أي كلمة أو فكرة تبغاها وأنا أشرحها لك بأسلوب سهل وواضح.';
+  }
+  if(/(رايك|تحب|تفضل|ايش رايك|وش رايك)/.test(t)){
+    return pickFresh([
+      'رأيي بصراحة: الفكرة الحلوة هي اللي تجمع بين المتعة والبساطة. لو عطيتني خيارين بساعدك تختار الأنسب لك!',
+      'أميل دايماً للخيار العملي الذكي اللي يعطي أفضل نتيجة بأقل تعقيد. قولي التفاصيل وأعطيك رأيي مباشرة.'
+    ]);
+  }
+  if(/(غبي|حمار|كلب|انقلع|تفه|زفت|سخيف|تافه|ملعون)/.test(t)){
+    return mode==='neg'
+      ?'هدّي اللعب ولا تسب! هذا ما راح يفيدك — تكلم بعقل وقول وش طلبك.'
+      :'خذ راحتك، أنا ما أزعل! إذا ردي ما عجبك قولي وش بالضبط تبغى وأنا أظبطه لك فوراً.';
+  }
+  if(/^(ايه|اي|نعم|صح|تمام|اوك|ok|طيب|ماشي|زين|حلو|لا|ابدا|مستحيل)/.test(t)){
+    return mode==='neg'
+      ?'تمام، عطني طلبك النهائي (مبلغ أو عتاد أو ممر آمن) وبننفّذه الحين.'
+      :pickFresh(['ممتاز! وش تحب نسوي أو نسولف فيه بعد كذا؟','وصلت الفكرة! كمل معي وقولي تفاصيل أكثر لو تبي.']);
+  }
+
+  // استجابة ذكية طبيعية لأي نص حر بدون عبارة «ما فهمت» المملة أبداً!
+  const words=t.split(' ').filter(w=>w.length>=3);
+  const topic=words.slice(0,3).join(' ');
+  const isQ=/(؟|\?|كيف|ليش|ليه|وش|ايش|وين|متي|مين|من|كم|هل|اين|لماذا|ماذا)/.test(raw);
+  if(mode==='rev'){
+    const al=(ctx&&ctx.ally)||'خويك';
+    const dm=((ctx&&ctx.demand)||0).toLocaleString();
+    return (ctx&&ctx.isGang)
+      ?pickFresh([
+        'كلامك ما راح يفيد '+al+' الحين! يا تدفع '+dm+' ريال، يا تقايض بعتاد، يا تيجي تاخذه بالقوة.',
+        'لا تلفّ وتدور — '+al+' عندنا. عطني قرار واضح: «موافق»، مبلغ أقل، عتاد، ولا «أقتحم»؟'
+      ])
+      :pickFresh([
+        'نحن هنا لإتمام صفقة رسمية بخصوص '+al+'. إما تسدد '+dm+' ريال، أو تقايض بعتاد، أو تتحمل تبعات الرفض.',
+        'كلامك مسموع لكن الملف مفتوح: لإطلاق '+al+' اكتب «موافق» أو اعرض رقماً معقولاً أو مقايضة.'
+      ]);
+  }
+  if(mode==='neg'){
+    return topic
+      ?'خلنا نتكلم بوضوح: وش بالضبط تبي مقابل الرهينة؟ مبلغ معقول، ممر آمن، ولا عتاد؟'
+      :'أسمعك زين… الوضع متوتر برّا، حدد عرضك أو طلبك (فلوس / ممر آمن / عتاد) ونخلّص الموضوع فوراً.';
+  }
+  if(isQ){
+    return pickFresh([
+      'سؤال ذكي عن «'+(topic||'الموضوع')+'»! أنا فاهم إنك تدور إجابة واضحة — لو تبغى شرح شامل ودقيق لأي سؤال علمي أو خارج اللعبة، اضغط زر 🔑 فوق وأضف مفتاح Gemini API عشان أجاوبك بذكاء سحابي كامل لحظياً. أو وضّح لي جانب معين من «'+(topic||'سؤالك')+'» وبأعطيك خلاصته.',
+      'وصلتني فكرتك بخصوص «'+(topic||'السؤال')+'». جوابي المختصر: دايماً أفضل زاوية تبدأ فيها هي تحديد الهدف والخطوة العملية. قولي وش أكثر شي يهمك فيه؟'
+    ]);
+  }
+  return pickFresh([
+    'فهمت عليك بخصوص «'+(topic||'كلامك')+'» 👍 نقطة حلوة! تحب نحللها سوا، نسوي منها خطة، ولا تسألني سؤال محدد عنها؟',
+    'كلام منطقي جداً حول «'+(topic||'الموضوع')+'». إذا تقصد شي له علاقة باللعبة أو موضوع برا اللعبة، عطني تفصيل واحد زيادة وبفاجئك برد دقيق!'
+  ]);
+}
+async function askSmartAI(userText,ctx){bfTrack('aiChats',1);
+  const key=(()=>{try{return localStorage.getItem(AI_KEY_STORAGE)||''}catch(_){return ''}})().trim();
+  if(!key)return smartBrainReply(userText,ctx);
+  try{
+    const curM=typeof getCurChapter==='function'?getCurChapter():null;
+    const sys='أنت مساعد عربي ذكي جداً وودود داخل لعبة قبلتين دريفت (عهد الرماد). تفهم كل الأسئلة داخل اللعبة وخارجها وترد باختصار وذكاء ولهجة بيضاء طبيعية. حالة اللاعب: الرصيد '+money+' ريال، الصحة '+Math.round(hp)+'%، المهمة: '+(curM?curM.t:'لعب حر')+'.';
+    const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{role:'user',parts:[{text:sys+'\n\nالمستخدم: '+userText}]}]})
+    });
+    const data=await resp.json();
+    const out=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text;
+    if(out&&out.trim())return out.trim();
+  }catch(_){}
+  return smartBrainReply(userText,ctx);
+}
+
 function negotiateHostage(){
   if(!hostage)return;
   const h=hostage,isGang=!!h.G;
@@ -1232,8 +1571,245 @@ function negotiateHostage(){
   $('negModal').style.display='flex';
   setTimeout(()=>{try{$('negIn').focus()}catch(_){}},120);
 }
-$('negSend').onclick=()=>{const v=$('negIn').value;$('negIn').value='';aiHandleDemand(v)};
-$('negIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const v=$('negIn').value;$('negIn').value='';aiHandleDemand(v)}});
+
+// =========================================================================
+// نظام خطف خويك والتفاوض العكسي (العصابات تخطف خويك الشرطي / الشرطة تمسك خويك)
+// =========================================================================
+const kidnapEvent={
+  active:false,
+  by:'gang',       // 'gang' (إذا أنت شرطي) أو 'cop' (إذا أنت مجرم/عصابة)
+  gangObj:null,
+  allyName:'خويك',
+  demand:1800,
+  minAccept:1100,
+  patience:100,
+  round:0,
+  nextAt:Date.now()+95000
+};
+function startReverseKidnap(forced){bfTrack('reverseKidnaps',1);
+  if(kidnapEvent.active)return openReverseNegotiation();
+  if(!forced&&(busy()||hostage))return;
+  const isCop=(job==='police');
+  const isGangMember=!!(job&&job!=='police');
+  // الحدث التلقائي لا يفترض أنك في عصابة أو شرطي إلا إذا انضممت فعلاً
+  if(!forced&&!isCop&&!isGangMember)return;
+  kidnapEvent.active=true;
+  if(isCop){
+    kidnapEvent.by='gang';
+    kidnapEvent.gangObj=gangs[Math.floor(Math.random()*gangs.length)];
+    kidnapEvent.allyName='خويك الشرطي (سالم)';
+    kidnapEvent.demand=1600+Math.floor(Math.random()*14)*100;
+  }else if(isGangMember){
+    kidnapEvent.by='cop';
+    kidnapEvent.gangObj=job;
+    kidnapEvent.allyName='خويك في '+(job.n||'العصابة')+' (طلال)';
+    kidnapEvent.demand=1400+Math.floor(Math.random()*12)*100;
+  }else{
+    // مدني (لا شرطي ولا في عصابة): العصابة تخطف صديقك المدني
+    kidnapEvent.by='gang';
+    kidnapEvent.gangObj=gangs[Math.floor(Math.random()*gangs.length)];
+    kidnapEvent.allyName='صديقك وجارك (خالد)';
+    kidnapEvent.demand=1200+Math.floor(Math.random()*10)*100;
+  }
+  kidnapEvent.minAccept=Math.round(kidnapEvent.demand*0.62);
+  kidnapEvent.patience=100;
+  kidnapEvent.round=0;
+  negLogArr=[];
+  hostagePatience=100;
+  const who=kidnapEvent.by==='gang'?(kidnapEvent.gangObj?kidnapEvent.gangObj.n:'عصابة الغرب'):'الشرطة';
+  pushNegMsg('ai',isCop
+    ?'🚨 اسمع يا شرطي! مسكنا '+kidnapEvent.allyName+' عندنا. لو تبي يرجع سالم، المطلوب '+kidnapEvent.demand.toLocaleString()+' ريال أو تتفق معنا على ممر آمن/عتاد. وش ردك؟'
+    :isGangMember
+      ?'🚨 بلاغ عاجل! الشرطة قبضت على '+kidnapEvent.allyName+'. الكفالة لإطلاقه '+kidnapEvent.demand.toLocaleString()+' ريال أو مقايضة بعتاد/هدنة. وش ردك؟'
+      :'🚨 اسمع! مسكنا '+kidnapEvent.allyName+' من الحارة. الفدية '+kidnapEvent.demand.toLocaleString()+' ريال أو مقايضة بعتاد… ولا تفكر تبلغ الشرطة! (تقدر تكتب «أبلغ الشرطة» أو 911)');
+  note='🚨 '+who+' خطفوا '+kidnapEvent.allyName+'! افتح الجوال أو رد عليهم الآن!';noteT=6;
+  snd(.4,.28,680);setTimeout(()=>snd(.4,.25,520),180);
+  openReverseNegotiation();
+}
+function openReverseNegotiation(){
+  if(!kidnapEvent.active)return;
+  const isGang=kidnapEvent.by==='gang';
+  const who=isGang?(kidnapEvent.gangObj?kidnapEvent.gangObj.n:'عصابة الغرب'):'الشرطة';
+  $('negTitle').textContent='🚨 '+who+' ماسكين '+kidnapEvent.allyName;
+  renderNegChat();
+  $('negModal').style.display='flex';
+  setTimeout(()=>{try{$('negIn').focus()}catch(_){}},120);
+}
+function finishReverseKidnap(saved,noteTxt){
+  kidnapEvent.active=false;
+  kidnapEvent.nextAt=Date.now()+110000+Math.random()*35000;
+  if(saved){
+    stats.peacefulNegs++;stats.governorTrust+=1;stats.karma+=2;
+    note='✅ '+noteTxt;noteT=5;snd(.28,.35,1040);
+  }else{
+    stats.failedNegs++;stats.karma-=1;
+    if(kidnapEvent.by==='gang'&&kidnapEvent.gangObj){
+      kidnapEvent.gangObj.hot=true;
+      foes.forEach(f=>{if(f.G===kidnapEvent.gangObj&&!f.dead)f.angry=true});
+    }else if(kidnapEvent.by==='cop'){
+      alarm('مواجهة مع الشرطة بسبب خطف خويك!');
+    }
+    note='⚔️ '+noteTxt;noteT=5;snd(.35,.4,260);
+  }
+  setTimeout(()=>{try{stopSpeech();$('negModal').style.display='none'}catch(_){}},1150);
+}
+function aiHandleReverseNegotiation(raw){
+  if(!kidnapEvent.active)return;
+  const txt=String(raw||'').trim();if(!txt)return;
+  pushNegMsg('me',txt);
+  const t=normAr(txt);
+  kidnapEvent.round++;
+  const isGang=kidnapEvent.by==='gang';
+  const who=isGang?(kidnapEvent.gangObj?kidnapEvent.gangObj.n:'العصابة'):'الشرطة';
+
+  // قبول العرض الحالي مباشرة
+  if(/(موافق|ابشر|تم|ادفع|خذها|تفضل|خلصنا|موافقه|طيب ادفع)/.test(t)){
+    if(money>=kidnapEvent.demand){
+      money-=kidnapEvent.demand;
+      pushNegMsg('ai','تم الاتفاق! استلمنا '+kidnapEvent.demand.toLocaleString()+' ريال وفكينا '+kidnapEvent.allyName+' بسلام.');
+      pushNegMsg('sys','✅ أنقذت '+kidnapEvent.allyName+' مقابل '+kidnapEvent.demand.toLocaleString()+' ريال!');
+      finishReverseKidnap(true,'تم إطلاق '+kidnapEvent.allyName+' بسلام!');
+    }else{
+      pushNegMsg('ai','ما معك '+kidnapEvent.demand.toLocaleString()+' ريال الحين (رصيدك '+money.toLocaleString()+'). اعرض عتاد/ذخيرة أو ممر آمن بديل، أو قول مبلغ أقل.');
+    }
+    return;
+  }
+
+  // إبلاغ الشرطة لتتولى موضوع خطف جارك / خويك (عندما تكون العصابة هي الخاطفة)
+  if(isGang&&/(ابلغ|بلغ|بلاغ|الشرطه|شرطه|دوريه|911|999|الامن|امن|الحكومه|اتصل بالشرطه|خلي الشرطه|يتصرف|تتصرف)/.test(t)){
+    if(typeof bfTrack==='function')bfTrack('policeReports',2);
+    if(wanted){
+      pushNegMsg('ai','🚓 استلمنا بلاغك عن '+kidnapEvent.allyName+' وسنحرك دورية للموقع فوراً… لكن انتبه، عليك تعميم أمني! لا تخلّينا نمسكك معهم.');
+      pushNegMsg('sys','🚓 تم إبلاغ الشرطة وتدخلت ضد العصابة (عليك مطاردة حالية).');
+      if(kidnapEvent.gangObj){kidnapEvent.gangObj.hot=true;foes.forEach(f=>{if(f.G===kidnapEvent.gangObj&&!f.dead)f.angry=true})}
+      finishReverseKidnap(true,'بلّغت الشرطة وتحركت ضد العصابة لإنقاذ '+kidnapEvent.allyName+'!');
+      return;
+    }
+    const cleanWin=Math.random()<0.72;
+    if(cleanWin){
+      money+=300;stats.governorTrust+=2;stats.karma+=2;
+      pushNegMsg('ai','🚓 الشرطة تتكلم: استلمنا بلاغك، حاصرنا '+who+' وخلّصنا '+kidnapEvent.allyName+' بسلام بدون ما تدفع ولا ريال! شكراً لتعاونك — لك مكافأة بلاغ +300 ريال.');
+      pushNegMsg('sys','✅ الشرطة تصرفت بنجاح! أُنقذ '+kidnapEvent.allyName+' وحصلت على +300 ريال وثقة الحاكم +2.');
+      finishReverseKidnap(true,'الشرطة أنقذت '+kidnapEvent.allyName+' بدون فدية (+300 ريال)!');
+    }else{
+      if(kidnapEvent.gangObj){kidnapEvent.gangObj.hot=true;foes.forEach(f=>{if(f.G===kidnapEvent.gangObj&&!f.dead)f.angry=true})}
+      pushNegMsg('ai','🚓 تحرّكت الدوريات لموقع '+who+' وحصل اشتباك عنيف! العصابة ارتبكت وانسحبت وتركت '+kidnapEvent.allyName+' حي — لكن انتبه، صارت '+who+' حاقدة عليك!');
+      pushNegMsg('sys','⚔️ الشرطة تدخلت وأُنقذ '+kidnapEvent.allyName+' لكن العصابة أصبحت معادية لك!');
+      finishReverseKidnap(false,'تدخلت الشرطة وأنقذت '+kidnapEvent.allyName+' بعد اشتباك مع '+who+'!');
+    }
+    return;
+  }
+
+  // التخلي عن الخوي ببرود («اذبحوه / اقتلوه / خلوه / ما يهمني / طز / بكيفكم»)
+  if(/(اذبح|اقتل|اعدم|موت|ذبح|قتل|خلوه|خذوه|خلها|ما يهم|ما يفرق|طز|بكيف|براحت|ما ابغا|مو خوي|سوا اللي|سوو اللي|سووا اللي|عادي موت|اسجنوه|سجنوه|ارموه|حرق|انسوه)/.test(t)){
+    stats.karma-=3;
+    stats.governorTrust-=2;
+    if(typeof bfTrack==='function')bfTrack('abandonAlly',2);
+    if(isGang){
+      const _whoCall=(job==='police')?'خويك الشرطي':kidnapEvent.allyName;
+      pushNegMsg('ai','يا ساتر… تخلّيت عن '+_whoCall+' بدم بارد؟ هذا بيقلب عليك المدينة كلها! خلاص، انتهى التفاوض!');
+      pushNegMsg('sys','☠️ خيانة صادمة! تخلّيت عن '+kidnapEvent.allyName+' — تأثرت سمعتك ومسار القصة والنهاية!');
+    }else{
+      pushNegMsg('ai','ردّك صادم! حتى الشرطة ما توقعت تتخلى عن خويك بهالبرود. سجلنا الموقف ورفعنا عليك البلاغ فوراً!');
+      pushNegMsg('sys','☠️ تخلّيت عن '+kidnapEvent.allyName+' — انخفض ولاء الحاكم وزادت خطورتك نحو النهايات المظلمة!');
+    }
+    finishReverseKidnap(false,'تخلّيت عن '+kidnapEvent.allyName+' ببرود — تسجّلت كخيانة في مسارك!');
+    return;
+  }
+
+  // استعطاف / تهدئة / كلام ذكي («تكفى / يا رجال / هدي / خلونا نتفاهم»)
+  if(/(تكفي|تكفى|يا رجال|يا خوي|يا اخوي|الله يهديك|هدي|ارحمه|مسكين|حرام|بلاش دم|نتفاهم|تفاهم|عطني فرصه|صبر|استنوا|شويه|لحظه)/.test(t)){
+    kidnapEvent.demand=Math.max(kidnapEvent.minAccept,Math.round(kidnapEvent.demand*0.85));
+    kidnapEvent.patience=Math.min(100,kidnapEvent.patience+10);
+    hostagePatience=kidnapEvent.patience;renderNegChat();
+    pushNegMsg('ai',isGang
+      ?'أسمعك… خفّضنا الفدية عشان كلامك إلى '+kidnapEvent.demand.toLocaleString()+' ريال. خلّصنا ولا تضيع الوقت.'
+      :'كلامك هادي، خفّضنا الكفالة إلى '+kidnapEvent.demand.toLocaleString()+' ريال لإطلاقه بسلام. موافق؟');
+    return;
+  }
+
+  // تحدّي / سخرية / كم آخرها («كم اخرها / وريني / ما خاف / وش تسوي»)
+  if(/(كم اخر|ارخص|نزل|خفض|اقل|سعر نهائي|كم نهايت|وش بتسوي|وريني|ما اخاف|ماخاف|تتحداني|هيا)/.test(t)){
+    if(/كم اخر|ارخص|نزل|خفض|اقل|سعر نهائي|كم نهايت/.test(t)){
+      pushNegMsg('ai','آخر كلام عندنا '+kidnapEvent.minAccept.toLocaleString()+' ريال — لو معك اكتب الرقم، أو اكتب «موافق» على '+kidnapEvent.demand.toLocaleString()+'، أو «أقتحم» للمواجهة.');
+    }else{
+      kidnapEvent.patience=Math.max(0,kidnapEvent.patience-20);
+      hostagePatience=kidnapEvent.patience;renderNegChat();
+      pushNegMsg('ai',isGang
+        ?'تتحدانا وحنا ماسكين خويك؟ لا تختبر صبرنا — ادفع '+kidnapEvent.demand.toLocaleString()+' ريال أو جهّز سلاحك!'
+        :'لا تستفز الوحدات الأمنية! الوقت ينفد: سدّد '+kidnapEvent.demand.toLocaleString()+' ريال أو قدّم مقايضة.');
+    }
+    return;
+  }
+
+  // رفض واقتحام / تهديد مباشر
+  if(/(اقتحم|ما ادفع|مستحيل|بجيكم|اضرب|اقتل|والله ما|انقلع|خسئت|ارفـض|ارفض|لا ادفع|يخسون|مع نفسكم|حرب)/.test(t)){
+    pushNegMsg('ai',isGang
+      ?'تمام، اخترت المواجهة! جهّز نفسك — رجالنا جاهزين ولن نفرط بـ'+kidnapEvent.allyName+' بسهولة!'
+      :'قرارك صعّد الموقف! الوحدات الأمنية في حالة استنفار لإنهاء التفاوض بالقوة.');
+    pushNegMsg('sys','⚔️ فشل التفاوض — بدأت المواجهة لإنقاذ '+kidnapEvent.allyName+'!');
+    finishReverseKidnap(false,'اخترت المواجهة بدلاً من الدفع — أنقذ '+kidnapEvent.allyName+' بالقوة!');
+    return;
+  }
+
+  // عرض مبلغ أقل (مكاسرة ذكية)
+  const numM=t.match(/(\d[\d,]*)/);
+  if(numM){
+    const offer=parseInt(numM[1].replace(/,/g,''),10);
+    if(offer>=kidnapEvent.minAccept&&offer<=money){
+      money-=offer;
+      pushNegMsg('ai','عرضك معقول ('+offer.toLocaleString()+' ريال) وما نبي نضيع وقت أكثر… تم! فكينا '+kidnapEvent.allyName+'.');
+      pushNegMsg('sys','✅ صفقة ذكية! أنقذت '+kidnapEvent.allyName+' بـ '+offer.toLocaleString()+' ريال فقط.');
+      finishReverseKidnap(true,'مكاسرة ناجحة! أنقذت '+kidnapEvent.allyName+' بـ '+offer.toLocaleString()+' ريال.');
+      return;
+    }
+    if(offer>money){
+      pushNegMsg('ai','هذا المبلغ أكثر من رصيدك ('+money.toLocaleString()+' ريال)! اعرض رقم معك فعلاً أو مقايضة بعتاد.');
+      return;
+    }
+    kidnapEvent.patience=Math.max(0,kidnapEvent.patience-25);
+    hostagePatience=kidnapEvent.patience;renderNegChat();
+    if(kidnapEvent.patience<=0){
+      pushNegMsg('ai','نفد صبرنا من العروض الضعيفة! المواجهة الحين!');
+      pushNegMsg('sys','⚔️ انهار التفاوض بسبب نفاد الصبر!');
+      finishReverseKidnap(false,'نفد صبر '+who+' — بدأت المواجهة!');
+      return;
+    }
+    kidnapEvent.demand=Math.max(kidnapEvent.minAccept,Math.round((kidnapEvent.demand+kidnapEvent.minAccept)/2));
+    pushNegMsg('ai','قليل جداً يا خوي! لكن عشانك نزلنا السعر إلى '+kidnapEvent.demand.toLocaleString()+' ريال. اكتب «موافق» أو ارفع عرضك.');
+    return;
+  }
+
+  // مقايضة بالعتاد / الذخيرة / الدرع / الهدنة
+  if(/(عتاد|ذخيره|رصاص|درع|سلاح|اسلحه|هدنه|ممر|امان|مقايضه|تبادل|سلم)/.test(t)){
+    if(ammo>=25||c4>0){
+      if(c4>0)c4--;else ammo=Math.max(0,ammo-25);
+      pushNegMsg('ai','صفقة عادلة! أخذنا العتاد/الضمان وأطلقنا سراح '+kidnapEvent.allyName+' فوراً.');
+      pushNegMsg('sys','✅ أنقذت '+kidnapEvent.allyName+' عبر مقايضة ذكية بدون دفع فلوس!');
+      finishReverseKidnap(true,'مقايضة ناجحة أنقذت '+kidnapEvent.allyName+'!');
+    }else if(armor>=40){
+      armor=Math.max(0,armor-40);
+      pushNegMsg('ai','تمام، أخذنا الدرع التكتيكي مقابل '+kidnapEvent.allyName+'. خذه وروح.');
+      pushNegMsg('sys','✅ تم تحرير '+kidnapEvent.allyName+' مقابل الدرع!');
+      finishReverseKidnap(true,'تم تحرير '+kidnapEvent.allyName+'!');
+    }else{
+      pushNegMsg('ai','ما معك عتاد كافي للمقايضة الحين — المطلوب '+kidnapEvent.demand.toLocaleString()+' ريال أو اختر المواجهة.');
+    }
+    return;
+  }
+
+  // أي كلام حر في التفاوض العكسي → رد طبيعي بشخصية الآسر بدون تكرار قالب خاطئ
+  const smart=smartBrainReply(raw,{mode:'rev',isGang,ally:kidnapEvent.allyName,demand:kidnapEvent.demand});
+  pushNegMsg('ai',smart);
+}
+setInterval(()=>{
+  if(story.path&&!kidnapEvent.active&&!hostage&&!busy()&&Date.now()>=kidnapEvent.nextAt){
+    startReverseKidnap(false);
+  }
+},8000);
+
+$('negSend').onclick=()=>{const v=$('negIn').value;$('negIn').value='';if(kidnapEvent.active)aiHandleReverseNegotiation(v);else aiHandleDemand(v)};
+$('negIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const v=$('negIn').value;$('negIn').value='';if(kidnapEvent.active)aiHandleReverseNegotiation(v);else aiHandleDemand(v)}});
 $('negClose').onclick=()=>{stopSpeech();$('negModal').style.display='none'};
 $('hExec').onclick=execHostage;
 $('hNeg').onclick=negotiateHostage;
@@ -1246,10 +1822,10 @@ function talk(){
   const opts=[
     ['💬 كلام',()=>{
       const say=t=>setTimeout(()=>dialog('رد',t,[]),50);
-      if(who.type==='civ')return dialog('مواطن',pick(['الحي كله يتكلم عن اختفاء فهد..','الشرطة والعصابات على صفيح ساخن هالأيام','طيبات المدائن زنجرهم يستاهل','المسجد النبوي شمال الحي وجبل أحد وراه']),[['وعليكم السلام',()=>say('الله يحفظك')],['وين المسجد النبوي؟',()=>say('خذ الطريق الشرقي أو الغربي شمال، القصر قاطع طريق الوسط')]]);
+      if(who.type==='civ')return dialog('مواطن',pick(['الحي كله يتكلم عن اختفاء فهد..','الشرطة والعصابات على صفيح ساخن هالأيام','طيبات المدائن زنجرهم يستاهل','المسجد النبوي شمال الحي وجبل أحد وراه']),[['وعليكم السلام',()=>say('الله يحفظك')],['وين المسجد النبوي؟',()=>say('اطلع شمال على طريق الملك فهد مباشرة')]]);
       if(who.type==='cop')return dialog('الشرطي','تفضل يا أخوي',[['أبغى مساعدة',()=>say('إذا طاردوك قرّب من الدورية ويتركونك')],['كيف الأمن؟',()=>say('ماسكينه على كل أحياء المدينة، بس انتبه لنفسك')]]);
       if(job===who.G)return dialog(who.G.n,'هلا بالعضو. البنك جاهز إذا معك دريل وسيفور',[]);
-      return dialog(who.G.n,mission===who.G?'سلّمنا العسكري عند المقر':'وش تبغى في منطقتنا؟',[['سلام، بس أمر',()=>say('مر، بس لا تسوي مشاكل')],['عطوني شغلة (100 ريال)',()=>{if(performance.now()<(who.payCd||0))return say('ما عندنا شي الحين، ارجع بعدين');who.payCd=performance.now()+120000;money+=100;say('خذها ولا تقول لأحد')}],['استفزاز',()=>{who.angry=15}]]);
+      return dialog(who.G.n,mission===who.G?'سلّمنا العسكري عند المقر':'وش تبغى في منطقتنا؟',[['سلام، بس أمر',()=>say('مر، بس لا تسوي مشاكل')],['عطوني شغلة (100 ريال)',()=>{money+=100;say('خذها ولا تقول لأحد')}],['استفزاز',()=>{who.angry=15}]]);
     }],
     ['👊 ضرب',()=>hitNpc(who)],
     hostage===who?['🤝 تفاوض على الرهينة',negotiateHostage]:['🪢 خطف رهينة (بالفرد)',()=>grabHostage(who)],
@@ -1279,7 +1855,7 @@ function moveTo(o,obj,t,v,dt,r=0){
   obj.rotation.y=Math.atan2(x,z);
   return false;
 }
-function busy(){return story.modalOpen||innerHeight>innerWidth||$('shop').style.display==='flex'||$('fullMapModal').style.display==='flex'}
+function busy(){return story.modalOpen||innerHeight>innerWidth||$('shop').style.display==='flex'||$('fullMapModal').style.display==='flex'||$('phoneModal').style.display==='flex'}
 const gate={x:0,z:-113.5,w:7.2,d:.6};
 function city(dt){const P=foot?me.position:car.position;
 civ.concat(cops).forEach(o=>{
@@ -1301,9 +1877,9 @@ const inWS=!foot&&Math.hypot(car.position.x+20,car.position.z+2)<8;
 const inLot=foot&&Math.hypot(me.position.x-lot[0],me.position.z-lot[1])<12;
 const inPalGate=Math.hypot(P.x,P.z+113)<14;
 const inPalInside=Math.abs(P.x)<16.5&&P.z<-114&&P.z>-130.5;
-if(!palaceGateOpen&&!gate.s){gate.s=[[7.2,4,.6],0,2,-113.5];statics.push(gate.s);gate.b=mkDoor(gate)}else if(palaceGateOpen&&gate.s){statics.splice(statics.indexOf(gate.s),1);BI.RemoveBody(gate.b.GetID());BI.DestroyBody(gate.b.GetID());gate.s=null}
+if(!palaceGateOpen&&!gate.s){gate.s=[[7.2,4,.6],0,2,-113.5];statics.push(gate.s);gate.b=mkDoor(gate)}else if(palaceGateOpen&&gate.s){const _gi=statics.indexOf(gate.s);if(_gi>=0)statics.splice(_gi,1);if(gate.b){BI.RemoveBody(gate.b.GetID());BI.DestroyBody(gate.b.GetID());gate.b=null}gate.s=null}
 if(window.palaceGate){const targetY=palaceGateOpen?9.6:3.3;window.palaceGate.position.y+=(targetY-window.palaceGate.position.y)*Math.min(1,dt*5)}
-if(inPalInside&&!palaceAllowed&&window.palaceGuards){
+if(inPalInside&&!palaceAllowed&&!inJail&&window.palaceGuards){
   window.palaceGuards.forEach(pg=>{
     pg.cd-=dt;
     const d=Math.hypot(P.x-pg.g.position.x,P.z-pg.g.position.z);
@@ -1329,20 +1905,137 @@ btn('اطلع',()=>shopEl.style.display='none');shopEl.style.display='flex'}
 $('T').onclick=talk;
 $('K').onclick=()=>{
 if($('K').dataset.m==='pal'){
-  return dialog('بوابة قصر الحاكم كافح','الحرس يسألك: «من سمح لك بالدخول؟»',[
-    ['اطلب إذن الحاكم كافح',()=>{
-      if(stats.governorTrust>=0&&stats.executions===0){palaceAllowed=true;palaceGateOpen=true;note='✅ سمح لك الحاكم كافح بدخول القصر!';noteT=4;snd(.2,.3,880)}
-      else{note='❌ رفض الحاكم كافح دخولك! لا تدخل بدون إذن!';noteT=4;snd(.25,.35,200)}
-    }],
-    ['اطلب إذن النائب ماثيو',()=>{
-      if(stats.executions===0&&!wanted){palaceAllowed=true;palaceGateOpen=true;note='✅ سمح لك النائب ماثيو بدخول القصر!';noteT=4;snd(.2,.3,920)}
-      else{note='❌ رفض النائب ماثيو دخولك بسبب سجلك!';noteT=4;snd(.25,.35,200)}
-    }],
+  return dialog('بوابة قصر الحاكم كافح','الحرس يسألك: «الدخول للقصر شديد الحراسة… من سمح لك؟»',[
+    ['اطلب إذن الحاكم كافح',()=>requestPalaceEntry('kafah')],
+    ['اطلب إذن النائب ماثيو',()=>requestPalaceEntry('matthew')],
+    ['🔍 اخضع لتفتيش الحرس',()=>friskByGuards(false)],
     ['أغلق البوابة',()=>{palaceGateOpen=false;note='تم إغلاق بوابة القصر';noteT=2}]
   ]);
 }
 if($('K').dataset.m==='sr')return openShowroom();if($('K').dataset.m==='ws')return workshop();dialog('المواقف','سيارتك',[['طلّع سيارتي هنا',()=>{const P=new Jolt.RVec3(lot[0],.75,lot[1]),Q=new Jolt.Quat(0,1,0,0);BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car)}]])};
 
+let kafahCd=0,matthewCd=0,inJail=false,jailTimer=0;
+function getContraband(){
+  const found=[];
+  // تفتيش اليد + تفتيش الشنطة بالكامل!
+  if(hasGunInHand())found.push('سلاح مسحوب بيدك');
+  if(owned.includes(1))found.push('رشاش (في الشنطة)');
+  if(owned.includes(2))found.push('شوزن (في الشنطة)');
+  if(owned.includes(3))found.push('قناص (في الشنطة)');
+  if(c4>0)found.push('سيفور ×'+c4+' (في الشنطة)');
+  if(drill)found.push('دريل خزائن (في الشنطة)');
+  if(hostage)found.push('رهينة');
+  if(wanted)found.push('بلاغ مطاردة نشط');
+  return found;
+}
+function arrestToDungeon(items){
+  inJail=true;jailTimer=20;
+  palaceAllowed=false;palaceGateOpen=false;
+  // مصادرة الممنوعات وتحرير أي رهينة
+  gunOut=false;if(me.userData.gun)me.userData.gun.visible=false;
+  if(hostage)releaseHostage(false);
+  // مصادرة الأسلحة الثقيلة والممنوعات من الشنطة بالكامل (خزّنها في خزنة بيتك!)
+  for(let wi=owned.length-1;wi>=0;wi--){if(owned[wi]>=1)owned.splice(wi,1)}
+  if(!owned.includes(0))owned.push(0);gun=0;
+  c4=0;drill=false;endWanted();
+  const fine=Math.min(money,Math.max(150,Math.floor(money*.1)));
+  money=Math.max(0,money-fine);
+  // تقييد اللاعب ونقله مباشرة إلى زنزانات القصر
+  foot=true;aim=false;firing=false;
+  me.visible=true;me.position.set(-13.8,0,-127.0);me.rotation.y=0;camYaw=0;
+  if(me.userData.arms){me.userData.arms[0].rotation.x=-.45;me.userData.arms[1].rotation.x=-.45}
+  $('jailBar').style.display='flex';
+  $('jailSub').textContent='صودرت الممنوعات: '+items.join(' • ')+(fine?' | غرامة: '+fine+' ريال':'');
+  red=.6;camShake=.45;snd(.35,.4,180);
+  speakText('معك ممنوعات! تم تكلبيشك وتحويلك إلى زنزانات القصر.','cop',true);
+  note='⛓️ تم تكلبيشك ونقلك إلى زنزانات القصر!';noteT=5;
+}
+function releaseFromDungeon(paid){
+  inJail=false;jailTimer=0;$('jailBar').style.display='none';
+  me.position.set(0,0,-104);me.rotation.y=0;camYaw=0;
+  if(me.userData.arms){me.userData.arms[0].rotation.x=0;me.userData.arms[1].rotation.x=0}
+  note=paid?'✅ دفعت الكفالة وأُطلق سراحك خارج القصر.':'✅ انتهت مدة التوقيف وأُطلق سراحك خارج القصر.';
+  noteT=4;snd(.2,.25,840);
+}
+function friskByGuards(openOnClean){bfTrack('frisks',1);
+  const items=getContraband();
+  if(items.length){
+    dialog('🚨 تفتيش اليد والشنطة','فتّش الحرس يدك وشنطتك بالكامل ولقوا معك: '+items.join(' • ')+' — تم تكلبيشك وسيتم تحويلك لزنزانات القصر!',[
+      ['⛓️ إلى زنزانات القصر',()=>arrestToDungeon(items)]
+    ]);
+    return false;
+  }
+  if(openOnClean){palaceAllowed=true;palaceGateOpen=true}
+  dialog('✅ تفتيش اليد والشنطة','«فتّشنا يدك وشنطتك بالكامل… نظيف وما معك أي ممنوعات — '+(palaceAllowed?'تفضّل بالدخول.': 'لكن تحتاج إذن الحاكم كافح أو النائب ماثيو أولاً.')+'»',[]);
+  snd(.2,.2,950);
+  return true;
+}
+function requestPalaceEntry(who){bfTrack('palaceCalls',1);
+  const now=performance.now();
+  const isK=who==='kafah';
+  const name=isK?'الحاكم كافح':'النائب ماثيو';
+  if(palaceAllowed){
+    palaceGateOpen=true;
+    const msg='✅ لديك إذن دخول سابق فعّال — بوابة القصر مفتوحة.';
+    note=msg;noteT=3.5;return msg;
+  }
+  if(isK&&now<kafahCd){
+    const wait=Math.ceil((kafahCd-now)/1000);
+    const msg='📵 '+name+' مشغول حالياً. انتظر '+wait+' ثانية قبل إعادة الطلب.';
+    note=msg;noteT=3.5;snd(.2,.25,220);return msg;
+  }
+  if(!isK&&now<matthewCd){
+    const wait=Math.ceil((matthewCd-now)/1000);
+    const msg='📵 '+name+' في اجتماع أمني. انتظر '+wait+' ثانية قبل إعادة الطلب.';
+    note=msg;noteT=3.5;snd(.2,.25,220);return msg;
+  }
+  // تعيين مهلة انتظار 90 ثانية بعد كل محاولة حتى لا يُسمح بالدخول بسهولة
+  if(isK)kafahCd=now+90000;else matthewCd=now+90000;
+  let eligible=false,reason='';
+  if(isK){
+    if(wanted)reason='أنت مطلوب حالياً للشرطة!';
+    else if(stats.executions>0)reason='في سجلك جرائم إعدام رهائن!';
+    else if(stats.governorTrust<5)reason='ثقة الحاكم بك ضعيفة ('+stats.governorTrust+'/5) — حل ألغازاً ونفّذ مهام أكثر.';
+    else if(stats.puzzlesSolved<3)reason='تحتاج حل 3 ألغاز على الأقل لإثبات ولائك.';
+    else eligible=true;
+  }else{
+    if(wanted)reason='أسقط المطاردة أولاً!';
+    else if(stats.executions>0)reason='النائب ماثيو يرفض استقبال أي متورط في إعدامات.';
+    else if(stats.governorTrust<3)reason='مستوى الثقة منخفض ('+stats.governorTrust+'/3).';
+    else if(stats.peacefulNegs<1&&stats.robberies>0)reason='سجلك يحتوي على سرقات مسلّحة بدون مفاوضات سلمية.';
+    else eligible=true;
+  }
+  if(!eligible){
+    const msg='❌ رفض '+name+' دخولك: '+reason;
+    note=msg;noteT=4.5;snd(.25,.35,200);
+    speakText('مرفوض. '+reason,isK?'cop':'gang');
+    return msg;
+  }
+  // حتى لو استوفيت الشروط: القبول نادر (30% لكافح، 25% لماثيو)
+  const chance=isK?0.30:0.25;
+  if(Math.random()<chance){
+    const _cb=getContraband();
+    if(_cb.length){
+      setTimeout(()=>friskByGuards(true),350);
+      const msg='⚠️ وافق '+name+' مبدئياً لكن الحرس يفتشونك الآن قبل الدخول...';
+      note=msg;noteT=4;return msg;
+    }
+    palaceAllowed=true;palaceGateOpen=true;
+    const msg='✅ استثناء نادر! وافق '+name+' وفتّشك الحرس (نظيف) — ادخل الآن.';
+    note=msg;noteT=5;snd(.3,.35,920);
+    speakText('بشكل استثنائي هذه المرة، مسموح لك بالدخول.',isK?'cop':'gang');
+    return msg;
+  }else{
+    const excuses=isK
+      ?['لدي اجتماع طارئ الآن، راجعني بعد قليل.','الوضع الأمني لا يسمح بالزيارات حالياً.','القصر في حالة استنفار، حاول في وقت آخر.']
+      :['البروتوكول الأمني يمنع الدخول في هذه الساعة.','جدول القصر ممتلئ اليوم، تواصل لاحقاً.','ممنوع الدخول حالياً حتى يهدأ الوضع بالخارج.'];
+    const ex=excuses[Math.floor(Math.random()*excuses.length)];
+    const msg='❌ اعتذر '+name+' عن استقبالك: «'+ex+'»';
+    note=msg;noteT=4.5;snd(.2,.3,240);
+    speakText(ex,isK?'cop':'gang');
+    return msg;
+  }
+}
 let negDone=false,palaceAllowed=false,palaceGateOpen=false,job=null,mission=null,hostage=null,hostagePatience=100,hostagePushed=false,negLogArr=[],negRound=0,negOffer=0,wanted=false,pay=60,drill=false,c4=0;
 function skin(t,h,pants){const p=me.position.clone(),r=me.rotation.y,v=me.visible;scene.remove(me);me=man(t,h,pants);me.position.copy(p);me.rotation.y=r;me.visible=v;setGun(gun)}
 const bar=new THREE.Group();[[-.4,0xff0000],[.4,0x0040ff]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.18,.3),std({color:a[1],emissive:a[1],emissiveIntensity:1.5}));m.position.x=a[0];bar.add(m)});bar.position.set(0,1.15,-.2);bar.visible=false;car.add(bar);
@@ -1380,19 +2073,19 @@ const psOfficer=man(0xe8edf2,0x23304a,0x1d2126);psOfficer.position.set(psDesk.x,
 // (بيريه عنابي بشعار فضي + نظارة شفافة + لحية مرتبة + تيشيرت أزرق بترولي بياقة + درع أسود GHOST)
 // =========================================================================
 const kafahMesh=(function buildKafah(){
-  const g=man(0x365b73,0x7f261e,0x1b1e24,true);
+  const g=man(0x365b73,0x7f261e,0x1b1e24);
   if(g.userData.gun)g.userData.gun.visible=false;
   const stdM=(c,r=.6,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   // ياقة عالية (تيرتلنيك أزرق بترولي)
   const collar=new THREE.Mesh(new THREE.CylinderGeometry(.175,.19,.16,12),stdM(0x365b73,.82,0));
-  collar.position.set(0,1.750,0);g.add(collar);
+  collar.position.set(0,1.43,0);g.add(collar);
   // سترة تكتيكية سوداء على الصدر
-  const vest=new THREE.Mesh(new THREE.BoxGeometry(.48,.46,.42),stdM(0x181a1f,.72,.2));
-  vest.position.set(0,1.370,.01);vest.castShadow=true;g.add(vest);
+  const vest=new THREE.Mesh(new THREE.BoxGeometry(.48,.46,.31),stdM(0x181a1f,.72,.2));
+  vest.position.set(0,1.15,.01);vest.castShadow=true;g.add(vest);
   // أكتاف/أحزمة الدرع
   [-.16,.16].forEach(sx=>{
     const strap=new THREE.Mesh(new THREE.BoxGeometry(.075,.18,.30),stdM(0x111317,.75,.15));
-    strap.position.set(sx,1.570,.01);g.add(strap);
+    strap.position.set(sx,1.35,.01);g.add(strap);
   });
   // باتش الصدر (B NEG | GHOST)
   const [pc,pg]=canvas(192,48);
@@ -1401,33 +2094,33 @@ const kafahMesh=(function buildKafah(){
   pg.fillStyle='#d1d5db';pg.font='bold 22px system-ui,sans-serif';pg.textAlign='center';
   pg.fillText('B-   GHOST',96,32);
   const patch=new THREE.Mesh(new THREE.PlaneGeometry(.24,.065),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc)}));
-  patch.position.set(0,1.440,.215);g.add(patch);
+  patch.position.set(0,1.22,.169);g.add(patch);
   // جهاز لاسلكي على الكتف الأيسر
   const radio=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.06),stdM(0x14161a,.5,.3));
-  radio.position.set(-.18,1.490,.215);g.add(radio);
+  radio.position.set(-.18,1.27,.17);g.add(radio);
   const ant=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.15,6),stdM(0x111111,.4,.4));
-  ant.position.set(-.18,1.610,.215);g.add(ant);
+  ant.position.set(-.18,1.39,.17);g.add(ant);
   // بيريه عسكري عنابي مائل + شعار فضي
   const beret=new THREE.Mesh(new THREE.SphereGeometry(.225,16,12),stdM(0x7f261e,.78,.05));
-  beret.scale.set(1.12,.52,1.12);beret.position.set(.025,2.080,0);beret.rotation.z=-.22;beret.castShadow=true;g.add(beret);
+  beret.scale.set(1.12,.52,1.12);beret.position.set(.025,1.76,0);beret.rotation.z=-.22;beret.castShadow=true;g.add(beret);
   const badge=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.018,10),stdM(0xd8dee4,.25,.82));
-  badge.rotation.x=Math.PI/2;badge.position.set(-.065,2.075,.205);g.add(badge);
+  badge.rotation.x=Math.PI/2;badge.position.set(-.065,1.755,.205);g.add(badge);
   // لحية خفيفة مرتبة
   const beard=new THREE.Mesh(new THREE.BoxGeometry(.26,.11,.13),stdM(0x2b221c,.92,0));
-  beard.position.set(0,1.850,.11);g.add(beard);
+  beard.position.set(0,1.53,.11);g.add(beard);
   const stache=new THREE.Mesh(new THREE.BoxGeometry(.16,.032,.04),stdM(0x2b221c,.9,0));
-  stache.position.set(0,1.905,.17);g.add(stache);
+  stache.position.set(0,1.585,.17);g.add(stache);
   // نظارة طبية شفافة بإطار رمادي خفيف
   const frameM=stdM(0xc8d0d8,.35,.4);
   const lensM=new THREE.MeshBasicMaterial({color:0xdbeafe,transparent:true,opacity:.28,side:THREE.DoubleSide});
   [-.068,.068].forEach(lx=>{
     const rim=new THREE.Mesh(new THREE.RingGeometry(.044,.055,14),frameM);
-    rim.position.set(lx,1.955,.186);g.add(rim);
+    rim.position.set(lx,1.635,.186);g.add(rim);
     const lens=new THREE.Mesh(new THREE.CircleGeometry(.044,14),lensM);
-    lens.position.set(lx,1.955,.185);g.add(lens);
+    lens.position.set(lx,1.635,.185);g.add(lens);
   });
   const bridge=new THREE.Mesh(new THREE.BoxGeometry(.032,.01,.01),frameM);
-  bridge.position.set(0,1.960,.186);g.add(bridge);
+  bridge.position.set(0,1.64,.186);g.add(bridge);
   // وضع اليدين متشابكتين بهيبة القائد
   if(g.userData.arms){
     g.userData.arms[0].rotation.x=-.9;g.userData.arms[0].rotation.z=.55;
@@ -1462,7 +2155,6 @@ function spawnRussianInvasion(){
     const tur=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.0,2.6),redM);tur.position.set(0,1.95,-.2);t.add(tur);
     const bar=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,4.6,8),darkM);bar.rotation.x=Math.PI/2;bar.position.set(0,1.98,2.6);t.add(bar);
     t.position.set(tx,0,tz);t.rotation.y=ry;fleet.add(t);
-    {const q={x:tx,z:tz,w:ry?5.8:3.8,d:ry?3.8:5.8};statics.push([[q.w,4,q.d],tx,2,tz]);mkDoor(q)}
   });
   // 2 مروحية أباتشي تحلّق فوق القصر
   window.apaches=[];
@@ -1499,7 +2191,7 @@ function spawnRussianInvasion(){
 // (تسريحة محددة + كمامة سوداء + كوفية رمادية/سوداء + قميص أسود بأكمام زيتونية)
 // =========================================================================
 const matthewMesh=(function buildMatthew(){
-  const g=man(0x16181c,0x1d1b1a,0x1a1c20,true);
+  const g=man(0x16181c,0x1d1b1a,0x1a1c20);
   if(g.userData.gun)g.userData.gun.visible=false;
   const stdM=(c,r=.7,m=.08)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   // أكمام زيتونية داكنة + باتش كتف
@@ -1516,17 +2208,17 @@ const matthewMesh=(function buildMatthew(){
   kg.strokeStyle='#111215';kg.lineWidth=3;
   for(let x=0;x<128;x+=12){kg.beginPath();kg.moveTo(x,0);kg.lineTo(x+32,64);kg.stroke();kg.beginPath();kg.moveTo(x+32,0);kg.lineTo(x,64);kg.stroke()}
   const scarf=new THREE.Mesh(new THREE.CylinderGeometry(.205,.24,.18,14),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(kc),roughness:.92}));
-  scarf.position.set(0,1.740,0);g.add(scarf);
+  scarf.position.set(0,1.42,0);g.add(scarf);
   // شعر قصير داكن محدد من الأعلى
   const hair=new THREE.Mesh(new THREE.BoxGeometry(.29,.12,.30),stdM(0x161412,.95,0));
-  hair.position.set(0,2.080,-.01);g.add(hair);
+  hair.position.set(0,1.76,-.01);g.add(hair);
   // كمامة / قناع أسود يغطي الأنف والفم
   const mask=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.14),stdM(0x111215,.88,0));
-  mask.position.set(0,1.880,.13);g.add(mask);
+  mask.position.set(0,1.56,.13);g.add(mask);
   // أربطة الكمامة
   [-.145,.145].forEach(sx=>{
     const st=new THREE.Mesh(new THREE.BoxGeometry(.02,.02,.20),stdM(0x111215,.8,0));
-    st.position.set(sx,1.910,.03);g.add(st);
+    st.position.set(sx,1.59,.03);g.add(st);
   });
   // لافتة صغيرة فوق رأسه: النائب ماثيو
   const [lc,lg]=canvas(256,64);
@@ -1564,7 +2256,6 @@ const matthewMesh=(function buildMatthew(){
   const crown=new THREE.Mesh(new THREE.BoxGeometry(37.2,1.1,19),goldM);
   crown.position.set(PX,13.2,PZ-4);scene.add(crown);
   for(let cx=-14;cx<=14;cx+=7){
-    if(!cx)continue;
     const col=new THREE.Mesh(new THREE.CylinderGeometry(.65,.75,12,10),wallM);
     col.position.set(PX+cx,6,PZ+5.8);col.castShadow=true;scene.add(col);
   }
@@ -1579,7 +2270,6 @@ const matthewMesh=(function buildMatthew(){
     const tur=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.0,2.6),std({color:0x4b5544,roughness:.7,metalness:.25}));tur.position.set(0,1.95,-.2);t.add(tur);
     const bar=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,4.6,8),std({color:0x222620,roughness:.5,metalness:.6}));bar.rotation.x=Math.PI/2;bar.position.set(0,1.98,2.6);t.add(bar);
     t.position.set(tx,0,tz);t.rotation.y=ry;scene.add(t);
-    body(boxShape(ry?6:4.6,2.4,ry?4.6:6),tx,1.2,tz);
   }
   [[-16,PZ+18,0],[16,PZ+18,0],[-24,PZ+2,Math.PI/2],[24,PZ+2,-Math.PI/2]].forEach(([tx,tz,ry])=>buildTank(tx,tz,ry));
   // 35 عسكري حراسة بأسلحة ثقيلة وآر بي جي حول القصر
@@ -1604,6 +2294,29 @@ const matthewMesh=(function buildMatthew(){
   sg.fillText('قصر الحاكم كافح',256,62);
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(14,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),side:THREE.DoubleSide}));
   sign.position.set(PX,10.6,PZ+5.9);scene.add(sign);
+  const palaceLight=new THREE.PointLight(0xffe0a8,1.3,36);
+  palaceLight.position.set(PX,9.5,PZ-4);scene.add(palaceLight);
+  // زنزانات القصر (الركن الخلفي الغربي داخل القصر)
+  const jFloor=new THREE.Mesh(new THREE.BoxGeometry(6.2,.24,5.4),std({color:0x1f2428,roughness:.9}));
+  jFloor.position.set(-13.8,.12,-127.2);scene.add(jFloor);
+  const ironM=std({color:0x374151,metalness:.85,roughness:.3});
+  for(let bx=-16.4;bx<=-11.0;bx+=0.6){
+    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,4.2,6),ironM);
+    bar.position.set(bx,2.1,-124.5);scene.add(bar);
+  }
+  for(let bz=-129.6;bz<=-124.6;bz+=0.6){
+    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,4.2,6),ironM);
+    bar.position.set(-10.8,2.1,bz);scene.add(bar);
+  }
+  const jTop=new THREE.Mesh(new THREE.BoxGeometry(6.2,.2,5.4),std({color:0x111316}));
+  jTop.position.set(-13.8,4.2,-127.2);scene.add(jTop);
+  const jLight=new THREE.PointLight(0xff4422,.85,12);
+  jLight.position.set(-13.8,3.6,-127.2);scene.add(jLight);
+  const [jc,jg]=canvas(256,64);
+  jg.fillStyle='#1f0b0b';jg.fillRect(0,0,256,64);jg.strokeStyle='#ef4444';jg.lineWidth=4;jg.strokeRect(2,2,252,60);
+  jg.fillStyle='#fca5a5';jg.font='bold 28px system-ui,sans-serif';jg.textAlign='center';jg.fillText('زنزانات القصر',128,42);
+  const jSign=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(jc),side:THREE.DoubleSide}));
+  jSign.position.set(-13.8,4.7,-124.4);scene.add(jSign);
   // دالة إنشاء لوحة صورة مؤطرة بالذهب حول القصر
   function addPortraitBillboard(dataUri,titleText,x,z,ry,w,h){
     const grp=new THREE.Group();
@@ -1634,22 +2347,22 @@ const matthewMesh=(function buildMatthew(){
 // (قبعة سوداء مسطحة + نظارة داكنة + ياقة/وشاح أسود + معطف أسود + مسدس ممدود)
 // =========================================================================
 const redMesh=(function buildRed(){
-  const g=man(0x141518,0x111214,0x111214,true);
+  const g=man(0x141518,0x111214,0x111214);
   const stdM=(c,r=.65,m=.15)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   // معطف / ياقة عالية سوداء
   const scarf=new THREE.Mesh(new THREE.CylinderGeometry(.185,.21,.16,12),stdM(0x121316,.85,.05));
-  scarf.position.set(0,1.740,0);g.add(scarf);
+  scarf.position.set(0,1.42,0);g.add(scarf);
   // شنب / ذقن خفيف رمادي
   const stub=new THREE.Mesh(new THREE.BoxGeometry(.22,.08,.11),stdM(0x6b7280,.9,0));
-  stub.position.set(0,1.850,.11);g.add(stub);
+  stub.position.set(0,1.53,.11);g.add(stub);
   // قبعة سوداء كلاسيكية مسطحة
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.21,.22,.11,14),stdM(0x111215,.75,.05));
-  cap.position.set(0,2.080,0);g.add(cap);
+  cap.position.set(0,1.76,0);g.add(cap);
   const brim=new THREE.Mesh(new THREE.BoxGeometry(.28,.025,.14),stdM(0x0b0c0e,.7,.1));
-  brim.position.set(0,2.040,.17);g.add(brim);
+  brim.position.set(0,1.72,.17);g.add(brim);
   // نظارة شمسية سوداء بإطار أسود
   const shades=new THREE.Mesh(new THREE.BoxGeometry(.26,.065,.04),stdM(0x090a0c,.2,.6));
-  shades.position.set(0,1.950,.175);g.add(shades);
+  shades.position.set(0,1.63,.175);g.add(shades);
   // اليد اليمنى ممدودة للأمام تحمل مسدساً أسود
   if(g.userData.arms){
     g.userData.arms[0].rotation.x=-1.55;
@@ -1703,13 +2416,62 @@ dialog('مركز الشرطة','أهلاً بك في مكتب الضابط',opts
 // 7) نظام القصة المزدوجة (مسار المجرم + مسار العسكري) — 12 فصلاً لكل مسار
 // =========================================================================
 const TOTAL_CH=75;
-const TOTAL_ENDINGS=600;
-const ENDINGS_KEY='qiblatain_endings_600_v1';
+const TOTAL_ENDINGS=1200;
+const ENDINGS_KEY='qiblatain_endings_1200_v1';
+const LEGACY_ENDINGS_KEY='qiblatain_endings_600_v1';
 const stats={
   kills:0,executions:0,hostagesTaken:0,peacefulNegs:0,failedNegs:0,
   robberies:0,punches:0,bankRobbed:false,wantedTimes:0,driftPeak:0,karma:0,
   puzzlesSolved:0,puzzleMistakes:0,governorTrust:0
 };
+
+// =========================================================================
+// نظام «أثر الفراشة»: كل حركة صغيرة باللعبة تغيّر مسار المهمات والنهاية النهائية!
+// =========================================================================
+const butterfly={
+  phoneOpens:0,mapChecks:0,gunSwitches:0,safeUses:0,aiChats:0,
+  horns:0,nitroUses:0,heals:0,shots:0,jumps:0,nightActions:0,
+  towUses:0,palaceCalls:0,frisks:0,reverseKidnaps:0,policeReports:0,totalMicro:0,
+  hash:0,lastTag:'محايد'
+};
+const BF_LABELS={
+  phoneOpens:'مدمن الجوال',mapChecks:'مخطط استراتيجي',gunSwitches:'سريع تبديل السلاح',
+  safeUses:'حريص على الخزنة',aiChats:'مستشير الذكاء',horns:'مزعج بالبوري',
+  nitroUses:'عاشق السرعة',heals:'حريص على حياته',shots:'متسرع بالزناد',
+  jumps:'خفيف الحركة',nightActions:'رجل الليل',towUses:'معتمد على الطوارئ',
+  palaceCalls:'مقرّب من القصر',frisks:'مفتّش بالبوابة',reverseKidnaps:'منقذ أخوياه',abandonAlly:'خائن أخوياه',policeReports:'متعاون مع الأمن'
+};
+function bfTrack(key,weight){
+  if(!(key in butterfly))butterfly[key]=0;
+  const w=weight||1;
+  butterfly[key]+=w;
+  butterfly.totalMicro+=w;
+  if(typeof dayT==='number'&&(dayT>0.72||dayT<0.2))butterfly.nightActions++;
+  let cSum=0;for(let i=0;i<key.length;i++)cSum+=key.charCodeAt(i)*(i+3);
+  butterfly.hash=(butterfly.hash+cSum*w+(butterfly.totalMicro*17))%999983;
+  // تحديث الوسم الأبرز تلقائياً
+  let topK='',topV=0;
+  for(const k of Object.keys(BF_LABELS)){
+    if((butterfly[k]||0)>topV){topV=butterfly[k];topK=k;}
+  }
+  if(topK)butterfly.lastTag=BF_LABELS[topK];
+  // كل 25 حركة صغيرة يظهر إشعار خفيف بأن أسلوبك غيّر مسارك
+  if(butterfly.totalMicro>0&&butterfly.totalMicro%25===0&&typeof note==='string'){
+    note='🦋 أثر الفراشة: أسلوبك الآن «'+butterfly.lastTag+'» ويؤثر على المهمات والنهاية!';noteT=3.2;
+  }
+}
+function bfSummaryTop(maxN){
+  return Object.keys(BF_LABELS)
+    .map(k=>({k,l:BF_LABELS[k],v:butterfly[k]||0}))
+    .filter(x=>x.v>0)
+    .sort((a,b)=>b.v-a.v)
+    .slice(0,maxN||4)
+    .map(x=>x.l+' ('+x.v+')');
+}
+function bfReset(){
+  for(const k of Object.keys(butterfly))butterfly[k]=(k==='lastTag'?'محايد':0);
+}
+
 function resetStats(){
   Object.assign(stats,{
     kills:0,executions:0,hostagesTaken:0,peacefulNegs:0,failedNegs:0,
@@ -1718,7 +2480,12 @@ function resetStats(){
   });
 }
 function loadUnlockedEndings(){
-  try{return JSON.parse(localStorage.getItem(ENDINGS_KEY)||'[]')}catch(_){return []}
+  try{
+    const cur=JSON.parse(localStorage.getItem(ENDINGS_KEY)||'[]');
+    const old=JSON.parse(localStorage.getItem(LEGACY_ENDINGS_KEY)||'[]');
+    const merged=Array.from(new Set([...(Array.isArray(cur)?cur:[]),...(Array.isArray(old)?old:[])]));
+    return merged;
+  }catch(_){return []}
 }
 function saveUnlockedEnding(id){
   try{
@@ -1734,7 +2501,13 @@ const END_FAMILIES=[
   {n:'ملوك التفاوض والصفقات',a:['سيد التفاوض','اللسان الذهبي','مروض الأزمات','وسيط الصمت','كاتب الصفقات','مهندس الهدنة','صاحب الكلمة','مفكك الخطر','راسم المخارج','ثعلب الميدان','بارد الأعصاب','صانع الاتفاق','شاهد الصدى','رجل الوسط','خبير الفدية','حكم الرهائن','عراب السلام','الوسيط الأعلى','صوت العقل','قائد التسوية']},
   {n:'تجار الثروة والدائري',a:['إمبراطور الدائري','ملك المعرض','صائد الخزائن','تاجر الليل','الذئب الذهبي','صاحب الأسطول','سيد الفديات','وارث الخزنة','قناص الفرص','الرابح الأكبر','سلطان الصفقات','رجل الملايين','محتكر الأسواق','اللص الأنيق','مهرب الذهب','صانع الإمبراطورية','حساب الليلة','ذو الحقيبة السوداء','صاحب القرار المالي','أثرياء قباء']},
   {n:'أساطير الشارع والدريفت',a:['أسطورة الدريفت','شبح الهروب','ملك الإسفلت','نسر أحد','فارس قباء','سائق الفجر','الهارب الأبدي','عاصفة القبلتين','نمر الملك فهد','مجنون السرعة','صديق الكفرات','شبح الرادار','خارج القالب','بطل الأزقة','مقاوم الحصار','الذئب الوحيد','قائد الشارع','نار الليل','المطارد الحر','ريح المدينة']},
-  {n:'مسار الفوضى والظلام',a:['جزار الرماد','كابوس القصر','قائد الفوضى','السفّاح الصامت','حارق الجسور','المنتقم القاسي','الظل الملطخ','رماد الخزنة','عدو المدينة','صانع الرعب','خائن العهد','مهدم التفاوض','وحش الليل','شرارة الحرب','صاحب الدم البارد','نذير الانهيار','جلّاد التنظيم','المنقلب على الحاكم','لغز الدماء','آخر الأعداء']}
+  {n:'مسار الفوضى والظلام',a:['جزار الرماد','كابوس القصر','قائد الفوضى','السفّاح الصامت','حارق الجسور','المنتقم القاسي','الظل الملطخ','رماد الخزنة','عدو المدينة','صانع الرعب','خائن العهد','مهدم التفاوض','وحش الليل','شرارة الحرب','صاحب الدم البارد','نذير الانهيار','جلّاد التنظيم','المنقلب على الحاكم','لغز الدماء','آخر الأعداء']},
+  {n:'أسياد العقار والخزائن',a:['مالك الحي','أمير القصور','حارس الخزنة','تاجر العقار','باني المجد','صاحب المفتاح','زعيم الضاحية','مهندس الأمان','ملاك الدائري','كبير البيوت','أمين المخابئ','رجل الأصول','سلطان الحي','حامي المتاع','مليونير طيبة','راعي المساكن','ثعلب العقار','قائد الاستثمار','صاحب السكن','حكيم الخزائن']},
+  {n:'ملوك التسلل والخفاء',a:['شبح القصر','ظل الليل','قاتل الصمت','نسر الظلام','السراب','عين الغياب','سيد التسلل','رجل الخفاء','الصياد الصامت','حركة الرياح','خطوة الصفر','بصمة الدخان','نقطة العمى','قمر الغيب','الزائر الخفي','صوت الصمت','قناص العتمة','حارس الأسوار','لص الأسرار','وجه القناع']},
+  {n:'سلاطين القضاء والحسم',a:['قاضي طيبة','سيف الحسم','كلمة الفصل','ميزان النار','حكم المدينة','نهاية الخلاف','ذراع القانون','رأس العدالة','الفيصل','سلطان الميدان','أمير الجرأة','ضابط الأزمة','قرار الفجر','خاتم العهد','حارس الميزان','قائد الفصل','مفتي الشارع','عنوان القوة','صاحب الرأي','مغلق الملفات']},
+  {n:'قادة التحالفات السرية',a:['عراب التحالف','صانع العهود','رأس الشبكة','مهندس الصف','ظل القيادة','قائد الخلايا','وسيط المافيا','حليف الغرب','شريك الصدى','صاحب الخريطة','رئيس الطاولة','كاتب المواثيق','عقل التنظيم','أبو الخطط','سيد الجبهات','راعي الظلال','جسر القوى','موحد الفصائل','مفتاح القصر','ربان الأزمة']},
+  {n:'أشباح الليل والمطاردة',a:['سائق العتمة','الهارب الذكي','كاسر الحصار','صائد الدوريات','رعد الدائري','ضوء الفجر','مارد الطريق','صقر قباء','غضب الإسفلت','نجم المطاردة','ثعلب الإشارات','بطل المنعطف','جمر الكفرات','شعاع الليل','ملك التكتيك','رادار الصفر','عابر الحواجز','شبح البوابات','خطر الطريق','فارس الرماد']},
+  {n:'ورثة عهد الرماد',a:['وريث كافح','ظل ماثيو','سليل الرماد','خاتم القصة','البطل الأخير','حامل الشعلة','ابن المدينة','ذاكرة الفجر','راوي الحكاية','صانع النهاية','حارس التراث','حامل السر','أسطورة القبلتين','مؤسس العهد','شاهد الفصول','نهاية الأزمة','بداية النور','قائد الخاتمة','سيد المصائر','رقم واحد']}
 ];
 const END_MODS=[
   'بلا رحمة','بذكاء حاد','في صمت مطلق','تحت وابل الرصاص','بصفقة مستحيلة',
@@ -1754,92 +2527,92 @@ const END_OUTCOMES=[
 ];
 function buildEndingById(rawId){
   const id=Math.max(1,Math.min(TOTAL_ENDINGS,Math.round(rawId)));
-  if(id===590){
+  if(id===1190){
     return {
-      id:590,
+      id:1190,
       f:'نهاية نادرة — ريد والمافيا الروسية 🚁',
       t:'سماء الحديد: وصول ريد بالأباتشيات',
-      d:'لم يظهر «ريد» إلا في اللحظة الأخيرة… هبطت مروحيات الأباتشي والطيارات الحربية فوق القصر مع دبابات المافيا الروسية لإعلان سقوط طيبة بيده (#590/600)!'
+      d:'لم يظهر «ريد» إلا في اللحظة الأخيرة… هبطت مروحيات الأباتشي والطيارات الحربية فوق القصر مع دبابات المافيا الروسية لإعلان سقوط طيبة بيده (#1190/1200)!'
     };
   }
-  if(id===591){
+  if(id===1191){
     return {
-      id:591,
+      id:1191,
       f:'نهاية نادرة — ريد والمافيا الروسية 🛩️',
       t:'حلف عصابة الغرب وريد',
-      d:'بعد سلسلة من السرقات والمطاردات، فتح زعيم «عصابة الغرب» أبواب المدينة أمام «ريد» والمافيا الروسية التي دخلت بأسطولها من الدبابات والمقاتلات النفاثة (#591/600)!'
+      d:'بعد سلسلة من السرقات والمطاردات، فتح زعيم «عصابة الغرب» أبواب المدينة أمام «ريد» والمافيا الروسية التي دخلت بأسطولها من الدبابات والمقاتلات النفاثة (#1191/1200)!'
     };
   }
-  if(id===592){
+  if(id===1192){
     return {
-      id:592,
+      id:1192,
       f:'نهاية نادرة جداً ☢️',
       t:'المافيا الروسية بقيادة ريد: السيطرة النووية',
-      d:'تطورت عصابة «الغرب» وتحالفت مع المافيا الروسية بقيادة «ريد»، التي دخلت المدينة بدباباتها ومروحياتها الثقيلة وحسمت الأزمة بإطلاق صاروخ نووي ثم انسحبت تاركة المدينة في وهج أبيض (#592/600).'
+      d:'تطورت عصابة «الغرب» وتحالفت مع المافيا الروسية بقيادة «ريد»، التي دخلت المدينة بدباباتها ومروحياتها الثقيلة وحسمت الأزمة بإطلاق صاروخ نووي ثم انسحبت تاركة المدينة في وهج أبيض (#1192/1200).'
     };
   }
-  if(id===593){
+  if(id===1193){
     return {
-      id:593,
+      id:1193,
       f:'نهاية نووية نادرة ☢️',
       t:'القرار المزدوج: سقوط المدينة بالكامل',
-      d:'أدار الحاكم «كافح» ونائبه «ماثيو» المفتاحين معاً داخل القصر بعد انهيار كل خطط الإنقاذ… انطفأت أضواء المدينة كلها واختفت معها القصة والجميع معاً (#593/600).'
+      d:'أدار الحاكم «كافح» ونائبه «ماثيو» المفتاحين معاً داخل القصر بعد انهيار كل خطط الإنقاذ… انطفأت أضواء المدينة كلها واختفت معها القصة والجميع معاً (#1193/1200).'
     };
   }
-  if(id===594){
+  if(id===1194){
     return {
-      id:594,
+      id:1194,
       f:'نهاية نووية نادرة ☢️',
       t:'نهاية طيبة الكبرى: لا ناجين',
-      d:'أمام سيطرة الفوضى الكاملة على الأحياء، قرّر «كافح» و«ماثيو» تفعيل زر الإنهاء الشامل؛ دوّى الانفجار الأخير فانتهى القصر والسكان والعصابات في لحظة واحدة (#594/600).'
+      d:'أمام سيطرة الفوضى الكاملة على الأحياء، قرّر «كافح» و«ماثيو» تفعيل زر الإنهاء الشامل؛ دوّى الانفجار الأخير فانتهى القصر والسكان والعصابات في لحظة واحدة (#1194/1200).'
     };
   }
-  if(id===595){
+  if(id===1195){
     return {
-      id:595,
+      id:1195,
       f:'نهاية نووية نادرة ☢️',
       t:'رماد واحد للجميع',
-      d:'تحوّلت كل المعارك والمفاوضات إلى صمت أبيض… «كافح» و«ماثيو» لم ينسحبا وبقيا في القصر حتى لحظة الانفجار التي جمعت الجميع — الحاكم والشعب والتنظيم — تحت سماء واحدة (#595/600).'
+      d:'تحوّلت كل المعارك والمفاوضات إلى صمت أبيض… «كافح» و«ماثيو» لم ينسحبا وبقيا في القصر حتى لحظة الانفجار التي جمعت الجميع — الحاكم والشعب والتنظيم — تحت سماء واحدة (#1195/1200).'
     };
   }
-  if(id===596){
+  if(id===1196){
     return {
-      id:596,
+      id:1196,
       f:'نهاية نووية نادرة ☢️',
       t:'بروتوكول النهاية الصفرية الكاملة',
-      d:'ضُغط الزر الأحمر للمرة الأخيرة بأمر مشترك من «كافح» و«ماثيو»… أُغلق الملف بلا منتصر ولا مهزوم، وانتهت حكاية المدينة بالكامل (#596/600).'
+      d:'ضُغط الزر الأحمر للمرة الأخيرة بأمر مشترك من «كافح» و«ماثيو»… أُغلق الملف بلا منتصر ولا مهزوم، وانتهت حكاية المدينة بالكامل (#1196/1200).'
     };
   }
-  if(id===597){
+  if(id===1197){
     return {
-      id:597,
+      id:1197,
       f:'نهاية نووية نادرة ☢️',
       t:'سقوط كافح وانتقام ماثيو النووي',
-      d:'سقط الحاكم «كافح» شهيداً في الهجوم الأخير على القصر… لم يحتمل نائبه «ماثيو» خسارته فدخل غرفة التحكم وفجّر النووي انتقاماً له وانهارت كل حسابات التنظيم (#597/600).'
+      d:'سقط الحاكم «كافح» شهيداً في الهجوم الأخير على القصر… لم يحتمل نائبه «ماثيو» خسارته فدخل غرفة التحكم وفجّر النووي انتقاماً له وانهارت كل حسابات التنظيم (#1197/1200).'
     };
   }
-  if(id===598){
+  if(id===1198){
     return {
-      id:598,
+      id:1198,
       f:'نهاية نووية نادرة ☢️',
       t:'وصية كافح… وزر ماثيو الصفر',
-      d:'بعد أن قُتل الحاكم «كافح» في كمين التنظيم وفشلت كل المفاوضات، نفّذ نائبه «ماثيو» وصيته الأخيرة وأطلق البروتوكول النووي الصفري (#598/600)!'
+      d:'بعد أن قُتل الحاكم «كافح» في كمين التنظيم وفشلت كل المفاوضات، نفّذ نائبه «ماثيو» وصيته الأخيرة وأطلق البروتوكول النووي الصفري (#1198/1200)!'
     };
   }
-  if(id===599){
+  if(id===1199){
     return {
-      id:599,
+      id:1199,
       f:'نهاية نووية نادرة ☢️',
       t:'موت الحاكم وبروتوكول الفجر الأخير',
-      d:'فُجع الجميع بموت الحاكم «كافح» قبل الشروق بلحظات… أغلق «ماثيو» أبواب القصر وأدار مفتاح التفجير النووي وحده ليمحو تنظيم «الصدى الأسود» للأبد (#599/600)!'
+      d:'فُجع الجميع بموت الحاكم «كافح» قبل الشروق بلحظات… أغلق «ماثيو» أبواب القصر وأدار مفتاح التفجير النووي وحده ليمحو تنظيم «الصدى الأسود» للأبد (#1199/1200)!'
     };
   }
-  if(id===600){
+  if(id===1200){
     return {
-      id:600,
+      id:1200,
       f:'نهاية سرية أندر شيء ☢️',
       t:'اليوم الأخير: الزر النووي',
-      d:'وصلت الفوضى إلى ذروتها وفشلت كل محاولات الحاكم «كافح» ونائبه «ماثيو» لإيقاف الشيفرة الأخيرة… أُطلق الصاروخ النووي في المشهد الختامي وعمّ الضوء الأبيض أفق المدينة في أندر نهاية باللعبة (#600/600)!'
+      d:'وصلت الفوضى إلى ذروتها وفشلت كل محاولات الحاكم «كافح» ونائبه «ماثيو» لإيقاف الشيفرة الأخيرة… أُطلق الصاروخ النووي في المشهد الختامي وعمّ الضوء الأبيض أفق المدينة في أندر نهاية باللعبة (#1200/1200)!'
     };
   }
   const idx=id-1;
@@ -1895,23 +2668,36 @@ function resolveEnding600(){
 
   // النهايات النووية النادرة (#593 إلى #600): 8 نهايات درامية نادرة
   let nukeId=0;
-  if(s.executions>=3&&s.failedNegs>=2&&s.puzzleMistakes>=4&&s.kills>=15)nukeId=600;
-  else if(s.executions>=2&&s.puzzleMistakes>=3)nukeId=599;
-  else if(s.failedNegs>=2&&s.executions>=1&&s.robberies>=2)nukeId=598;
-  else if(s.governorTrust<=-2&&s.kills>=10&&s.wantedTimes>=3)nukeId=597;
-  else if(s.kills>=14&&s.robberies>=4&&s.wantedTimes>=4)nukeId=596;
-  else if(s.executions>=2&&s.wantedTimes>=3&&s.robberies>=2)nukeId=595;
-  else if(s.kills>=12&&s.punches>=4&&s.failedNegs>=1)nukeId=594;
-  else if(s.bankRobbed&&s.kills>=8&&s.puzzleMistakes>=2)nukeId=593;
-  else if(s.robberies>=5&&s.wantedTimes>=5&&s.kills>=10)nukeId=592;
-  else if(s.robberies>=4&&s.kills>=7&&s.wantedTimes>=3)nukeId=591;
-  else if(s.hostagesTaken>=3&&s.kills>=6&&s.failedNegs>=1)nukeId=590;
+  if(s.executions>=3&&s.puzzleMistakes>=4&&s.kills>=15)nukeId=1200;
+  else if(s.executions>=2&&s.puzzleMistakes>=3)nukeId=1199;
+  else if(s.failedNegs>=2&&s.executions>=1&&s.robberies>=2)nukeId=1198;
+  else if(s.governorTrust<=-2&&s.kills>=10&&s.wantedTimes>=3)nukeId=1197;
+  else if(s.kills>=14&&s.robberies>=4&&s.wantedTimes>=4)nukeId=1196;
+  else if(s.executions>=2&&s.wantedTimes>=3&&s.robberies>=2)nukeId=1195;
+  else if(s.kills>=12&&s.punches>=4&&s.failedNegs>=1)nukeId=1194;
+  else if(s.bankRobbed&&s.kills>=8&&s.puzzleMistakes>=2)nukeId=1193;
+  else if(s.robberies>=5&&s.wantedTimes>=5&&s.kills>=10)nukeId=1192;
+  else if(s.robberies>=4&&s.kills>=7&&s.wantedTimes>=3)nukeId=1191;
+  else if(s.hostagesTaken>=3&&s.kills>=6&&s.failedNegs>=1)nukeId=1190;
   if(nukeId){
-    reasons.push('☢️ تحقق الشرط السري للنهاية النووية النادرة (#'+nukeId+'/600)!');
+    reasons.push('☢️ تحقق الشرط السري للنهاية النووية النادرة (#'+nukeId+'/1200)!');
     red=.95;camShake=1.2;snd(1.2,.8,120);
     return {end:buildEndingById(nukeId),reasons};
   }
-  const id=Math.max(1,Math.min(589,fam*100+(Math.abs(hash)%100)+1));
+  const _bl=Array.isArray(story.branchLog)?story.branchLog:[];
+  const _bHash=_bl.reduce((acc,x,idx)=>acc+((x.endIdx||0)+1)*(idx+7),0);
+  const _famCount=END_FAMILIES.length;
+  let _fam=fam;
+  if(ownedHouses.length>=2&&_fam<6)_fam=6;
+  else if(s.kills>=6&&s.wantedTimes===0)_fam=7;
+  else if(s.puzzlesSolved>=6&&s.governorTrust>=4)_fam=8;
+  else if(s.hostagesTaken>=2&&s.peacefulNegs>=1)_fam=9;
+  else if(dr>=120&&s.wantedTimes>=2)_fam=10;
+  else if(_bl.length>=10)_fam=11;
+  if(_bl.length>0)reasons.push('مسارك المتفرع: '+_bl.length+' قرار مهمات مختلف');
+  const _bfTop=bfSummaryTop(4);
+  if(butterfly.totalMicro>0)reasons.push('🦋 أثر الفراشة ('+butterfly.totalMicro+' فعل صغير): '+(_bfTop.length?_bfTop.join(' • '):butterfly.lastTag));
+  const id=Math.max(1,Math.min(1189,(_fam%_famCount)*100+(Math.abs(hash+_bHash+butterfly.hash)%100)+1));
   return {end:buildEndingById(id),reasons};
 }
 
@@ -1924,22 +2710,25 @@ const story={
   timerActive:false,
   log:[],
   ending:null,
-  modalOpen:false
+  modalOpen:false,
+  activeBranch:null,
+  branchLog:[],
+  mSnap:null
 };
 
-function addLog(title,text){story.log.push({title,text});if(story.log.length>80)story.log.shift()}
 function saveStory(){
   try{
     localStorage.setItem(SAVE_KEY,JSON.stringify({
       path:story.path,stage:story.stage,cpIdx:story.cpIdx,driftStart:story.driftStart,
       score,log:story.log,ending:story.ending,
-      money,ammo,armor,meds,drill,c4,owned,gun,upg,ownedCars,activeCarId,stats,custom
+      money,ammo,armor,meds,drill,c4,owned,gun,upg,ownedCars,activeCarId,stats,custom,ownedHouses,homeStash,
+      activeBranch:story.activeBranch,branchLog:story.branchLog,mSnap:story.mSnap,butterfly
     }));
   }catch(_){}
 }
 setInterval(()=>{if(V&&story.path)saveStory()},4000);
 addEventListener('pagehide',()=>{if(V&&story.path)saveStory()});
-function newGame(){story.path=null;try{localStorage.removeItem(SAVE_KEY)}catch(_){}location.reload()}
+function newGame(){story.path=null;bfReset();try{localStorage.removeItem(SAVE_KEY)}catch(_){}location.reload()}
 function loadStory(){
   try{
     const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
@@ -2001,7 +2790,7 @@ for(let i=1;i<=TOTAL_CH;i++){
       ch:1,t:'برقية الحاكم العاجلة',type:'talk',x:PSX,z:PSZ+2,r:13,btn:'اقرأ برقية الحاكم',
       obj:'['+act+'] توجّه إلى مركز الشرطة واقرأ برقية الحاكم «كافح» ونائبه «ماثيو» العاجلة',
       sp:'مكتب الحاكم كافح والنائب ماثيو',
-      dlg:'«تلقينا رسالة مشفّرة من تنظيم خفي يسمّي نفسه «الصدى الأسود». أمامنا 75 مهمة حاسمة حتى الفجر — ألغاز، رهائن، تفاوض، كمائن، ومداهمات. كل تصرف منك سيقودك لإحدى 600 نهاية مختلفة!»',
+      dlg:'«تلقينا رسالة مشفّرة من تنظيم خفي يسمّي نفسه «الصدى الأسود». أمامنا 75 مهمة حاسمة حتى الفجر — ألغاز، رهائن، تفاوض، كمائن، ومداهمات. كل تصرف منك سيقودك لإحدى 1200 نهاية مختلفة (مع 20 نهاية متفرّعة لكل مهمة)!»',
       hint:'المكافأة: +400 ريال وفرد مسحوب جاهز.',
       reward:()=>{money+=400;stats.governorTrust+=2;setGun(0)}
     });
@@ -2010,85 +2799,214 @@ for(let i=1;i<=TOTAL_CH;i++){
       ch:74,t:'سقوط الذراع اليمنى',type:'raid',gangIdx:0,x:-80,z:70,r:14,btn:'اسحب مفاتيح الخزنة',
       obj:'['+act+'] اقتحم مقر عصابة الغرب (القيادة) واهزم الحراس للحصول على الدريل والسيفور',
       sp:'وصية الذراع اليمنى',
-      dlg:'«انتهت الـ74 مهمة… الخزنة في البنك هي الحساب الأخير! الحاكم كافح ونائبه ماثيو يراقب كل لغز حليته، وكل رهينة أنقذتها أو أعدمتها. افتح الخزنة لتعرف مصيرك من بين 600 نهاية!»',
+      dlg:'«انتهت الـ74 مهمة… الخزنة في البنك هي الحساب الأخير! الحاكم كافح ونائبه ماثيو يراقب كل لغز حليته، وكل رهينة أنقذتها أو أعدمتها. افتح الخزنة لتعرف مصيرك من بين 1200 نهاية!»',
       hint:'حصلت على: دريل + سيفور + علاج ودرع كامل!',
       reward:()=>{drill=true;c4=Math.max(c4,1);hp=100;lastHp=100;armor=100;meds+=2}
     });
   }else if(i===75){
     MISSIONS_75.push({
-      ch:75,t:'خزنة المصير (600 نهاية)',type:'bank',x:BX,z:20.5,r:6,btn:'افتح خزنة المصير',
-      obj:'['+act+'] اقتحم البنك (سيفور ثم دريل) لتُكشف نهايتك من بين 600 نهاية حسب أفعالك!',
+      ch:75,t:'خزنة المصير (1200 نهاية)',type:'bank',x:BX,z:20.5,r:6,btn:'افتح خزنة المصير',
+      obj:'['+act+'] اقتحم البنك (سيفور ثم دريل) لتُكشف نهايتك من بين 1200 نهاية حسب أفعالك ومسارات مهماتك!',
       sp:'نهاية عهد الرماد',
       endings:[]
     });
   }else{
-    const mod=i%5;
-    if(mod===2){
-      // لغز تفاعلي صعب
-      const pIdx=Math.floor((i-2)/5)%PUZZLE_BANK.length;
-      const loc=STORY_LOCS[(i*3)%STORY_LOCS.length];
-      const pz=PUZZLE_BANK[pIdx];
-      MISSIONS_75.push({
-        ch:i,t:'شيفرة التنظيم #'+(Math.floor((i-2)/5)+1),type:'puzzle',x:loc.x,z:loc.z,r:loc.r,
-        btn:'فك شيفرة اللغز',
-        obj:'['+act+'] روح إلى '+loc.n+' وحل لغز التنظيم المشفّر',
-        sp:'رسالة مشفّرة — الصدى الأسود',
-        puzzle:pz,
-        reward:()=>{money+=350+(i*12);armor=Math.min(100,armor+25);stats.governorTrust+=1}
-      });
-    }else if(mod===3){
-      // مسار / دريفت (الدريفت لا يعطي فلوس!)
-      const needDrift=i>=18&&(i%10===3);
-      const driftNeed=needDrift?Math.min(240,80+Math.floor(i/10)*25):0;
-      const p1=[0,60],p2=[65-(i%3)*40,0],p3=[0,i%2?-150:195],p4=[-52,-10];
-      MISSIONS_75.push({
-        ch:i,t:(needDrift?'مطاردة ودريفت #':'مسح أمني #')+i,type:'route',driftNeed,pts:[p1,p2,p3,p4],
-        obj:'['+act+'] اعبر 4 نقاط تفتيش'+(driftNeed?' وحقّق '+driftNeed+' نقطة دريفت (للسمعة فقط بدون فلوس)':' حول أحياء المدينة'),
-        sp:'غرفة عمليات القصر',
-        dlg:'«تم مسح القطاع بنجاح! رصدنا تحركاً جديداً للخلايا ووصلتك مكافأة المهمة.»',
-        hint:'المكافأة: +'+(300+i*10)+' ريال'+(i%15===3?' + سلاح جديد/ذخيرة':'')+'.',
-        reward:()=>{money+=300+i*10;if(i===8&&!owned.includes(1))give(1);else if(i===23&&!owned.includes(2))give(2);else if(i===43&&!owned.includes(3))give(3);else ammo+=25}
-      });
-    }else if(mod===0){
-      // اقتحام مقر عصابة
-      const gr=GANG_RAIDS[Math.floor(i/5)%GANG_RAIDS.length];
+    const mod=i%4;
+    if(mod===0){
+      // مداهمة مقر عصابة
+      const gr=GANG_RAIDS[Math.floor(i/4)%GANG_RAIDS.length];
       MISSIONS_75.push({
         ch:i,t:'مداهمة '+gr.n,type:'raid',gangIdx:gr.gi,x:gr.x,z:gr.z,r:14,
         btn:'صادر أدلة التنظيم',
         obj:'['+act+'] اقتحم '+gr.n+' واهزم الحراس لمصادرة الأدلة',
         sp:'تقرير المداهمة الميدانية',
-        dlg:'«ضبطنا دفاتر ومكالمات مشفّرة تربط الخلية بمخطط القصر. واصل التقدم — كل قرار تفاوض أو رصاص يكتب نهايتك من الـ600!»',
+        dlg:'«ضبطنا دفاتر ومكالمات مشفّرة تربط الخلية بمخطط القصر. واصل التقدم — كل قرار تفاوض أو رصاص يكتب نهايتك من الـ1200!»',
         hint:'المكافأة: +'+(500+i*12)+' ريال + درع وإسعاف.',
         reward:()=>{money+=500+i*12;armor=100;meds+=1}
       });
-    }else{
-      // تحقيق / كمين / أزمة رهائن
-      const loc=STORY_LOCS[(i*2+1)%STORY_LOCS.length];
-      const ambush=(i%4===1);
+    }else if(mod===2){
+      // كمين ميداني وأزمة رهائن
+      const loc=STORY_LOCS[(i*3)%STORY_LOCS.length];
       MISSIONS_75.push({
-        ch:i,t:(ambush?'كمين وأزمة رهائن #':'استجواب وتحقيق #')+i,type:'talk',x:loc.x,z:loc.z,r:loc.r,
-        btn:ambush?'واجه الكمين':'اقرأ الدليل',
-        obj:'['+act+'] توجّه إلى '+loc.n+(ambush?' وأحبط كمين التنظيم':' لجمع الدليل التالي'),
-        sp:ambush?'قائد خلية الصدى الأسود':'مصدر سري من القصر',
-        dlg:ambush
-          ?'«توقف مكانك! رجالنا محاصرين المنطقة. تفاوض بعقل أو اصمد 25 ثانية!»'
-          :'«معلومة خطيرة عن تحركات التنظيم: استخدم الفرد مع أي عنصر لو احتجت رهينة للتفاوض، وحل الألغاز بدقة لتكسب ثقة الحاكم.»',
-        hint:ambush?'كمين! اصمد 25 ثانية.':'المكافأة: +'+(280+i*10)+' ريال وذخيرة.',
+        ch:i,t:'كمين وأزمة رهائن #'+i,type:'talk',x:loc.x,z:loc.z,r:loc.r,
+        btn:'واجه الكمين واحسمه',
+        obj:'['+act+'] توجّه إلى '+loc.n+' وأحبط كمين التنظيم وأنقذ الموقف',
+        sp:'قائد خلية الصدى الأسود',
+        dlg:'«توقف مكانك! رجالنا محاصرين المنطقة. تفاوض بعقل أو اصمد 25 ثانية!»',
+        hint:'كمين! اصمد 25 ثانية. المكافأة: +'+(420+i*11)+' ريال وذخيرة.',
         reward:()=>{
-          money+=280+i*10;ammo+=20;
-          if(ambush){gangs[i%gangs.length].hot=true;story.timer=25;story.timerActive=true}
-          else{stats.governorTrust+=1}
+          money+=420+i*11;ammo+=25;
+          if(i===8&&!owned.includes(1))give(1);
+          else if(i===22&&!owned.includes(2))give(2);
+          else if(i===42&&!owned.includes(3))give(3);
+          gangs[i%gangs.length].hot=true;story.timer=25;story.timerActive=true;
         }
+      });
+    }else if(mod===3){
+      // عملية اعتراض وتصفية خلية (بديل نقاط التفتيش والتفحيط)
+      const gr=GANG_RAIDS[(i+1)%GANG_RAIDS.length];
+      MISSIONS_75.push({
+        ch:i,t:'تصفية خلية '+gr.n+' #'+i,type:'raid',gangIdx:gr.gi,x:gr.x,z:gr.z,r:14,
+        btn:'استولِ على الملف السري',
+        obj:'['+act+'] اعترض خلية التنظيم عند '+gr.n+' واهزمها للاستيلاء على الملف السري',
+        sp:'غرفة عمليات القصر',
+        dlg:'«انتهى وقت الملاحقات الفارغة — هذه ضربة مباشرة لقلب الخلية. أخذنا الملف ووصلت مكافأتك!»',
+        hint:'المكافأة: +'+(480+i*11)+' ريال + سلاح/ذخيرة.',
+        reward:()=>{money+=480+i*11;if(i===11&&!owned.includes(1))give(1);else if(i===27&&!owned.includes(2))give(2);else if(i===47&&!owned.includes(3))give(3);else ammo+=30;stats.governorTrust+=1}
+      });
+    }else{
+      // تحقيق ومواجهة سرية مع مصدر القصر
+      const loc=STORY_LOCS[(i*2+1)%STORY_LOCS.length];
+      MISSIONS_75.push({
+        ch:i,t:'تحقيق ومواجهة سرية #'+i,type:'talk',x:loc.x,z:loc.z,r:loc.r,
+        btn:'قابل المصدر السري',
+        obj:'['+act+'] توجّه إلى '+loc.n+' لاستجواب المصدر السري وكشف الخيط القادم',
+        sp:'مصدر سري من القصر',
+        dlg:'«معلومة خطيرة عن تحركات التنظيم: كل قرار لك — تفاوض، صمت، أو قتال — يفتح لك مهمة جديدة مختلفة كلياً!»',
+        hint:'المكافأة: +'+(360+i*10)+' ريال وذخيرة وثقة الحاكم.',
+        reward:()=>{money+=360+i*10;ammo+=20;stats.governorTrust+=1}
       });
     }
   }
 }
+
+// =========================================================================
+// نظام 20 نهاية لكل مهمة + 20 مهمة تالية مختلفة كلياً لكل نهاية (إجمالي 1,200 نهاية)
+// =========================================================================
+const MISSION_ENDINGS_20=[
+  {id:1,n:'حسم صامت نظيف',tag:'🤫 صمت تام',tone:'#38bdf8',msg:'أنهيت المهمة بدون قطرة دم وبلا أي مطاردة — الحاكم أُعجب باحترافيتك!',rw:()=>{money+=220;armor=Math.min(100,armor+20);stats.governorTrust+=2}},
+  {id:2,n:'دقة قنّاص خبير',tag:'🎯 قناص',tone:'#60a5fa',msg:'أسقطت أهدافك بدقة عالية وحسم سريع قبل أن يستوعب التنظيم ما حدث!',rw:()=>{money+=260;ammo+=20;stats.kills+=0}},
+  {id:3,n:'تفاوض أسطوري',tag:'🤝 تفاوض',tone:'#34d399',msg:'نجحت في كسب الصفقة بالكلمة والعقل دون رصاصة واحدة!',rw:()=>{money+=300;stats.governorTrust+=2;stats.karma+=2}},
+  {id:4,n:'صفقة على حافة الخطر',tag:'⚖️ مخاطرة',tone:'#fbbf24',msg:'أخذت رهينة ثم تفاوضت بذكاء وخرجت بمكسب كبير وأعصاب من حديد!',rw:()=>{money+=340;meds+=1}},
+  {id:5,n:'إعدام بدم بارد',tag:'☠️ قسوة',tone:'#ef4444',msg:'نفذت الإعدام بلا تردد — الخوف انتشر في شوارع طيبة وتأثر مسارك للظلام!',rw:()=>{money+=180;ammo+=30;stats.governorTrust-=2}},
+  {id:6,n:'فوضى الشارع',tag:'🔥 اشتباك',tone:'#f97316',msg:'المكان تحوّل لساحة معركة ومطاردة أمنية مفتوحة — التنظيم غيّر خطته بالكامل!',rw:()=>{money+=200;ammo+=35;c4=Math.min(9,c4+1)}},
+  {id:7,n:'هروب شبح',tag:'💨 نجاة',tone:'#a78bfa',msg:'نجوت من الحصار بأعجوبة وتواريت عن الأنظار في اللحظة الأخيرة!',rw:()=>{money+=210;meds+=1}},
+  {id:8,n:'عبقرية فكّ الشيفرة',tag:'🧩 ذكاء',tone:'#2dd4bf',msg:'فككت الشيفرة بدون خطأ واحد وكشفت خيطاً سرياً جديداً!',rw:()=>{money+=320;stats.governorTrust+=2;stats.karma+=2}},
+  {id:9,n:'اختراق بالقوة',tag:'💥 تهوّر',tone:'#fb7185',msg:'أخطأت في الشيفرة لكنك اقتحمت المسار بالقوة ودفعت ثمن المجازفة!',rw:()=>{ammo+=25;armor=Math.min(100,armor+10)}},
+  {id:10,n:'ثراء الخزائن',tag:'💰 غنيمة',tone:'#facc15',msg:'حققت قفزة مالية ضخمة أثناء المهمة ولفتّ أنظار تجار السوق السوداء!',rw:()=>{money+=420;stats.karma-=1}},
+  {id:11,n:'تكتيك المدرّع',tag:'🛡️ صلابة',tone:'#94a3b8',msg:'خرجت بدرع قوي وتكتيك دفاعي محكم أربك كمائن التنظيم!',rw:()=>{armor=100;money+=190}},
+  {id:12,n:'جروح القتال',tag:'🩸 صمود',tone:'#f43f5e',msg:'قاتلت حتى آخر رمق وخرجت مصاباً لكنك أنجزت المهمة بعزيمة حديدية!',rw:()=>{hp=Math.min(100,hp+35);lastHp=hp;meds+=2}},
+  {id:13,n:'سيطرة الميدان',tag:'🚗 احتراف',tone:'#38bdf8',msg:'وصلت وتحرّكت بمهارة عالية وسيطرت على الشارع بدون أي خطأ!',rw:()=>{ammo+=25;armor=Math.min(100,armor+20)}},
+  {id:14,n:'بلاغ السرعة',tag:'⚡ خاطف',tone:'#fde047',msg:'أنهيت المهمة بسرعة قياسية وأجبرت الخصم على الانسحاب المبكر!',rw:()=>{money+=280;ammo+=15}},
+  {id:15,n:'الحذر الطويل',tag:'🕰️ صبر',tone:'#cbd5e1',msg:'تحرّكت بصبر وهدوء وراقبت كل التفاصيل قبل توجيه ضربتك!',rw:()=>{money+=240;meds+=1;stats.governorTrust+=1}},
+  {id:16,n:'اشتباك بالأيدي',tag:'👊 قتال قريب',tone:'#fb923c',msg:'حسمت الموقف بقبضتك مباشرة وتركت بصمة مرعبة في الحي!',rw:()=>{money+=230;hp=Math.min(100,hp+20);lastHp=hp}},
+  {id:17,n:'نفوذ العقار',tag:'🏠 ملاذ آمن',tone:'#4ade80',msg:'استفدت من عقاراتك وخزنتك لإخفاء الأدلة والمناورة بأمان تام!',rw:()=>{money+=310;armor=100}},
+  {id:18,n:'ولاء الحاكم',tag:'👑 القصر',tone:'#fcd34d',msg:'عزّزت ثقة الحاكم «كافح» ونائبه «ماثيو» ففتحوا لك مساراً ملكياً خاصاً!',rw:()=>{money+=360;stats.governorTrust+=2}},
+  {id:19,n:'تمرد ضد القصر',tag:'⚡ تمرّد',tone:'#c084fc',msg:'تجاهلت أوامر القصر وفرضت شروطك الخاصة — لا أحد يعلم خطوتك القادمة!',rw:()=>{ammo+=30;money+=260;stats.governorTrust-=2}},
+  {id:20,n:'مسار الظل الغامض',tag:'🌑 غموض',tone:'#818cf8',msg:'توازن غير متوقع بين العقل والقوة أربك كل توقعات التنظيم والقصر!',rw:()=>{money+=250;meds+=1;ammo+=15}}
+];
+function captureMissionSnap(){
+  return {
+    t:Date.now(),
+    kills:stats.kills,executions:stats.executions,hostagesTaken:stats.hostagesTaken,
+    peacefulNegs:stats.peacefulNegs,failedNegs:stats.failedNegs,
+    robberies:stats.robberies,punches:stats.punches,wantedTimes:stats.wantedTimes,
+    puzzlesSolved:stats.puzzlesSolved,puzzleMistakes:stats.puzzleMistakes,
+    governorTrust:stats.governorTrust,money,score,hp,armor,gun,
+    houses:Array.isArray(ownedHouses)?ownedHouses.length:0,
+    bfTotal:butterfly.totalMicro,bfHash:butterfly.hash
+  };
+}
+function evaluateMissionEnding(cur){
+  const sn=story.mSnap||captureMissionSnap();
+  const dKills=stats.kills-sn.kills;
+  const dExec=stats.executions-sn.executions;
+  const dHost=stats.hostagesTaken-sn.hostagesTaken;
+  const dNegOk=stats.peacefulNegs-sn.peacefulNegs;
+  const dNegBad=stats.failedNegs-sn.failedNegs;
+  const dRob=stats.robberies-sn.robberies;
+  const dPunch=stats.punches-sn.punches;
+  const dWant=stats.wantedTimes-sn.wantedTimes;
+  const dPzOk=stats.puzzlesSolved-sn.puzzlesSolved;
+  const dPzBad=stats.puzzleMistakes-sn.puzzleMistakes;
+  const dTrust=stats.governorTrust-sn.governorTrust;
+  const dMoney=money-sn.money;
+  const dDrift=Math.max(0,Math.floor(score-(sn.score||0)));
+  const sec=Math.max(1,Math.round((Date.now()-(sn.t||Date.now()))/1000));
+  const houses=Array.isArray(ownedHouses)?ownedHouses.length:0;
+
+  let idx=19,reason='توازن أفعالك فتح مسار الظل الغامض';
+  if(dExec>=1){idx=4;reason='أعدمت رهينة خلال المهمة';}
+  else if(dPzOk>=1&&dPzBad===0){idx=7;reason='حللت اللغز بدقة بدون أخطاء';}
+  else if(dPzBad>=1){idx=8;reason='أخطأت في الشيفرة واخترقت بالقوة';}
+  else if(dNegOk>=1&&dHost>=1){idx=3;reason='أخذت رهينة ثم أتممت الصفقة';}
+  else if(dNegOk>=1){idx=2;reason='نجحت في التفاوض السلمي';}
+  else if(dNegBad>=1||dTrust<=-2){idx=18;reason='تصعيد وتمرد ضد أوامر القصر';}
+  else if(dKills>=2&&dWant>=1){idx=5;reason='اشتباكات وإسقاطات مع مطاردة';}
+  else if(dKills>=1&&gun===3){idx=1;reason='إسقاط دقيق بالقناص';}
+  else if(dPunch>=1){idx=15;reason='حسم بالاشتباك اليدوي القريب';}
+  else if(dRob>=1||dMoney>=600){idx=9;reason='غنيمة ومكسب مالي كبير بالمهمة';}
+  else if(dDrift>=120){idx=12;reason='مهارة قيادة عالية اختيارية (بدون فلوس للدريفت)';}
+  else if(hp<45){idx=11;reason='صمود بطولي مع جروح قتالية ('+Math.round(hp)+'%)';}
+  else if(wanted||dWant>=1){idx=6;reason='نجاة وهروب من مطاردة أمنية';}
+  else if(houses>=(sn.houses||0)&&houses>=1&&dTrust>=1){idx=16;reason='استفدت من نفوذ عقارك وخزنتك';}
+  else if(dTrust>=2){idx=17;reason='رفع ثقة الحاكم كافح ونائبه ماثيو';}
+  else if(dKills===0&&dWant===0&&hp>=80){idx=0;reason='إنهاء صامت نظيف بلا خسائر';}
+  else if(armor>=85&&dKills>=1){idx=10;reason='قتال تكتيكي بدرع مرتفع';}
+  else if(sec<=25){idx=13;reason='سرعة قياسية ('+sec+' ثانية فقط)';}
+  else if(sec>=120){idx=14;reason='تخطيط طويل وحذر ('+sec+' ثانية)';}
+  else{
+    // توزيع حتمي ذكي بين الـ20 نهاية يتأثر بكل حركة صغيرة (أثر الفراشة)
+    idx=(cur.ch*7+dKills*3+dMoney%5+houses*2+butterfly.hash+butterfly.totalMicro)%20;
+    reason='أثر الفراشة ('+butterfly.lastTag+') + أسلوب لعبك الفريد في المهمة '+cur.ch;
+  }
+  const end=MISSION_ENDINGS_20[idx]||MISSION_ENDINGS_20[19];
+  return {idx,end,reason};
+}
+const BRANCH_PREFIXES=[
+  'عملية الصمت:', 'نداء القناص:', 'مفاوضات الفجر:', 'ملف الرهينة:', 'ردّ الانتقام:',
+  'اشتعال الشارع:', 'مسار الهروب:', 'شيفرة النخبة:', 'اقتحام القوة:', 'خزنة السوق:',
+  'جدار الدرع:', 'إنقاذ الجريح:', 'عاصفة الدريفت:', 'الضربة الخاطفة:', 'كمين الصبر:',
+  'حرب الأزقة:', 'سرّ العقار:', 'مرسوم الحاكم:', 'شقاق القصر:', 'أثر الظل:'
+];
+const BRANCH_MODES=['raid','ambush','intel','raid'];
+function buildBranchedMission(nextCh,endIdx,fromCh,endName){
+  if(nextCh<=1||nextCh>=TOTAL_CH)return null;
+  const act=ACT_NAMES[Math.min(4,Math.floor((nextCh-1)/15))];
+  const mode=BRANCH_MODES[(endIdx+nextCh)%BRANCH_MODES.length];
+  const loc=STORY_LOCS[(endIdx*5+nextCh*3)%STORY_LOCS.length];
+  const pref=BRANCH_PREFIXES[endIdx]||BRANCH_PREFIXES[0];
+  const endObj=MISSION_ENDINGS_20[endIdx]||MISSION_ENDINGS_20[19];
+  const title=pref+' '+loc.n+' #'+(nextCh);
+  if(mode==='raid'){
+    const gr=GANG_RAIDS[(endIdx+nextCh)%GANG_RAIDS.length];
+    return {
+      ch:nextCh,t:pref+' مداهمة '+gr.n,type:'raid',gangIdx:gr.gi,x:gr.x,z:gr.z,r:14,
+      branchFrom:fromCh,branchEndIdx:endIdx,branchEndName:endName,
+      obj:'['+act+'] [مسار: '+endObj.n+'] اقتحم '+gr.n+' لمتابعة تبعات قرارك',
+      sp:'بلاغ مداهمة خاصة — '+endObj.tag,
+      btn:'احسم المداهمة',
+      dlg:'«بعد نهايتك ('+endObj.n+') تحرّكت '+gr.n+' ضدك مباشرة. احسم الموقف لتفتح الخطوة التالية!»',
+      hint:'المكافأة: +'+(470+nextCh*11)+' ريال + درع وإسعاف.',
+      reward:()=>{money+=470+nextCh*11;armor=100;meds+=1}
+    };
+  }
+  const ambush=(mode==='ambush'||endIdx===4||endIdx===5||endIdx===6||endIdx===15||endIdx===18);
+  return {
+    ch:nextCh,t:title,type:'talk',x:loc.x,z:loc.z,r:loc.r,
+    btn:ambush?'واجه الكمين الخاص':'استجوب المصدر السري',
+    branchFrom:fromCh,branchEndIdx:endIdx,branchEndName:endName,
+    obj:'['+act+'] [مسار: '+endObj.n+'] توجّه إلى '+loc.n+(ambush?' لمواجهة كمين ناتج عن نهايتك':' لاستجواب مصدر جديد خاص بنهايتك'),
+    sp:ambush?'كمين خاص — '+endObj.tag:'مبعوث سري — '+endObj.tag,
+    dlg:ambush
+      ?'«قرارك ('+endObj.n+') في المهمة '+fromCh+' استدعى هذا الكمين المباشر! اصمد 25 ثانية أو افرض تفاوضك!»'
+      :'«لأنك أنهيت المهمة '+fromCh+' بنهاية ('+endObj.n+')، تغيّر مسار القصة بالكامل ووصلتك هذه المعلومة الحصرية.»',
+    hint:ambush?'كمين! اصمد 25 ثانية.':'المكافأة: +'+(360+nextCh*10)+' ريال وذخيرة.',
+    reward:()=>{
+      money+=360+nextCh*10;ammo+=20;
+      if(ambush){gangs[(endIdx+nextCh)%gangs.length].hot=true;story.timer=25;story.timerActive=true}
+      else{stats.governorTrust+=1}
+    }
+  };
+}
+
 const CAMPAIGNS={
   criminal:{label:'عهد الرماد',title:'عهد الرماد: لغز الحاكم (75 مهمة)',color:'crim',chapters:MISSIONS_75},
   cop:{label:'عهد الرماد',title:'عهد الرماد: لغز الحاكم (75 مهمة)',color:'crim',chapters:MISSIONS_75}
 };
 function getCurChapter(){
   if(!story.path||story.stage<1||story.stage>TOTAL_CH)return null;
+  if(story.activeBranch&&story.activeBranch.ch===story.stage&&story.activeBranch.custom)return story.activeBranch.custom;
   return CAMPAIGNS[story.path].chapters[story.stage];
 }
 function isCopPath(){return story.path==='cop'}
@@ -2143,7 +3061,7 @@ function startPath(pathKey,fromSaved){
   if(!fromSaved){
     resetWorldForPathChange();
     story.path=pathKey;
-    story.stage=1;story.cpIdx=0;story.driftStart=score;story.timer=0;story.timerActive=false;story.log=[];story.ending=null;
+    story.stage=1;story.cpIdx=0;story.driftStart=score;story.timer=0;story.timerActive=false;story.log=[];story.ending=null;story.activeBranch=null;story.branchLog=[];story.mSnap=captureMissionSnap();
     if(pathKey==='cop'){
       addLog('بداية مسار العسكري','بدأت التحقيق الرسمي في اختفاء «فهد» وشبهات الفساد داخل الحي.');
     }else{
@@ -2162,27 +3080,29 @@ function startPath(pathKey,fromSaved){
 
 function showPathSelector(autoOnly){
   const saved=loadStory();
-  if(saved&&saved.path&&saved.stage>=1&&saved.stage<=TOTAL_CH+1&&autoOnly){
+  if(saved&&saved.path&&saved.stage>=1&&saved.stage<=TOTAL_CH&&autoOnly){
     resetWorldForPathChange();
     story.path=saved.path;story.stage=saved.stage;story.cpIdx=saved.cpIdx||0;
-    story.driftStart=saved.driftStart??0;story.log=saved.log||[];story.ending=saved.ending||null;
+    story.driftStart=saved.driftStart??0;story.log=saved.log||[];story.ending=saved.ending||null;story.activeBranch=(saved.activeBranch&&saved.activeBranch.ch>=2&&saved.activeBranch.ch<TOTAL_CH)?{ch:saved.activeBranch.ch,endIdx:saved.activeBranch.endIdx||0,endName:saved.activeBranch.endName||'',fromCh:saved.activeBranch.fromCh||saved.activeBranch.ch-1,custom:buildBranchedMission(saved.activeBranch.ch,saved.activeBranch.endIdx||0,saved.activeBranch.fromCh||saved.activeBranch.ch-1,saved.activeBranch.endName||'')}:null;story.branchLog=Array.isArray(saved.branchLog)?saved.branchLog:[];story.mSnap=saved.mSnap||null;if(saved.butterfly&&typeof saved.butterfly==='object')Object.assign(butterfly,saved.butterfly);
     score=saved.score??score;
     money=saved.money??money;ammo=saved.ammo??ammo;armor=saved.armor??armor;meds=saved.meds??meds;
     drill=!!saved.drill;c4=saved.c4??c4;
     if(Array.isArray(saved.owned)){owned.length=0;saved.owned.forEach(x=>owned.push(x))}
     if(saved.upg)Object.assign(upg,saved.upg);
+    if(Array.isArray(saved.ownedHouses))ownedHouses=saved.ownedHouses.slice();
+    if(saved.homeStash&&typeof saved.homeStash==='object')Object.assign(homeStash,saved.homeStash);
     Object.assign(custom,saved.custom||{});
     if(Array.isArray(saved.ownedCars)&&saved.ownedCars.length){ownedCars=saved.ownedCars.slice();applyCarStats(saved.activeCarId??0)}
     if(saved.stats&&typeof saved.stats==='object')Object.assign(stats,saved.stats);
     setGun(saved.gun??0);
     if(saved.path==='cop'&&saved.stage>=2)joinPolice();
-    if(saved.stage>=TOTAL_CH-1)fahadMesh.visible=true;
+    if(saved.stage===11)fahadMesh.visible=true;
     updateStoryUI();note='تم استكمال حفظك تلقائياً';noteT=3;
     return;
   }
   resetStats();
   startPath('criminal',false);
-  note='بدأت «عهد الرماد: لغز الحاكم» — 75 مهمة • أفعالك والألغاز والتفاوض تحدد نهايتك من 600 نهاية!';noteT=4.5;
+  note='بدأت «عهد الرماد: لغز الحاكم» — 75 مهمة • أفعالك والألغاز والتفاوض تحدد نهايتك من 1200 نهاية!';noteT=4.5;
 }
 
 function showStoryLog(){
@@ -2269,7 +3189,8 @@ function drawFullMap(){
       ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(kx,ky);ctx.lineTo(mx,my);ctx.stroke();
       ctx.strokeStyle='#3b82f6';ctx.lineWidth=5;
       ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(kx,ky);ctx.lineTo(mx,my);ctx.stroke();
-      ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.8;ctx.setLineDash([6,10]);
+      ctx.strokeStyle='#e0f2fe';ctx.lineWidth=2;ctx.setLineDash([6,10]);
+      ctx.lineDashOffset=-(performance.now()*0.03)%16;
       ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(kx,ky);ctx.lineTo(mx,my);ctx.stroke();
       ctx.restore();
       ctx.strokeStyle='#facc15';ctx.lineWidth=3;
@@ -2280,12 +3201,18 @@ function drawFullMap(){
   // موقع اللاعب الحالي
   const P=foot?me.position:car.position;
   const [px,py]=toXY(P.x,P.z);
+  const _pr=10+Math.sin(performance.now()*.007)*2.5;
+  ctx.strokeStyle='rgba(239,68,68,.55)';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.arc(px,py,_pr,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle='#ef4444';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;
   ctx.beginPath();ctx.arc(px,py,6.5,0,Math.PI*2);ctx.fill();ctx.stroke();
 }
-function openFullMap(){
+let _fmTimer=null;
+function openFullMap(){bfTrack('mapChecks',1);
   drawFullMap();
   $('fullMapModal').style.display='flex';
+  if(_fmTimer)clearInterval(_fmTimer);
+  _fmTimer=setInterval(()=>{if($('fullMapModal').style.display==='flex')drawFullMap();else{clearInterval(_fmTimer);_fmTimer=null}},60);
 }
 $('minimapWrap').onclick=openFullMap;
 $('mapBtn').onclick=openFullMap;
@@ -2294,24 +3221,48 @@ $('fullMapModal').addEventListener('click',e=>{if(e.target===$('fullMapModal'))$
 
 function advanceChapter(){
   const cur=getCurChapter();if(!cur)return;
+  const _ev=evaluateMissionEnding(cur);
   if(cur.reward)cur.reward();
-  addLog('فصل '+cur.ch+': '+cur.t,cur.dlg||'تم إتمام الفصل بنجاح.');
-  story.stage++;
+  if(_ev.end&&_ev.end.rw)_ev.end.rw();
+  const prevCh=cur.ch;
+  const nextCh=prevCh+1;
+  story.stage=nextCh;
   story.cpIdx=0;
+  let branched=null;
+  if(nextCh>=2&&nextCh<TOTAL_CH){
+    branched=buildBranchedMission(nextCh,_ev.idx,prevCh,_ev.end.n);
+    story.activeBranch={ch:nextCh,endIdx:_ev.idx,endName:_ev.end.n,fromCh:prevCh,custom:branched};
+  }else{
+    story.activeBranch=null;
+  }
+  if(!Array.isArray(story.branchLog))story.branchLog=[];
+  story.branchLog.push({ch:prevCh,endIdx:_ev.idx,endId:_ev.end.id,endName:_ev.end.n,nextTitle:branched?branched.t:''});
+  addLog('فصل '+prevCh+' ('+_ev.end.id+'/20 '+_ev.end.n+'): '+cur.t,_ev.end.msg+' — السبب: '+_ev.reason);
   if(story.stage===TOTAL_CH-1){
     fahadMesh.visible=true;
   }
   const next=getCurChapter();
-  if(next&&next.type==='route'&&next.driftNeed>0){
-    story.driftStart=score;
-  }
+  // التفحيط اختياري بالكامل ولا يُشترط في أي مهمة
   if(story.stage===TOTAL_CH){
     bank.step=0;bank.t=0;vdoor.visible=true;if(!statics.includes(vdoor.st))statics.push(vdoor.st);
     drill=true;c4=Math.max(c4,1);
   }
+  story.mSnap=captureMissionSnap();
   saveStory();
   updateStoryUI();
   snd(.42,.25,1350);
+  if(next){
+    note='🔀 نهاية '+_ev.end.id+'/20 ('+_ev.end.n+') → '+next.t;noteT=5;
+    const typeAr=next.type==='puzzle'?'🧩 لغز شيفرة':next.type==='route'?'🚗 مسار ميداني':next.type==='raid'?'💥 مداهمة عصابة':next.type==='bank'?'🏦 خزنة المصير':'💬 مواجهة / تحقيق';
+    showStoryModal({
+      badge:'🔀 نهاية المهمة '+prevCh+' (#'+_ev.end.id+' من 20) • '+_ev.end.tag,
+      title:_ev.end.n,
+      speaker:'السبب: '+_ev.reason,
+      text:_ev.end.msg+'\n\n➡️ المسار المتفرّع الجديد المفتوح لك:\n«'+next.t+'» ('+typeAr+')\n'+next.obj,
+      hint:'كل مهمة لها 20 نهاية مختلفة حسب أفعالك، وكل نهاية توديك لمهمة مختلفة تماماً عن باقي النهايات!',
+      buttons:[{label:'انطلق للمهمة '+next.ch,fn:null}]
+    });
+  }
 }
 
 function triggerStoryStep(){
@@ -2322,8 +3273,8 @@ function triggerStoryStep(){
     const unlockedCount=saveUnlockedEnding(end.id);
     story.ending='#'+String(end.id).padStart(3,'0')+' '+end.t;
     story.stage=TOTAL_CH+1;
-    if(end.id>=590&&end.id<=592)spawnRussianInvasion();
-    if(end.id>=592){
+    if(end.id>=1190&&end.id<=1192)spawnRussianInvasion();
+    if(end.id>=1192){
       const fl=document.createElement('div');
       fl.style.cssText='position:fixed;inset:0;background:radial-gradient(circle,#fff,#ffedd5,#f97316,#7c2d12);z-index:99;pointer-events:none;opacity:1;transition:opacity 2.6s ease-out';
       document.body.appendChild(fl);
@@ -2336,7 +3287,7 @@ function triggerStoryStep(){
       title:end.t,
       speaker:'النهاية تحدّدت تلقائياً بناءً على أفعالك في المدينة',
       text:end.d+'\n\nسبب حصولك على هذه النهاية:\n• '+reasons.join(' • '),
-      hint:'كل أفعالك (القتل، الإعدامات، التفاوض، السرقات، الدريفت، السيارات، والثروة) تحدد نهايتك من بين 600 نهاية مختلفة — بدون أزرار اختيار!',
+      hint:'كل أفعالك (القتل، الإعدامات، التفاوض، السرقات، الدريفت، السيارات، والثروة) تحدد نهايتك من بين 1200 نهاية مختلفة — بناءً على أفعالك ومسار الـ20 نهاية بكل مهمة!',
       buttons:[
         {label:'كمّل اللعب الحر',fn:null},
         {label:'ابدأ قصة جديدة لنهاية مختلفة',alt:true,fn:newGame}
@@ -2532,7 +3483,7 @@ function drawMinimap(P,yaw){
 // =========================================================================
 const bank={step:0,t:0};
 function alarm(t){if(!wanted&&job!=='police'){wanted=true;stats.wantedTimes++;note=t+'، جاك بلاغ للشرطة!';noteT=4;snd(.6,1,900);streetCallout('بلاغ عاجل! مطلوب للشرطة، أوقف فوراً','cop',5)}}
-function endWanted(){wanted=false;cops.forEach(o=>{if(o.down>0)return;o.down=0;o.hp=o.maxHp;o.hit=0;o.hb.grp.visible=false;o.g.rotation.x=0;o.g.position.set(o.r[0],0,o.r[1]);o.to=1});patrols.forEach(pa=>{if(pa.disabled>0)return;pa.disabled=0;pa.stun=0;pa.hp=pa.maxHp})}
+function endWanted(){wanted=false;cops.forEach(o=>{o.down=0;o.hp=o.maxHp;o.hit=0;o.hb.grp.visible=false;o.g.rotation.x=0;o.g.position.set(o.r[0],0,o.r[1]);o.to=1});patrols.forEach(pa=>{pa.disabled=0;pa.stun=0;pa.hp=pa.maxHp})}
 function crime(dt){
 if(job==='police'){pay-=dt;if(pay<=0){pay=60;money+=200;note='نزل راتبك 200 ريال';noteT=4}}
 const me_=me.position,P=foot?me_:car.position;
@@ -2545,6 +3496,7 @@ const near=(x,z,r)=>foot&&Math.hypot(me_.x-x,me_.z-z)<r;let a=null;
 if(near(psDesk.x,psDesk.z,3.4))a=['مكتب مركز الشرطة',openPoliceDesk];
 else if(near(psLock.x,psLock.z,3.2))a=['خزانة الملابس',openLocker];
 else if(near(psParked.position.x,psParked.position.z,4))a=['خذ سيارة الشرطة',takePoliceCar];
+else{const _oh=HOME_CATALOG.find(hm=>ownedHouses.includes(hm.id)&&near(hm.safeX,hm.safeZ,2.6));if(_oh)a=['🔐 خزنة '+_oh.n,()=>openHouseSafe(_oh)]}
 const canRobBank=(job&&job!=='police')||story.stage===TOTAL_CH;
 if(canRobBank){
 if(bank.step===0&&near(BX,20.5,2.5))a=c4>0?['فجّر بالسيفور',()=>{c4--;bank.step=1;vdoor.visible=false;const idx=statics.indexOf(vdoor.st);if(idx>=0)statics.splice(idx,1);red=.6;camShake=.55;snd(1,.9,500);alarm('صوت انفجار')}]:['تحتاج سيفور',()=>{}];
@@ -2670,7 +3622,7 @@ const e=tgt.o;e.hit=.25;e.hp-=1.5;
 if(e.hp<1){e.dead=1;e.hb.grp.visible=false;e.cash=40+Math.floor(Math.random()*60);e.g.rotation.x=-1.57;e.g.position.y=.3}
 }else if(tgt.k==='cop'){
 const c=tgt.o;c.hp=(c.hp||6)-1.5;
-if(c.hp<=0){c.down=60;c.g.rotation.x=-1.57;c.g.position.y=.3;note='عصابتك أسقطت شرطي!';noteT=2.5}
+if(c.hp<=0){c.down=12;c.g.rotation.x=-1.57;c.g.position.y=.3;note='عصابتك أسقطت شرطي!';noteT=2.5}
 }else if(tgt.k==='patrol'){tgt.o.stun=1.2}
 return true;
 };
@@ -2721,7 +3673,13 @@ cool-=dt;if(reload>0){reload-=dt;if(reload<=0)clip=Math.min(guns[gun].mag,ammo)}
 if(hitMarkT>0){hitMarkT-=dt;$('hitmark').style.opacity=1}else $('hitmark').style.opacity=0;
 updateTracers(dt);
 
-if(foot&&!story.modalOpen){const p=me.position,mx=jx||(key.R||0)-(key.L||0),my=jy||(key.B||0)-(key.G||0),mag=Math.min(1,Math.hypot(mx,my));
+if(inJail){
+  jailTimer-=dt;
+  $('jailTxt').textContent='⛓️ مكلبش في زنزانات القصر — باقي '+Math.max(0,Math.ceil(jailTimer))+' ثانية';
+  me.position.set(-13.8,0,-127.0);
+  if(jailTimer<=0)releaseFromDungeon(false);
+}
+if(foot&&!story.modalOpen&&!inJail){const p=me.position,mx=jx||(key.R||0)-(key.L||0),my=jy||(key.B||0)-(key.G||0),mag=Math.min(1,Math.hypot(mx,my));
 if(mag>.15){const a=camYaw+Math.atan2(-mx,-my),go=6*mag*dt,nx=p.x+Math.sin(a)*go,nz=p.z+Math.cos(a)*go;me.rotation.y=a;if(!blocked(nx,p.z,.4))p.x=nx;if(!blocked(p.x,nz,.4))p.z=nz}
 walk(me,mag>.15,dt,aim||firing||cool>-.6);if(firing&&gun===1)fire()}
 let loot=null,where='';
@@ -2798,7 +3756,6 @@ if(near>130&&crew.length)sendHome(G)});
 const isHelping=gangBackup(dt);
 
 foes.forEach(f=>{const q=f.g.position;
-if(f.dead&&f!==hostage){f.resp=(f.resp||0)+dt;if(f.resp>=60){f.resp=0;f.dead=0;f.hp=f.maxHp;f.cash=0;f.angry=0;f.g.rotation.x=0;f.g.visible=true;q.set(f.home[0],0,f.home[1])}}else f.resp=0;
 if(f.dead){f.hb.grp.visible=false;if(foot&&f.cash&&Math.hypot(me.position.x-q.x,me.position.z-q.z)<2.5)loot=f;return}
 // تحديث شريط الصحة ووميض الإصابة
 if(f.hp<f.maxHp&&f.g.visible){
@@ -2831,7 +3788,7 @@ if(near(G.crate))act=['خذ الأسلحة',()=>{const w=gangs.indexOf(G)%3+1;gi
 if(G.open&&G.safe.got&&G.crate.got){G.wait+=dt;if(G.wait>90&&(!foot||Math.hypot(me.position.x-G.hx,me.position.z-G.hz)>40)){G.open=false;G.wait=0;G.safe.got=G.crate.got=false;crew.forEach(f=>{f.dead=0;f.hp=f.maxHp;f.cash=0;f.angry=0;f.g.rotation.x=0;f.hb.grp.visible=false});closeDoor(G);sendHome(G)}}});
 act=crime(dt)||act;lootF=act;$('M').style.display=act?'block':'none';if(act)$('M').textContent=act[0];gangName=where;noteT-=dt;
 if(hp<lastHp){const a=Math.min(armor,lastHp-hp);armor-=a;hp+=a;red=1;navigator.vibrate&&navigator.vibrate(80)}
-if(hp<=0){$('negModal').style.display='none';hp=100;money=Math.max(0,money-50);foot=true;me.visible=true;me.position.set(-5,0,32);me.rotation.y=camYaw=Math.PI/2;aim=false;msg=4;first=true;trail.length=0;tn=0;endWanted();if(hostage){hostage.g.visible=true;hostage=null}bank.step=bank.step===2?1:bank.step;gangs.forEach(sendHome)}
+if(hp<=0){hp=100;money=Math.max(0,money-50);foot=true;me.visible=true;me.position.set(-5,0,32);me.rotation.y=camYaw=Math.PI/2;aim=false;msg=4;first=true;trail.length=0;tn=0;endWanted();if(hostage){hostage.g.visible=true;hostage=null}bank.step=bank.step===2?1:bank.step;gangs.forEach(sendHome)}
 lastHp=hp;red=Math.max(0,red-dt*1.6);msg-=dt;$('red').style.opacity=Math.max(red,hp<35?.5:0);
 $('A').style.display=foot?'block':'none';if(!foot&&aim)setAim(false);$('cross').style.display=aim?'block':'none';
 updateStreetEvent(dt,P);
@@ -2847,19 +3804,315 @@ $('info').textContent=msg>0?'صحيت في صيدلية ترياق، وراح م
 // إضافات: نيترو، عداد سرعة، كومبو دريفت، صوت محرك، ليل ونهار، سيارات بالشوارع
 let nitro=100,combo=0,comboGap=0,dayT=0,eng=null,engG=null,traffic=null,best=0;
 try{best=+localStorage.getItem('qiblatain_best_drift')||0}catch(_){}
-const nBtn=document.createElement('button');nBtn.textContent='🔥 نيترو';nBtn.style.cssText='right:86px;bottom:104px;background:#c2410cdd';document.body.appendChild(nBtn);
+$('unstuckBtn').onclick=()=>{
+  if(!V)return;
+  if(foot){me.position.set(0,0,60);note='تم إرجاعك للشارع الرئيسي';noteT=2.5}
+  else{
+    const P=new Jolt.RVec3(0,.85,60),Q=new Jolt.Quat(0,1,0,0);
+    BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);
+    V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);
+    Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car);
+    note='تم إرجاع سيارتك للشارع الرئيسي';noteT=2.5;
+  }
+  snd(.2,.2,720);
+};
+const nBtn=document.createElement('button');nBtn.textContent='🔥 نيترو';nBtn.style.cssText='right:86px;bottom:104px;background:linear-gradient(135deg,#ea580c,#9a3412);border-color:#fdba74;font-weight:700;padding:7px 13px;font-size:13.5px;box-shadow:0 4px 14px rgba(234,88,12,.45)';document.body.appendChild(nBtn);
 nBtn.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();key.N=1});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>nBtn.addEventListener(t,()=>key.N=0));
-addEventListener('keydown',e=>{if(e.code==='KeyN'&&e.target.tagName!=='INPUT')key.N=1});
+addEventListener('keydown',e=>{if(e.code==='KeyN'&&!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')))key.N=1});
 addEventListener('keyup',e=>{if(e.code==='KeyN')key.N=0});
-const dash=document.createElement('div');dash.style.cssText='position:fixed;left:50%;bottom:6px;transform:translateX(-50%);color:#fff;font-weight:700;text-align:center;text-shadow:0 1px 4px #000;pointer-events:none;z-index:2;direction:rtl';
-dash.innerHTML='<div></div><div></div><div style="width:130px;height:6px;background:#0008;border-radius:9px;overflow:hidden"><i style="display:block;height:100%;background:#f97316"></i></div>';document.body.appendChild(dash);
+const dash=document.createElement('div');dash.style.cssText='position:fixed;left:50%;bottom:8px;transform:translateX(-50%);color:#fff;font-weight:700;text-align:center;text-shadow:0 1px 4px #000;pointer-events:none;z-index:2;direction:rtl;background:rgba(12,15,22,.72);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:5px 12px;min-width:142px';
+dash.innerHTML='<div style="font-size:11.5px;color:#fde047"></div><div style="font-size:15px;line-height:1.25"></div><div style="width:130px;height:6px;background:rgba(255,255,255,.16);border-radius:9px;overflow:hidden;margin:3px auto 0"><i style="display:block;height:100%;background:linear-gradient(90deg,#f97316,#facc15);transition:width .08s"></i></div>';document.body.appendChild(dash);
 const daySky=new THREE.Color(0xc4b7a6),nightSky=new THREE.Color(0x0d1426);
 const bulbM=new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffd27a,emissiveIntensity:0});
 {const lamps=[];for(let x=-200;x<=200;x+=40)for(const z of [-142,203])lamps.push([x,z]);for(let z=-340;z<=380;z+=45)for(const x of [-221,221])lamps.push([x,z]);
 inst(new THREE.CylinderGeometry(.12,.18,6,6),std({color:0x333a42}),lamps.map(l=>[l[0],3,l[1]]));
 inst(new THREE.SphereGeometry(.45,8,6),bulbM,lamps.map(l=>[l[0],6.2,l[1]]));}
 const head=new THREE.PointLight(0xfff0cc,0,28);scene.add(head);
+
+// نجوم الليل والقمر
+const starGeo=new THREE.BufferGeometry();
+const starPos=new Float32Array(260*3);
+for(let i=0;i<260;i++){
+  const ang=Math.random()*Math.PI*2,rad=160+Math.random()*380;
+  starPos[i*3]=Math.cos(ang)*rad;
+  starPos[i*3+1]=85+Math.random()*190;
+  starPos[i*3+2]=Math.sin(ang)*rad;
+}
+starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
+const starMat=new THREE.PointsMaterial({color:0xffffff,size:2.6,transparent:true,opacity:0,fog:false});
+const nightStars=new THREE.Points(starGeo,starMat);scene.add(nightStars);
+const moonMat=new THREE.MeshBasicMaterial({color:0xfef9c3,transparent:true,opacity:0,fog:false});
+const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(16,16,12),moonMat);
+moonMesh.position.set(-220,175,-340);scene.add(moonMesh);
+
+// لافتات إرشادية خضراء لشوارع المدينة المنورة
+function roadSign(text,x,z,ry=0){
+  const grp=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,7.2,6),std({color:0x4b5563,metalness:.5,roughness:.4}));
+  pole.position.y=3.6;grp.add(pole);
+  const [c,g]=canvas(512,96);
+  g.fillStyle='#065f46';g.fillRect(0,0,512,96);
+  g.strokeStyle='#ffffff';g.lineWidth=6;g.strokeRect(4,4,504,88);
+  g.fillStyle='#ffffff';g.font='bold 42px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(text,256,50);
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(7.2,1.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));
+  board.position.set(0,6.8,0);grp.add(board);
+  grp.position.set(x,0,z);grp.rotation.y=ry;scene.add(grp);
+}
+roadSign('← المسجد النبوي | قصر كافح ↑',12,-142,0);
+roadSign('← مسجد قباء | الدائري ↓',12,188,Math.PI);
+roadSign('← مسجد القبلتين',-56,12,Math.PI/2);
+roadSign('طريق جبل أحد ↑',12,-365,0);
+
+// إشارات مرور متحركة عند التقاطعات الرئيسية
+const tLights=[];
+[[9,8,0],[-9,128,Math.PI],[124,-6,-Math.PI/2],[-44,-6,Math.PI/2],[9,-142,0]].forEach(([x,z,ry],idx)=>{
+  const grp=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,5.8,6),std({color:0x1f2937,metalness:.5}));pole.position.y=2.9;grp.add(pole);
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.65,1.75,.55),std({color:0x111827}));box.position.y=5.4;grp.add(box);
+  const mR=new THREE.MeshBasicMaterial({color:0xff2a2a});
+  const mY=new THREE.MeshBasicMaterial({color:0x554400});
+  const mG=new THREE.MeshBasicMaterial({color:0x004411});
+  const lR=new THREE.Mesh(new THREE.SphereGeometry(.18,8,8),mR);lR.position.set(0,5.9,.28);
+  const lY=new THREE.Mesh(new THREE.SphereGeometry(.18,8,8),mY);lY.position.set(0,5.4,.28);
+  const lG=new THREE.Mesh(new THREE.SphereGeometry(.18,8,8),mG);lG.position.set(0,4.9,.28);
+  grp.add(lR,lY,lG);grp.position.set(x,0,z);grp.rotation.y=ry;scene.add(grp);
+  tLights.push({mR,mY,mG,off:idx*3.1});
+});
+
+// زر الهورن (بوري السيارة)
+const hornBtn=document.createElement('button');hornBtn.textContent='📯';
+hornBtn.title='بوري السيارة';
+hornBtn.style.cssText='right:14px;bottom:154px;background:rgba(15,23,42,.82);border-color:rgba(255,255,255,.45);padding:7px 11px;font-size:15px';
+document.body.appendChild(hornBtn);
+function playHorn(){bfTrack('horns',1);
+  if(prefs.muted)return;
+  const ctx=ensureAudio();if(!ctx)return;
+  try{
+    [330,415].forEach(freq=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sawtooth';o.frequency.value=freq;
+      const lp=ctx.createBiquadFilter();lp.frequency.value=950;
+      g.gain.setValueAtTime(.09,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.36);
+      o.connect(lp);lp.connect(g);g.connect(ctx.destination);
+      o.start();o.stop(ctx.currentTime+.38);
+    });
+  }catch(_){}
+}
+hornBtn.addEventListener('pointerdown',e=>{e.preventDefault();playHorn()});
+addEventListener('keydown',e=>{if(e.code==='KeyH'&&!foot&&!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')))playHorn()});
+
+// نظام الإنجازات (الأوسمة) مع إشعار ذهبي أنيق
+const ACH_KEY='qiblatain_ach_v1';
+let unlockedAch=[];
+try{unlockedAch=JSON.parse(localStorage.getItem(ACH_KEY)||'[]')}catch(_){}
+const achToast=document.createElement('div');
+achToast.style.cssText='position:fixed;top:92px;left:50%;transform:translateX(-50%) translateY(-18px);background:linear-gradient(135deg,#1e1b18,#0f172a);border:1.5px solid #facc15;border-radius:14px;padding:8px 16px;color:#fef08a;font:700 13px system-ui,sans-serif;z-index:25;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 8px 26px rgba(0,0,0,.65);direction:rtl;text-align:center';
+document.body.appendChild(achToast);
+let _achT=null;
+function unlockAch(id,title){
+  if(unlockedAch.includes(id))return;
+  unlockedAch.push(id);
+  try{localStorage.setItem(ACH_KEY,JSON.stringify(unlockedAch))}catch(_){}
+  achToast.textContent='🏆 إنجاز جديد: '+title;
+  achToast.style.opacity='1';achToast.style.transform='translateX(-50%) translateY(0)';
+  snd(.3,.25,1320);
+  if(_achT)clearTimeout(_achT);
+  _achT=setTimeout(()=>{achToast.style.opacity='0';achToast.style.transform='translateX(-50%) translateY(-18px)'},3800);
+}
+
+// شرارات تفحيط ذهبية خفيفة
+const sparkPool=[];
+const sparkGeo=new THREE.BoxGeometry(.11,.11,.24);
+const sparkMat=new THREE.MeshBasicMaterial({color:0xfde047});
+function spawnSpark(pos,quat){
+  for(const ox of [-.95,.95]){
+    const wp=new THREE.Vector3(ox,-.6, -1.55).applyQuaternion(quat).add(pos);
+    const m=new THREE.Mesh(sparkGeo,sparkMat);
+    m.position.copy(wp);scene.add(m);
+    sparkPool.push({m,vx:(Math.random()-.5)*4,vy:1.8+Math.random()*2.5,vz:(Math.random()-.5)*4,t:.32});
+  }
+}
+
+// صوت سفتي شرطة خفيف عند المطاردة
+let sirenCd=0;
+
+// =========================================================================
+// نظام الجوال داخل اللعبة (اتصال، رسائل، خرائط، بنك، إنجازات، طوارئ)
+// =========================================================================
+let _phTimer=null;
+function updatePhoneClock(){
+  const hr=Math.floor((6+(dayT/480)*24)%24);
+  const mn=Math.floor(((dayT/480)*24*60)%60);
+  const el=$('phTime');
+  if(el)el.textContent=String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0');
+}
+function renderPhoneHome(){
+  updatePhoneClock();
+  $('phBack').style.display='none';
+  const sc=$('phScreen');
+  sc.innerHTML='<div class="phBox" style="text-align:center;color:#fde047"><b>جوال المدينة الذكي</b><br><small style="color:#94a3b8">الرصيد: '+money.toLocaleString()+' ريال • مهمة '+Math.min(story.stage,TOTAL_CH)+'/'+TOTAL_CH+'</small></div>'
+    +'<div class="phGrid">'
+    +'<button class="phApp" id="paCallK"><span>📞</span>الحاكم كافح</button>'
+    +'<button class="phApp" id="paCallM"><span>☎️</span>النائب ماثيو</button>'
+    +'<button class="phApp" id="paMsgs"><span>📩</span>الرسائل</button>'
+    +'<button class="phApp" id="paBank"><span>💰</span>المحفظة</button>'
+    +'<button class="phApp" id="paMap"><span>🗺️</span>الخريطة</button>'
+    +'<button class="phApp" id="paAch"><span>🏆</span>الإنجازات</button>'
+    +'<button class="phApp" id="paAI" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(79,70,229,.58);border-color:#a5b4fc"><span>🧠</span>المساعد الذكي (يفهم أي شي!)</button>'
+    +'<button class="phApp" id="paHome" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(161,98,7,.52);border-color:#facc15"><span>🏠</span>تطبيق العقار (شراء البيوت)</button>'
+    +'<button class="phApp" id="paKidnap" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(185,28,28,.58);border-color:#fca5a5"><span>🆘</span>بلاغ خطف خويك (تفاوض عكسي)</button>'
+    +'<button class="phApp" id="paTow" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(15,118,110,.55);border-color:#2dd4bf"><span>🚨</span>طوارئ وسحب السيارة للشارع</button>'
+    +'</div>';
+  $('paCallK').onclick=()=>renderPhoneCall('kafah');
+  $('paCallM').onclick=()=>renderPhoneCall('matthew');
+  $('paMsgs').onclick=renderPhoneMsgs;
+  $('paBank').onclick=renderPhoneBank;
+  $('paMap').onclick=()=>{closePhone();openFullMap()};
+  $('paAch').onclick=renderPhoneAch;
+  $('paAI').onclick=renderPhoneAI;
+  $('paHome').onclick=renderPhoneHomes;
+  $('paKidnap').onclick=()=>{closePhone();startReverseKidnap(true)};
+  $('paTow').onclick=()=>{bfTrack('towUses',1);closePhone();$('unstuckBtn').onclick()};
+}
+function renderPhoneCall(who){
+  $('phBack').style.display='block';
+  const isK=who==='kafah';
+  const res=requestPalaceEntry(who);
+  const sc=$('phScreen');
+  sc.innerHTML='<div class="phBox" style="text-align:center"><div style="font-size:34px">'+(isK?'🎖️':'🕶️')+'</div><b>'+(isK?'الحاكم كافح':'النائب ماثيو')+'</b><div style="color:#94a3b8;font-size:11.5px;margin:2px 0 8px">مكالمة آمنة مشفّرة من القصر</div><div style="background:rgba(0,0,0,.35);padding:10px;border-radius:10px;color:'+(palaceAllowed?'#86efac':'#fca5a5')+'">'+res+'</div></div>'
+    +'<div class="phBox"><b>مؤشرات القبول الحالية:</b><br>• ولاء الحاكم: '+stats.governorTrust+' / 5<br>• الألغاز المحلولة: '+stats.puzzlesSolved+' / 3<br>• الإعدامات: '+stats.executions+'<br>• المطاردة: '+(wanted?'مطلوب حالياً':'نظيف')+'</div>';
+}
+function renderPhoneMsgs(){
+  $('phBack').style.display='block';
+  const sc=$('phScreen');
+  const cur=getCurChapter();
+  let html='<div class="phBox" style="border-color:#38bdf8"><b>📩 رسالة حالية — مهمة '+(cur?cur.ch:TOTAL_CH)+'</b><br>'+(cur?cur.obj:'اكتملت القصة — استمتع باللعب الحر!')+'</div>';
+  html+='<div class="phBox" style="border-color:#f43f5e"><b>🔒 قصر الحاكم:</b><br>الدخول للقصر شديد الحراسة ولا يُقبل إلا في أوقات نادرة لأصحاب الولاء والسجل النظيف.</div>';
+  if(story.log.length){
+    story.log.slice(-4).reverse().forEach(it=>{
+      html+='<div class="phBox"><b>'+it.title+'</b><br><span style="color:#cbd5e1">'+it.text+'</span></div>';
+    });
+  }
+  sc.innerHTML=html;
+}
+function renderPhoneBank(){
+  $('phBack').style.display='block';
+  const cName=(CAR_CATALOG.find(x=>x.id===activeCarId)||CAR_CATALOG[0]).n;
+  $('phScreen').innerHTML='<div class="phBox" style="text-align:center;border-color:#facc15"><div style="font-size:12px;color:#cbd5e1">رصيد المحفظة</div><div style="font-size:24px;font-weight:800;color:#fde047;margin:4px 0">'+money.toLocaleString()+' ريال</div></div>'
+    +'<div class="phBox"><b>🚘 سيارتك الحالية:</b> '+cName+'<br><b>السيارات المملوكة:</b> '+ownedCars.length+' / '+CAR_CATALOG.length+'<br><b>🔥 أعلى دريفت:</b> '+best+' نقطة<br><b>🔫 الأسلحة المملوكة:</b> '+owned.length+' / '+guns.length+'<br><b>❤️ الصحة:</b> '+Math.round(hp)+' | <b>🛡️ الدرع:</b> '+Math.round(armor)+'</div>';
+}
+
+let _phAiMsgs=[{r:'ai',t:'هلا! أنا المساعد الذكي المطوّر 🧠\nاسألني أي شي — عن اللعبة، مهماتك، رياضيات، علوم، مدن، نكت، نصائح، أو أي سالفة بخاطرك!'}];
+function renderPhoneAI(){
+  $('phBack').style.display='block';
+  const sc=$('phScreen');
+  const hasKey=(()=>{try{return !!localStorage.getItem(AI_KEY_STORAGE)}catch(_){return false}})();
+  sc.innerHTML='<div class="phBox" style="padding:7px;display:flex;align-items:center;justify-content:space-between;gap:6px">'
+    +'<b style="color:#c7d2fe;font-size:12.5px">🧠 المساعد الذكي '+(hasKey?'(Gemini متصل)':'(محلي مطوّر)')+'</b>'
+    +'<button id="paAiKey" style="position:static;padding:3px 8px;font-size:11px;border-radius:8px;background:rgba(255,255,255,.12);border:1px solid #818cf8;color:#fff">🔑 API</button>'
+    +'</div>'
+    +'<div id="paAiLog" style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;padding:4px"></div>'
+    +'<div style="display:flex;gap:5px;margin-top:4px">'
+    +'<input id="paAiIn" type="text" placeholder="اكتب أي شي..." style="flex:1;padding:7px 9px;border-radius:10px;border:1px solid #818cf8;background:#0f172a;color:#fff;font-size:12.5px;outline:none">'
+    +'<button id="paAiSend" style="position:static;padding:6px 11px;font-size:12.5px;border-radius:10px;background:#4f46e5;border:1px solid #a5b4fc;color:#fff;font-weight:700">إرسال</button>'
+    +'</div>';
+  const draw=()=>{
+    const box=$('paAiLog');if(!box)return;
+    box.innerHTML=_phAiMsgs.slice(-14).map(m=>
+      '<div style="align-self:'+(m.r==='me'?'flex-start':'flex-end')+';max-width:88%;padding:7px 9px;border-radius:10px;font-size:12px;line-height:1.45;white-space:pre-line;background:'+(m.r==='me'?'#1e40af':'rgba(30,41,59,.95)')+';border:1px solid '+(m.r==='me'?'#60a5fa':'rgba(148,163,184,.35)')+'">'+m.t.replace(/</g,'&lt;')+'</div>'
+    ).join('');
+    box.scrollTop=box.scrollHeight;
+  };
+  draw();
+  const send=async()=>{
+    const inp=$('paAiIn');const v=(inp?inp.value:'').trim();if(!v)return;
+    inp.value='';
+    _phAiMsgs.push({r:'me',t:v});draw();
+    _phAiMsgs.push({r:'ai',t:'...'});draw();
+    const reply=await askSmartAI(v,{mode:'phone'});
+    _phAiMsgs.pop();
+    _phAiMsgs.push({r:'ai',t:reply});draw();
+  };
+  $('paAiSend').onclick=send;
+  $('paAiIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')send()});
+  $('paAiKey').onclick=()=>{
+    const cur=(()=>{try{return localStorage.getItem(AI_KEY_STORAGE)||''}catch(_){return ''}})();
+    const k=prompt('اختياري: ألصق مفتاح Gemini API لتفعيل ذكاء سحابي مباشر داخل اللعبة (اتركه فارغ للإلغاء/استخدام الذكاء المحلي المطوّر):',cur);
+    if(k!==null){
+      try{if(k.trim())localStorage.setItem(AI_KEY_STORAGE,k.trim());else localStorage.removeItem(AI_KEY_STORAGE)}catch(_){}
+      renderPhoneAI();
+    }
+  };
+}
+
+function renderPhoneHomes(){
+  $('phBack').style.display='block';
+  const sc=$('phScreen');
+  let html='<div class="phBox" style="text-align:center;border-color:#facc15"><b>🏠 تطبيق العقار</b><br><small style="color:#cbd5e1">رصيدك: '+money.toLocaleString()+' ريال • خزّن أسلحتك وممنوعاتك في خزنة بيتك!</small></div>';
+  HOME_CATALOG.forEach(hm=>{
+    const own=ownedHouses.includes(hm.id);
+    html+='<div class="phBox" style="border-color:'+(own?'#22c55e':'rgba(255,255,255,.16)')+'"><b>'+hm.n+' ('+hm.tier+')</b><br><small style="color:#cbd5e1">'+hm.desc+'</small><div class="phBtnRow">'
+      +(own
+        ?'<button data-go="'+hm.id+'" style="background:#15803d;border-color:#86efac">📍 انتقال للبيت</button>'
+        :'<button data-buy="'+hm.id+'" style="background:#b45309;border-color:#fde047">شراء — '+hm.price.toLocaleString()+' ريال</button>')
+      +'</div></div>';
+  });
+  sc.innerHTML=html;
+  sc.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.buy,hm=HOME_CATALOG.find(x=>x.id===id);
+    if(money>=hm.price){money-=hm.price;ownedHouses.push(id);saveStory();snd(.45,.25,1480);unlockAch('home','أول بيت ملك لك');renderPhoneHomes();note='🎉 مبروك! اشتريت '+hm.n;noteT=4}
+    else{note='رصيدك ما يكفي لشراء '+hm.n+' ('+hm.price.toLocaleString()+' ريال)';noteT=3;snd(.2,.2,220)}
+  });
+  sc.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.go,hm=HOME_CATALOG.find(x=>x.id===id);
+    closePhone();foot=true;me.visible=true;me.position.set(hm.enterX,0,hm.enterZ);me.rotation.y=-Math.PI/2;camYaw=-Math.PI/2;
+    note='🏠 وصلت عند '+hm.n+' — ادخل واستخدم الخزنة لتخزين أغراضك!';noteT=4;
+  });
+}
+function renderPhoneAch(){
+  $('phBack').style.display='block';
+  const list=[
+    ['drift500','ملك التفحيط (500 نقطة)'],
+    ['car2','أول سيارة جديدة من المعرض'],
+    ['pz1','فكّاك الشيفرات (لغز محلول)'],
+    ['neg1','المفاوض الذكي (تفاوض ناجح)'],
+    ['pal','ضيف القصر الرسمي (دخول بإذن)'],
+    ['bank','سارق الخزنة الكبرى']
+  ];
+  let html='<div class="phBox" style="text-align:center"><b>🏆 الأوسمة: '+unlockedAch.length+' / '+list.length+'</b></div>';
+  list.forEach(([id,lbl])=>{
+    const ok=unlockedAch.includes(id);
+    html+='<div class="phBox" style="border-color:'+(ok?'#facc15':'rgba(255,255,255,.12)')+';opacity:'+(ok?'1':'.55')+'">'+(ok?'✅ ':'🔒 ')+lbl+'</div>';
+  });
+  $('phScreen').innerHTML=html;
+}
+function openPhone(){bfTrack('phoneOpens',1);
+  renderPhoneHome();
+  $('phoneModal').style.display='flex';
+  if(_phTimer)clearInterval(_phTimer);
+  _phTimer=setInterval(()=>{if($('phoneModal').style.display==='flex')updatePhoneClock();else{clearInterval(_phTimer);_phTimer=null}},1000);
+}
+function closePhone(){
+  $('phoneModal').style.display='none';
+  if(_phTimer){clearInterval(_phTimer);_phTimer=null}
+}
+$('jailBail').onclick=()=>{
+  if(!inJail)return;
+  if(money>=1000){money-=1000;releaseFromDungeon(true)}
+  else{note='رصيدك ما يكفي لدفع الكفالة (1,000 ريال)! انتظر انتهاء المدة.';noteT=3;snd(.2,.2,200)}
+};
+$('phoneBtn').onclick=openPhone;
+$('phClose').onclick=closePhone;
+$('phBack').onclick=renderPhoneHome;
+$('phoneModal').addEventListener('click',e=>{if(e.target===$('phoneModal'))closePhone()});
+addEventListener('keydown',e=>{
+  if(e.code==='KeyP'&&!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))){
+    if($('phoneModal').style.display==='flex')closePhone();else openPhone();
+  }
+});
 function makeTraffic(){
   const A=[[-226,-146],[226,-146],[226,191],[-226,191]],B=[[-234,-384],[234,-384],[234,-154],[-234,-154]];
   return [0xe5e7eb,0x1e40af,0x15803d,0xb45309,0x6b7280,0x7f1d1d].map((col,i)=>{
@@ -2878,7 +4131,11 @@ function extras(dt,onFoot,sp,lat,drifting,boost){
   if(!onFoot&&drifting&&lat>4&&sp>9){combo+=dt;comboGap=.8;const m=1+Math.min(4,Math.floor(combo/2));score+=lat*dt*2*(m-1);nitro=Math.min(100,nitro+12*dt);if(score>stats.driftPeak)stats.driftPeak=Math.floor(score)}
   else if((comboGap-=dt)<=0)combo=0;
   if(score>best){best=Math.floor(score);try{localStorage.setItem('qiblatain_best_drift',best)}catch(_){}}
-  nBtn.style.display=foot?'none':'block';dash.style.display=foot?'none':'block';
+  const showDrive=!foot&&!busy();
+  nBtn.style.display=showDrive?'block':'none';hornBtn.style.display=showDrive?'block':'none';dash.style.display=showDrive?'block':'none';
+  nitroFlameL.visible=nitroFlameR.visible=boost;
+  if(boost){const fl=.85+Math.random()*.55;nitroFlameL.scale.set(1,fl,1);nitroFlameR.scale.set(1,fl,1)}
+  nBtn.style.boxShadow=boost?'0 0 22px rgba(251,146,60,.95)':'0 4px 14px rgba(234,88,12,.45)';
   const mult=1+Math.min(4,Math.floor(combo/2));
   dash.children[0].textContent=mult>1?'🔥 دريفت ×'+mult:'أفضل: '+best;
   dash.children[1].textContent=Math.round(sp*3.6)+' كم/س';
@@ -2886,7 +4143,34 @@ function extras(dt,onFoot,sp,lat,drifting,boost){
   dayT+=dt;const night=Math.max(0,Math.min(1,.5-Math.cos(dayT/480*Math.PI*2)*1.1));
   scene.background.copy(daySky).lerp(nightSky,night);scene.fog.color.copy(scene.background);
   sun.intensity=1.25-night;hemi.intensity=.65-.3*night;bulbM.emissiveIntensity=night*2;
-  head.intensity=foot?0:night*1.6;head.position.set(car.position.x+Math.sin(carH)*6,2.5,car.position.z+Math.cos(carH)*6);
+  head.intensity=foot?0:night*1.8;headBeamMat.opacity=foot?0:night*.22;
+  starMat.opacity=Math.max(0,(night-.25)*1.3);moonMat.opacity=Math.max(0,(night-.2)*1.25);
+  // تحديث إشارات المرور
+  for(const tl of tLights){
+    const ph=(dayT+tl.off)%11;
+    tl.mG.color.setHex(ph<5?0x22c55e:0x004411);
+    tl.mY.color.setHex(ph>=5&&ph<6.8?0xfacc15:0x554400);
+    tl.mR.color.setHex(ph>=6.8?0xef4444:0x440000);
+  }
+  // شرارات التفحيط عند السرعة العالية أو النيترو
+  if(!onFoot&&((drifting&&sp>14)||boost)&&sparkPool.length<26&&Math.random()<.45)spawnSpark(car.position,car.quaternion);
+  for(let i=sparkPool.length-1;i>=0;i--){
+    const sk=sparkPool[i];sk.t-=dt;sk.vy-=9*dt;
+    sk.m.position.x+=sk.vx*dt;sk.m.position.y+=sk.vy*dt;sk.m.position.z+=sk.vz*dt;
+    if(sk.t<=0||sk.m.position.y<0){scene.remove(sk.m);sparkPool.splice(i,1)}
+  }
+  // صوت سفتي خافت عند المطاردة
+  if(wanted&&!prefs.muted&&!busy()){
+    sirenCd-=dt;
+    if(sirenCd<=0){sirenCd=1.35;const ctx=ensureAudio();if(ctx){try{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(640,ctx.currentTime);o.frequency.linearRampToValueAtTime(880,ctx.currentTime+.35);o.frequency.linearRampToValueAtTime(640,ctx.currentTime+.7);g.gain.setValueAtTime(.022,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.75);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.78)}catch(_){}}}
+  }
+  // فحص الإنجازات
+  if(score>=500)unlockAch('drift500','ملك التفحيط (500 نقطة)');
+  if(ownedCars.length>=2)unlockAch('car2','أول سيارة جديدة من المعرض');
+  if(stats.puzzlesSolved>=1)unlockAch('pz1','فكّاك الشيفرات');
+  if(stats.peacefulNegs>=1)unlockAch('neg1','المفاوض الذكي');
+  if(palaceAllowed)unlockAch('pal','ضيف القصر الرسمي');
+  if(stats.bankRobbed)unlockAch('bank','سارق الخزنة الكبرى');head.position.set(car.position.x+Math.sin(carH)*6,2.5,car.position.z+Math.cos(carH)*6);
   if(AC&&!eng){eng=AC.createOscillator();eng.type='sawtooth';const f=AC.createBiquadFilter();f.frequency.value=380;engG=AC.createGain();engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(AC.destination);eng.start()}
   if(eng){eng.frequency.setTargetAtTime(45+(sp%13)*6+sp*1.6+(boost?30:0),AC.currentTime,.06);engG.gain.setTargetAtTime(prefs.muted||foot||story.modalOpen?0:.035+(key.G?.025:0),AC.currentTime,.1)}
 }
@@ -2943,13 +4227,14 @@ const yaw2=foot?camYaw:a+(camYaw-carH),dist=ind?3.1:foot?7:13,el=ind?Math.max(.0
 if(!foot&&!look){camYaw+=Math.atan2(Math.sin(carH-camYaw),Math.cos(carH-camYaw))*Math.min(1,dt*2);camPitch+=(.38-camPitch)*Math.min(1,dt*2)}
 const h=dist*Math.cos(el),camY=ind?Math.min(2.85,1.55+dist*Math.sin(el)):(1.5+dist*Math.sin(el));
 const target=new THREE.Vector3(p.x-Math.sin(yaw2)*h,camY,p.z-Math.cos(yaw2)*h);
-const targetFov=aim?(gun===3?34:48):(foot?65:65+Math.min(13,sp*.34));
+const targetFov=aim?(gun===3?34:48):(foot?65:65+Math.min(13,sp*.34)+(boost?7:0));
 cam.fov+=(targetFov-cam.fov)*Math.min(1,dt*8);cam.updateProjectionMatrix();
 if(aim){
   const back=gun===3?2.4:3.1,right=1.15;
   target.set(p.x-Math.sin(camYaw)*back-Math.cos(camYaw)*right,2.15,p.z-Math.cos(camYaw)*back+Math.sin(camYaw)*right);
   me.rotation.y=camYaw;
 }
+if(!aim){for(let _s=1;_s>=0.35;_s-=0.15){const _cx=p.x+(target.x-p.x)*_s,_cz=p.z+(target.z-p.z)*_s;if(!blocked(_cx,_cz,.35)){target.x=_cx;target.z=_cz;break}}}
 if(first){cam.position.copy(target);first=false}else cam.position.lerp(target,1-Math.pow(.0005,dt));
 if(camShake>0){
   cam.position.x+=(Math.random()-.5)*camShake*.55;
@@ -2961,12 +4246,20 @@ if(aim){
   cam.lookAt(p.x+Math.sin(camYaw)*lookDist,1.45-(camPitch-.08)*lookDist*.32,p.z+Math.cos(camYaw)*lookDist);
 }else cam.lookAt(p.x,1.5,p.z);
 sun.position.set(p.x+40,60,p.z+25);sun.target.position.set(p.x,0,p.z);
-{const _gc=getCurChapter();let _tx=null,_tz=null;if(_gc){if(_gc.type==='route'&&_gc.pts&&_gc.pts[story.cpIdx]){_tx=_gc.pts[story.cpIdx][0];_tz=_gc.pts[story.cpIdx][1]}else if(_gc.x!=null&&_gc.z!=null){_tx=_gc.x;_tz=_gc.z}}if(_tx!=null&&_tz!=null){updateGPS3D(p.x,p.z,_tx,_tz)}else if(typeof gpsGroup3D!=='undefined'){gpsGroup3D.visible=false}}
-for(const g of people){const near=g.position.distanceTo(p)<120;if(g.userData.near!==near){g.userData.near=near;g.children.forEach(c=>{if(c!==g.userData.hbGrp)c.visible=near})}}
+{const _gc=getCurChapter();let _tx=null,_tz=null;if(_gc){if(_gc.type==='route'&&_gc.pts&&_gc.pts[story.cpIdx]){_tx=_gc.pts[story.cpIdx][0];_tz=_gc.pts[story.cpIdx][1]}else if(_gc.x!=null&&_gc.z!=null){_tx=_gc.x;_tz=_gc.z}}if(_tx!=null&&_tz!=null){updateGPS3D(p.x,p.z,_tx,_tz);updateGpsLabel(Math.hypot(_tx-p.x,_tz-p.z),_gc&&_gc.ch?'مهمة '+_gc.ch:'الهدف')}else if(typeof gpsGroup3D!=='undefined'){gpsGroup3D.visible=false}}
+for(const _e of [...cops,...foes]){const g=_e&&_e.g;if(!g||!g.position)continue;const near=g.position.distanceTo(p)<120;if(g.userData.near!==near){g.userData.near=near;g.children.forEach(c=>{if(c!==g.userData.hbGrp)c.visible=near})}}
 extras(dt,onFoot,Math.hypot(vx,vz),lat,!!driftInput,boost);
 drawMinimap(p,a);
 hud.textContent='نقاط التفحيط: '+Math.floor(score);comp.render()}
 requestAnimationFrame(loop);initPhysics().catch(e=>{const ld=$('loader');if(ld)ld.style.display='none';hud.textContent='خطأ: '+e.message});
 
 }catch(e){hud.textContent='خطأ: '+e.message;console.error(e)}
+
+addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+  if(e.code==='Space')bfTrack('jumps',1);
+  else if(e.code==='KeyN')bfTrack('nitroUses',1);
+  else if(e.code==='KeyH')bfTrack('horns',1);
+  else if(e.code==='KeyM')bfTrack('heals',1);
+});
 </script></body></html>
