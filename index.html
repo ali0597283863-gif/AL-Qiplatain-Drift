@@ -344,7 +344,10 @@ function normalizeGLB(rawScene,opts={}){
   model.traverse(n=>{
     if(n.isMesh&&n.visible!==false&&n.geometry){
       const nm=(n.name||'').toLowerCase();
-      if(/ground|floor|plane|shadow|backdrop|stage|platform|base_plane/.test(nm))return;
+      if(/ground|floor|plane|shadow|backdrop|stage|platform|base_plane/.test(nm)){
+        if(!opts.isChar)n.visible=false;
+        return;
+      }
       n.geometry.computeBoundingBox();
       if(!n.geometry.boundingBox)return;
       const mb=n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld);
@@ -354,18 +357,24 @@ function normalizeGLB(rawScene,opts={}){
       if(!isFinite(maxD)||maxD<0.0001)return;
       // تجاهل الألواح/الظلال المسطّحة تماماً إذا كان فيه أكثر من جزء
       const isFlat=ms.y<Math.max(ms.x,ms.z)*0.03&&Math.max(ms.x,ms.z)>0.01;
-      items.push({mb,ms,mc,maxD,vol:ms.x*ms.y*ms.z,isFlat});
+      items.push({mesh:n,mb,ms,mc,maxD,vol:ms.x*ms.y*ms.z,isFlat,clustered:false});
     }
   });
   const solid=items.filter(it=>!it.isFlat);
   const use=solid.length>0?solid:items;
   const box=new THREE.Box3();
   if(use.length>0){
-    // نأخذ أكبر جزء حجماً كمرجع (جسم السيارة/الشخصية) ونتجاهل أي شوائب بعيدة عنه
+    // نأخذ أكبر جزء حجماً كمرجع (جسم السيارة/الشخصية) ونتجاهل أي شوائب أو عناصر بعيدة عنه
     const main=use.reduce((a,b)=>b.vol>a.vol?b:a,use[0]);
     const limit=Math.max(main.maxD*2.8,0.5);
     use.forEach(it=>{
-      if(it===main||it.mc.distanceTo(main.mc)<=limit)box.union(it.mb);
+      if(it===main||it.mc.distanceTo(main.mc)<=limit){
+        it.clustered=true;
+        box.union(it.mb);
+      }else if(!opts.isChar&&it.mesh){
+        // إخفاء أي أجزاء شاذة/بعيدة عن جسم السيارة حتى لا تظهر طائرة بالهواء
+        it.mesh.visible=false;
+      }
     });
   }
   if(box.isEmpty())box.setFromObject(model);
@@ -381,15 +390,19 @@ function normalizeGLB(rawScene,opts={}){
   model.scale.multiplyScalar(s);
   model.position.set(-center.x*s,-box.min.y*s,-center.z*s);
   model.updateMatrixWorld(true);
-  // تثبيت كل سيارة/مبنى على سطح الأرض مباشرة (منع الطيران أو الغوص)
-  const finalBox=new THREE.Box3().setFromObject(model);
-  const finalC=new THREE.Vector3();finalBox.getCenter(finalC);
-  if(isFinite(finalC.x)&&isFinite(finalC.z)){
-    model.position.x-=finalC.x;
-    model.position.z-=finalC.z;
-  }
-  if(isFinite(finalBox.min.y)){
-    model.position.y-=finalBox.min.y;
+  // إعادة التحقق من التوسيط والارتفاع باستخدام الأجزاء المفلترة فقط (بدون setFromObject العشوائي)
+  const verifyBox=new THREE.Box3();
+  use.forEach(it=>{
+    if(it.clustered&&it.mesh&&it.mesh.geometry&&it.mesh.geometry.boundingBox){
+      const wb=it.mesh.geometry.boundingBox.clone().applyMatrix4(it.mesh.matrixWorld);
+      verifyBox.union(wb);
+    }
+  });
+  if(!verifyBox.isEmpty()){
+    const vc=new THREE.Vector3();verifyBox.getCenter(vc);
+    if(isFinite(vc.x))model.position.x-=vc.x;
+    if(isFinite(vc.z))model.position.z-=vc.z;
+    if(isFinite(verifyBox.min.y))model.position.y-=verifyBox.min.y;
   }
   model.position.y+=(opts.yOff||0);
   root.rotation.x=0;root.rotation.z=0;
@@ -646,7 +659,7 @@ const car=new THREE.Group(),wheels=[];
 function part(geo,mat,x,y,z,to){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;(to||car).add(m);return m}
 const paint=rim(0x9c1216,.2),black=rim(0x101010,.7),glassM=rim(0x0b1219,.05),chrome=rim(0xd8dce0,.15);
 const wing={visible:false}; // تم حذف مجسم السيارة القديمة بالكامل — يتم تركيب car_0.glb..car_4.glb فقط
-const cao=aoPatch(2.4,4.6);cao.position.y=-.64;car.add(cao);scene.add(car);
+const cao=aoPatch(2.4,4.6);cao.position.y=-.73;car.add(cao);scene.add(car);
 car.position.set(0,.75,75);car.rotation.y=Math.PI;
 
 // تبديل سيارة اللاعب بمجسمات GLB (car_0 = البداية، car_1..car_4 = المعرض)
@@ -1495,8 +1508,8 @@ function applyLoadedModel(f){
   }else if(f==='gang_member_car.glb'){
     gangs.forEach(G=>G.cars.forEach((o,i)=>{if(i!==0)replaceGroupVisual(o.c,'gang_member_car.glb',{targetLen:7.8,yOff:0,rotY:Math.PI,autoOrientCar:true})}));
   }else if(f==='swat_car.glb'){
-    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:8.2,yOff:0,rotY:Math.PI,autoOrientCar:true},ch=>o.L.includes(ch)));
-    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:8.2,yOff:0,rotY:Math.PI,autoOrientCar:true}).then(m=>{if(!m){psParked.children.forEach(ch=>ch.visible=true);note='تعذّر تحميل سيارة الشرطة (swat_car.glb)';noteT=6}});
+    patrols.forEach(o=>replaceGroupVisual(o.c,'swat_car.glb',{targetLen:18,yOff:0,rotY:Math.PI,autoOrientCar:true}));
+    replaceGroupVisual(psParked,'swat_car.glb',{targetLen:18,yOff:0,rotY:Math.PI,autoOrientCar:true}).then(m=>{if(!m){psParked.children.forEach(ch=>ch.visible=true);note='تعذّر تحميل سيارة الشرطة (swat_car.glb)';noteT=6}});
   }else if(f==='police_station.glb'){
     loadGLB('police_station.glb').then(data=>{
       const m=normalizeGLB(data.scene,{targetLen:200,yOff:0,rotY:0,autoOrientCar:false});
