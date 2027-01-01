@@ -816,9 +816,9 @@ function walk(g,moving,dt,aim){
       }
     }else if(u.glbModel){
       // حركة مشي خفيفة وطبيعية لو المجسم ما فيه أنميشن مدمج
-      u.t+=moving?dt*10:0;
-      u.glbModel.position.y=moving?Math.abs(Math.sin(u.t))*.06:0;
-      u.glbModel.rotation.z=moving?Math.sin(u.t)*.02:0;
+      u.t+=moving?dt*7:0;
+      u.glbModel.position.y=0;
+      u.glbModel.rotation.z=moving?Math.sin(u.t)*.012:0;
       u.glbModel.rotation.x=0;
     }
     return;
@@ -1311,6 +1311,10 @@ const PSBY=-8;
   // تم إزالة الصندوق السفلي الإضافي — مجسم police_station.glb نفسه هو القسم تحت الأرض بحجم 200
   // المكاتب + الكمبيوترات + الكراسي + العساكر المستلمين تحت الأرض
   const psUnderGroup=window.psUnderGroup=new THREE.Group();psUnderGroup.position.y=psBaseY;scene.add(psUnderGroup);
+  // إضاءة ثلاثية الأبعاد داخل القسم تحت الأرض لإظهار العمق والتفاصيل
+  const pl1=new THREE.PointLight(0xdcebff,1.6,90);pl1.position.set(PSX,4.2,PSZ);psUnderGroup.add(pl1);
+  const pl2=new THREE.PointLight(0xffe8c2,1.1,65);pl2.position.set(PSX-14,4.0,PSZ-8);psUnderGroup.add(pl2);
+  const pl3=new THREE.PointLight(0xffe8c2,1.1,65);pl3.position.set(PSX+14,4.0,PSZ+8);psUnderGroup.add(pl3);
   const dkMat=std({color:0x3b2d22,roughness:.55}),chMat=std({color:0x1a202c,roughness:.6}),scMat=std({color:0x0f172a,emissive:0x2277cc,emissiveIntensity:1.1}),papMat=std({color:0xf8fafc,roughness:.9});
   const addWorkstation=(dx,dz,rotY,hasCop=true)=>{
     const wg=new THREE.Group();wg.position.set(dx,0,dz);wg.rotation.y=rotY;psUnderGroup.add(wg);
@@ -1339,9 +1343,45 @@ const PSBY=-8;
   const psGateCop=man(0x1e3a6e,0x162544,0x18253a);
   psGateCop.position.set(PSX-2.3,0,PSZ+4.7);psGateCop.rotation.y=0;
   psDutyOfficers.push(psGateCop);
-  // نقطة مضيئة للمصعد/الدرج داخل القبو
-  const upRing=new THREE.Mesh(new THREE.RingGeometry(1.1,1.6,24),new THREE.MeshBasicMaterial({color:0x60a5fa,side:THREE.DoubleSide}));
-  upRing.rotation.x=-Math.PI/2;upRing.position.set(psLiftUpPos.x,0.05,psLiftUpPos.z);psUnderGroup.add(upRing);
+  // درج حقيقي ثلاثي الأبعاد ينزلك من الاستقبال (y=0) إلى القسم تحت الأرض (y=psBaseY)
+  const psStairGroup=window.psStairGroup=new THREE.Group();scene.add(psStairGroup);
+  window.psStairInfo={x:psSecDoorPos.x,zStart:psSecDoorPos.z,zEnd:psSecDoorPos.z-16,halfW:1.6};
+  window.buildPsStairs=function(targetY){
+    while(psStairGroup.children.length)psStairGroup.remove(psStairGroup.children[0]);
+    const info=window.psStairInfo,steps=24,run=Math.abs(info.zStart-info.zEnd),dz=-run/steps,dy=targetY/steps;
+    const stMat=std({color:0x475569,roughness:.55,metalness:.15});
+    const ledMat=new THREE.MeshBasicMaterial({color:0x93c5fd});
+    const railMat=std({color:0x94a3b8,roughness:.25,metalness:.85});
+    const wallMat=std({color:0x1e293b,roughness:.7});
+    for(let i=0;i<=steps;i++){
+      const sy=dy*i,sz=info.zStart+dz*i;
+      const step=new THREE.Mesh(new THREE.BoxGeometry(info.halfW*2,0.32,Math.abs(dz)+0.16),stMat);
+      step.position.set(info.x,sy-0.16,sz);step.receiveShadow=true;psStairGroup.add(step);
+      if(i%2===0){
+        const led=new THREE.Mesh(new THREE.BoxGeometry(info.halfW*1.92,0.04,0.06),ledMat);
+        led.position.set(info.x,sy+0.02,sz+Math.abs(dz)*0.45);psStairGroup.add(led);
+      }
+    }
+    // درابزين ستيل على الجانبين + جدران جانبية للدرج
+    const slopeLen=Math.hypot(run,targetY),pitch=Math.atan2(targetY,run);
+    [-info.halfW+0.08,info.halfW-0.08].forEach(ox=>{
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.08,slopeLen),railMat);
+      rail.position.set(info.x+ox,targetY/2+1.05,(info.zStart+info.zEnd)/2);
+      rail.rotation.x=-pitch;psStairGroup.add(rail);
+      const sw=new THREE.Mesh(new THREE.BoxGeometry(0.18,Math.abs(targetY)+3.5,run+1.0),wallMat);
+      sw.position.set(info.x+ox+(ox<0?-0.12:0.12),targetY/2+0.6,(info.zStart+info.zEnd)/2);
+      psStairGroup.add(sw);
+    });
+    // أعمدة الدرابزين كل 4 درجات
+    for(let i=0;i<=steps;i+=4){
+      const sy=dy*i,sz=info.zStart+dz*i;
+      [-info.halfW+0.08,info.halfW-0.08].forEach(ox=>{
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.05,8),railMat);
+        post.position.set(info.x+ox,sy+0.52,sz);psStairGroup.add(post);
+      });
+    }
+  };
+  window.buildPsStairs(psBaseY);
 }
 const psParked=new THREE.Group();{const box_=(w,h,d,col,y,z,x,e)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std({color:col,emissive:e||0,emissiveIntensity:1.5}));m.position.set(x||0,y,z||0);m.castShadow=true;psParked.add(m);return m};
 box_(2.1,.7,4.4,0xf2f2f2,.75);box_(2.14,.45,1.8,0x1f6b3a,.75);box_(1.8,.65,2.1,0x16202b,1.4,-.2);box_(1.85,.1,1.8,0xf2f2f2,1.76,-.2);for(const z of [-1.4,1.4])box_(2.3,.7,.8,0x0c0c0c,.4,z);
@@ -1460,6 +1500,7 @@ function applyLoadedModel(f){
       psModelGroup.position.y=psBaseY;
       // مزامنة ارتفاع المكاتب والعساكر ونقطة الصعود مع أرضية المبنى تحت الأرض
       if(window.psUnderGroup)window.psUnderGroup.position.y=psBaseY;
+      if(window.buildPsStairs)window.buildPsStairs(psBaseY);
       if(inPsBasement)me.position.y=psBaseY;
       note='تم تركيب مركز الشرطة (200) بالكامل تحت الأرض!';noteT=4;
     }).catch(e=>{note='خطأ مركز الشرطة: '+(e&&e.message||e);noteT=8});
@@ -1987,21 +2028,23 @@ if(!job?.helping&&Math.hypot(P.x-BX,P.z-18)<25)crew.forEach((f,i)=>{const q=f.g.
 if(bank.step===2){bank.t+=dt;if(!inBank||Math.hypot(me_.x-BX,me_.z-22.5)>2.6){bank.step=1;note='وقف الدريل، ابق جنب الخزنة';noteT=2}else{note='الدريل '+Math.floor(bank.t/8*100)+'%';noteT=.2;if(bank.t>=8)bank.step=3}}
 if(bank.step===4){bank.t+=dt;if(bank.t>180&&!inBank){bank.step=0;vdoor.visible=true;statics.push(vdoor.st)}}
 const near=(x,z,r)=>foot&&Math.hypot(me_.x-x,me_.z-z)<r;let a=null;
-if(inPsBasement&&near(psLiftUpPos.x,psLiftUpPos.z,3.0)){
-  a=['⬆ اصعد للاستقبال',()=>{inPsBasement=false;me.position.y=0;note='صعدت للاستقبال فوق الأرض';noteT=2.5}];
-}else if(!inPsBasement&&near(psSecDoorPos.x,psSecDoorPos.z,3.4)){
-  if(!psDoorOpen){
-    a=[hasPoliceKey||hasDoorBreacher?'🔓 افتح باب القسم':'🔒 مقفل (تحتاج مفتاح قسم أو كاسر أبواب)',()=>{
-      if(hasPoliceKey||hasDoorBreacher){
-        psDoorOpen=true;psSecDoorMesh.visible=false;
-        const ci=statics.indexOf(psSecDoorCol);if(ci>=0)statics.splice(ci,1);
-        inPsBasement=true;me.position.y=psBaseY;
-        note=hasPoliceKey?'تم فتح الباب بمفتاح القسم — نزلت تحت الأرض!':'تم كسر الباب بكاسر الأبواب — نزلت تحت الأرض!';noteT=4;
-      }else{note='الباب مقفل! تحتاج «مفتاح قسم» أو اشترِ «كاسر أبواب» من محل الأسلحة';noteT=4}
-    }];
-  }else{
-    a=['⬇ انزل للقسم تحت الأرض',()=>{inPsBasement=true;me.position.y=psBaseY;note='دخلت القسم تحت الأرض';noteT=2.5}];
+// حركة طبيعية على الدرج الحقيقي بين الاستقبال (y=0) والقسم تحت الأرض (y=psBaseY)
+if(foot&&psDoorOpen&&window.psStairInfo){
+  const si=window.psStairInfo;
+  if(Math.abs(me_.x-si.x)<si.halfW+0.4&&me_.z<=si.zStart+0.8&&me_.z>=si.zEnd-0.8){
+    const t=Math.max(0,Math.min(1,(si.zStart-me_.z)/(si.zStart-si.zEnd)));
+    me_.y=t*psBaseY;
+    inPsBasement=t>0.55;
   }
+}
+if(!psDoorOpen&&!inPsBasement&&near(psSecDoorPos.x,psSecDoorPos.z,3.4)){
+  a=[hasPoliceKey||hasDoorBreacher?'🔓 افتح باب الدرج':'🔒 مقفل (تحتاج مفتاح قسم أو كاسر أبواب)',()=>{
+    if(hasPoliceKey||hasDoorBreacher){
+      psDoorOpen=true;psSecDoorMesh.visible=false;
+      const ci=statics.indexOf(psSecDoorCol);if(ci>=0)statics.splice(ci,1);
+      note=hasPoliceKey?'تم فتح الباب بمفتاح القسم — انزل على الدرج!':'تم كسر الباب بكاسر الأبواب — انزل على الدرج!';noteT=4;
+    }else{note='الباب مقفل! تحتاج «مفتاح قسم» أو اشترِ «كاسر أبواب» من محل الأسلحة';noteT=4}
+  }];
 }else if(near(psDesk.x,psDesk.z,3.4))a=['مكتب مركز الشرطة',openPoliceDesk];
 else if(near(psLock.x,psLock.z,3.2))a=['خزانة الملابس',openLocker];
 else if(near(psParked.position.x,psParked.position.z,4))a=['خذ سيارة الشرطة',takePoliceCar];
@@ -2343,7 +2386,7 @@ const targetFov=aim?(gun===3?34:48):(foot?65:65+Math.min(13,sp*.34));
 cam.fov+=(targetFov-cam.fov)*Math.min(1,dt*8);cam.updateProjectionMatrix();
 if(aim&&gun>=0){
   const back=gun===3?2.0:2.35,right=1.05;
-  target.set(p.x-Math.sin(camYaw)*back-Math.cos(camYaw)*right,1.95+Math.sin(performance.now()*0.004)*0.015,p.z-Math.cos(camYaw)*back+Math.sin(camYaw)*right);
+  target.set(p.x-Math.sin(camYaw)*back-Math.cos(camYaw)*right,baseY+1.95+Math.sin(performance.now()*0.004)*0.015,p.z-Math.cos(camYaw)*back+Math.sin(camYaw)*right);
   me.rotation.y=camYaw;
   if(me.userData&&me.userData.glbModel)me.userData.glbModel.rotation.x=0.04;
 }else if(me.userData&&me.userData.glbModel&&foot){
@@ -2357,9 +2400,9 @@ if(camShake>0){
 }
 if(aim){
   const lookDist=aimTarget?aimTarget.dist:18;
-  cam.lookAt(p.x+Math.sin(camYaw)*lookDist,1.45-(camPitch-.08)*lookDist*.32,p.z+Math.cos(camYaw)*lookDist);
-}else cam.lookAt(p.x,1.5,p.z);
-sun.position.set(p.x+40,60,p.z+25);sun.target.position.set(p.x,0,p.z);
+  cam.lookAt(p.x+Math.sin(camYaw)*lookDist,baseY+1.45-(camPitch-.08)*lookDist*.32,p.z+Math.cos(camYaw)*lookDist);
+}else cam.lookAt(p.x,baseY+1.5,p.z);
+sun.position.set(p.x+40,baseY+60,p.z+25);sun.target.position.set(p.x,baseY,p.z);
 drawMinimap(p,a);
 hud.textContent='نقاط التفحيط: '+Math.floor(score);comp.render()}
 requestAnimationFrame(loop);initPhysics().catch(e=>{const ld=$('loader');if(ld)ld.style.display='none';hud.textContent='خطأ: '+e.message});
