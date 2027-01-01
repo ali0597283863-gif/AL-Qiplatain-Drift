@@ -140,7 +140,7 @@ canvas{touch-action:none;display:block}
   <button id="muteBtn" class="utilBtn" title="كتم/تشغيل الصوت">🔊</button>
   <button id="qualBtn" class="utilBtn" title="تغيير جودة الرسوميات">جودة: عالية</button>
 </div>
-<div id="minimapWrap"><canvas id="minimap" width="124" height="124"></canvas></div><div id="fullMapModal"><div class="fmCard"><div class="fmHead"><b>🗺️ خريطة المدينة المنورة الكاملة</b><button id="fmClose">إغلاق</button></div><canvas id="fullMapCanvas" width="600" height="520"></canvas><div class="fmLegend"><span><i style="background:#ef4444"></i>موقعك</span><span><i style="background:#facc15"></i>هدف المهمة</span><span><i style="background:#f43f5e"></i>قصر كافح</span><span><i style="background:#22c55e"></i>المسجد النبوي</span><span><i style="background:#10b981"></i>مسجد قباء</span><span><i style="background:#a16207"></i>جبل أحد</span><span><i style="background:#3b82f6"></i>الشرطة</span><span><i style="background:#ffd766"></i>البنك</span><span><i style="background:#fde047"></i>المعرض</span></div></div></div>
+<div id="minimapWrap"><canvas id="minimap" width="124" height="124"></canvas></div><div id="fullMapModal"><div class="fmCard"><div class="fmHead"><b>🗺️ خريطة المدينة المنورة الكاملة</b><button id="fmClose">إغلاق</button></div><canvas id="fullMapCanvas" width="600" height="520"></canvas><div class="fmLegend"><span><i style="background:#ef4444"></i>موقعك</span><span><i style="background:#facc15"></i>هدف المهمة</span><span><i style="background:#3b82f6"></i>مسار الوجهة (GPS)</span><span><i style="background:#f43f5e"></i>قصر كافح</span><span><i style="background:#22c55e"></i>المسجد النبوي</span><span><i style="background:#10b981"></i>مسجد قباء</span><span><i style="background:#a16207"></i>جبل أحد</span><span><i style="background:#3b82f6"></i>الشرطة</span><span><i style="background:#ffd766"></i>البنك</span><span><i style="background:#fde047"></i>المعرض</span></div></div></div>
 <div id="storyBar" style="display:none"><div class="ch"><span id="sbCh"></span><span id="sbPath"></span></div><div class="obj" id="sbObj"></div><div class="meta"><span id="sbDist"></span><span id="sbExtra"></span></div><div class="prog"><i id="sbProg"></i></div></div>
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
@@ -2197,7 +2197,20 @@ function drawFullMap(){
     let tx=cur.x,tz=cur.z;
     if(cur.type==='route'&&cur.pts&&cur.pts[story.cpIdx]){tx=cur.pts[story.cpIdx][0];tz=cur.pts[story.cpIdx][1]}
     if(tx!=null&&tz!=null){
+      const P0=foot?me.position:car.position;
+      const [sx,sy]=toXY(P0.x,P0.z);
+      const [kx,ky]=toXY(tx,P0.z);
       const [mx,my]=toXY(tx,tz);
+      // خط الملاحة الأزرق مثل قوقل ماب (مسار طرق بحدود داكنة + خط أزرق مضيء + أسهم بيضاء)
+      ctx.save();
+      ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.strokeStyle='#1e3a8a';ctx.lineWidth=8;
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(kx,ky);ctx.lineTo(mx,my);ctx.stroke();
+      ctx.strokeStyle='#3b82f6';ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(kx,ky);ctx.lineTo(mx,my);ctx.stroke();
+      ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.8;ctx.setLineDash([6,10]);
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(kx,ky);ctx.lineTo(mx,my);ctx.stroke();
+      ctx.restore();
       ctx.strokeStyle='#facc15';ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(mx,my,12,0,Math.PI*2);ctx.stroke();
       ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(mx,my,5,0,Math.PI*2);ctx.fill();
@@ -2300,7 +2313,7 @@ function triggerStoryStep(){
           stats.puzzlesSolved++;stats.karma+=2;stats.governorTrust+=1;
           snd(.3,.35,1200);
           closeStoryModal();
-          advanceStory();
+          advanceChapter();
         }else{
           attempts++;stats.puzzleMistakes++;stats.karma-=1;
           hp=Math.max(10,hp-10);red=.4;camShake=.35;snd(.2,.3,180);
@@ -2310,6 +2323,7 @@ function triggerStoryStep(){
       };
       if(btns[0])btns[0].onclick=checkAns;
       if(btns[1])btns[1].onclick=()=>{stats.governorTrust=Math.max(-5,stats.governorTrust-1);if(msg){msg.style.color='#fde68a';msg.textContent='💡 التلميح: '+cur.puzzle.hint}};
+      if(btns[2])btns[2].onclick=closeStoryModal;
       if(inp){inp.focus();inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')checkAns()})}
     },20);
     return;
@@ -2414,6 +2428,18 @@ function drawMinimap(P,yaw){
   // هدف القصة النشط (مثبّت على محيط الدائرة إذا كان بعيداً)
   if(beacon.visible){
     const [bx,bz]=toM(beacon.position.x,beacon.position.z);
+    const [kx,kz]=toM(beacon.position.x,P.z);
+    // خط الملاحة الأزرق مثل قوقل ماب داخل الخريطة الدائرية
+    mmCtx.save();
+    mmCtx.lineCap='round';mmCtx.lineJoin='round';
+    mmCtx.strokeStyle='#1e3a8a';mmCtx.lineWidth=5;
+    mmCtx.beginPath();mmCtx.moveTo(cx,cy);mmCtx.lineTo(kx,kz);mmCtx.lineTo(bx,bz);mmCtx.stroke();
+    mmCtx.strokeStyle='#3b82f6';mmCtx.lineWidth=3;
+    mmCtx.beginPath();mmCtx.moveTo(cx,cy);mmCtx.lineTo(kx,kz);mmCtx.lineTo(bx,bz);mmCtx.stroke();
+    mmCtx.strokeStyle='#e0f2fe';mmCtx.lineWidth=1.2;mmCtx.setLineDash([4,7]);
+    mmCtx.lineDashOffset=-(performance.now()*0.02)%11;
+    mmCtx.beginPath();mmCtx.moveTo(cx,cy);mmCtx.lineTo(kx,kz);mmCtx.lineTo(bx,bz);mmCtx.stroke();
+    mmCtx.restore();
     const dx=bx-cx,dz=bz-cy,dist=Math.hypot(dx,dz),maxR=cx-9;
     const clampedX=dist>maxR?cx+dx/dist*maxR:bx;
     const clampedZ=dist>maxR?cy+dz/dist*maxR:bz;
