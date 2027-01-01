@@ -282,7 +282,7 @@ ren.setPixelRatio(prefs.lowQ?1:Math.min(devicePixelRatio,1.5));ren.setSize(inner
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
 ren.shadowMap.enabled=true;ren.shadowMap.type=prefs.lowQ?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;
 document.body.appendChild(ren.domElement);
-scene.add(new THREE.HemisphereLight(0xdfe8ff,0x7a6248,0.65));
+const hemi=new THREE.HemisphereLight(0xdfe8ff,0x7a6248,0.65);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffd9a0,1.25);sun.castShadow=true;
 sun.shadow.mapSize.set(prefs.lowQ?1024:2048,prefs.lowQ?1024:2048);
 const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-45;sc2.right=sc2.top=45;sc2.far=220;sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.05;
@@ -2844,6 +2844,52 @@ $('E').style.display=shopNow?'block':'none';
 $('F').style.display=foot?'block':'none';$('I').style.display=foot?'block':'none';$('S').style.display=foot&&owned.length>1?'block':'none';if(!foot)firing=false;J.style.display=foot?'block':'none';['W','G','B'].forEach(i=>$(i).style.display=foot?'none':'block');$('X').textContent=foot?'اركب':'انزل';
 $('info').textContent=msg>0?'صحيت في صيدلية ترياق، وراح منك 50 ريال':noteT>0?note:Math.round(hp)+' صحة | '+(armor>0?'درع '+Math.round(armor)+' | ':'')+guns[gun].n+' | '+money+' ريال | '+(reload>0?'تعبئة...':clip+' / '+(ammo-clip))+(gangName?' | '+gangName:'')+(wanted?' | مطلوب ★':'')+(job?' | '+(job==='police'?'شرطي':job.n):'')+(isHelping?' | فزعة '+job.n:'')}
 
+// إضافات: نيترو، عداد سرعة، كومبو دريفت، صوت محرك، ليل ونهار، سيارات بالشوارع
+let nitro=100,combo=0,comboGap=0,dayT=0,eng=null,engG=null,traffic=null,best=0;
+try{best=+localStorage.getItem('qiblatain_best_drift')||0}catch(_){}
+const nBtn=document.createElement('button');nBtn.textContent='🔥 نيترو';nBtn.style.cssText='right:86px;bottom:104px;background:#c2410cdd';document.body.appendChild(nBtn);
+nBtn.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();key.N=1});
+['pointerup','pointercancel','pointerleave'].forEach(t=>nBtn.addEventListener(t,()=>key.N=0));
+addEventListener('keydown',e=>{if(e.code==='KeyN'&&e.target.tagName!=='INPUT')key.N=1});
+addEventListener('keyup',e=>{if(e.code==='KeyN')key.N=0});
+const dash=document.createElement('div');dash.style.cssText='position:fixed;left:50%;bottom:6px;transform:translateX(-50%);color:#fff;font-weight:700;text-align:center;text-shadow:0 1px 4px #000;pointer-events:none;z-index:2;direction:rtl';
+dash.innerHTML='<div></div><div></div><div style="width:130px;height:6px;background:#0008;border-radius:9px;overflow:hidden"><i style="display:block;height:100%;background:#f97316"></i></div>';document.body.appendChild(dash);
+const daySky=new THREE.Color(0xc4b7a6),nightSky=new THREE.Color(0x0d1426);
+const bulbM=new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffd27a,emissiveIntensity:0});
+{const lamps=[];for(let x=-200;x<=200;x+=40)for(const z of [-142,203])lamps.push([x,z]);for(let z=-340;z<=380;z+=45)for(const x of [-221,221])lamps.push([x,z]);
+inst(new THREE.CylinderGeometry(.12,.18,6,6),std({color:0x333a42}),lamps.map(l=>[l[0],3,l[1]]));
+inst(new THREE.SphereGeometry(.45,8,6),bulbM,lamps.map(l=>[l[0],6.2,l[1]]));}
+const head=new THREE.PointLight(0xfff0cc,0,28);scene.add(head);
+function makeTraffic(){
+  const A=[[-226,-146],[226,-146],[226,191],[-226,191]],B=[[-234,-384],[234,-384],[234,-154],[-234,-154]];
+  return [0xe5e7eb,0x1e40af,0x15803d,0xb45309,0x6b7280,0x7f1d1d].map((col,i)=>{
+    const r=i<4?A:B,k=i%4,c=new THREE.Group();
+    const p=(w,h,d,cl,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std({color:cl,roughness:.35,metalness:.4}));m.position.set(0,y,z);c.add(m)};
+    p(2,.7,4.2,col,.75,0);p(1.8,.6,2,0x101820,1.4,-.2);p(2.2,.6,.8,0x0c0c0c,.4,1.4);p(2.2,.6,.8,0x0c0c0c,.4,-1.4);
+    c.position.set(r[k][0],0,r[k][1]);scene.add(c);
+    const o={c,r,to:(k+1)%4,b:mkDoor({x:r[k][0],z:r[k][1],w:2.1,d:4.3})};moveBody(o);return o;
+  });
+}
+function extras(dt,onFoot,sp,lat,drifting,boost){
+  if(!traffic)traffic=makeTraffic();
+  const P=foot?me.position:car.position;
+  for(const o of traffic){const q=o.c.position;if(q.distanceTo(P)<9)continue;if(moveTo(o,o.c,o.r[o.to],13,dt))o.to=(o.to+1)%4;moveBody(o)}
+  if(boost){nitro=Math.max(0,nitro-34*dt);camShake=Math.max(camShake,.07)}else nitro=Math.min(100,nitro+4*dt);
+  if(!onFoot&&drifting&&lat>4&&sp>9){combo+=dt;comboGap=.8;const m=1+Math.min(4,Math.floor(combo/2));score+=lat*dt*2*(m-1);nitro=Math.min(100,nitro+12*dt);if(score>stats.driftPeak)stats.driftPeak=Math.floor(score)}
+  else if((comboGap-=dt)<=0)combo=0;
+  if(score>best){best=Math.floor(score);try{localStorage.setItem('qiblatain_best_drift',best)}catch(_){}}
+  nBtn.style.display=foot?'none':'block';dash.style.display=foot?'none':'block';
+  const mult=1+Math.min(4,Math.floor(combo/2));
+  dash.children[0].textContent=mult>1?'🔥 دريفت ×'+mult:'أفضل: '+best;
+  dash.children[1].textContent=Math.round(sp*3.6)+' كم/س';
+  dash.children[2].firstChild.style.width=nitro+'%';
+  dayT+=dt;const night=Math.max(0,Math.min(1,.5-Math.cos(dayT/480*Math.PI*2)*1.1));
+  scene.background.copy(daySky).lerp(nightSky,night);scene.fog.color.copy(scene.background);
+  sun.intensity=1.25-night;hemi.intensity=.65-.3*night;bulbM.emissiveIntensity=night*2;
+  head.intensity=foot?0:night*1.6;head.position.set(car.position.x+Math.sin(carH)*6,2.5,car.position.z+Math.cos(carH)*6);
+  if(AC&&!eng){eng=AC.createOscillator();eng.type='sawtooth';const f=AC.createBiquadFilter();f.frequency.value=380;engG=AC.createGain();engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(AC.destination);eng.start()}
+  if(eng){eng.frequency.setTargetAtTime(45+(sp%13)*6+sp*1.6+(boost?30:0),AC.currentTime,.06);engG.gain.setTargetAtTime(prefs.muted||foot||story.modalOpen?0:.035+(key.G?.025:0),AC.currentTime,.1)}
+}
 let jolt,BI,cb,V,score=0,last=performance.now(),first=true;
 
 async function initPhysics(){
@@ -2880,7 +2926,8 @@ if(!onFoot&&key.B&&(fs>1||fs>-11)){const a=fs>1?40+upg.brk*10:18;vx-=fx*a*dt;vz-
 if(wid===null){const k=(key.R||0)-(key.L||0);wa+=(k*135-wa)*Math.min(1,dt*10)}steer=wa/135;W.style.transform='rotate('+wa+'deg)';
 fs=vx*fx+vz*fz;const yaw=-Math.max(-1,Math.min(1,steer*1.5))*(driftInput?2.5:2)*Math.min(1,Math.hypot(vx,vz)/7)*(1-Math.min(.4,Math.hypot(vx,vz)/90))*(fs>=0?1:-1);
 fs=vx*fx+vz*fz;const lx=vx-fx*fs,lz=vz-fz*fs,keep=Math.pow(driftInput?.3+upg.tire*.04:.001,dt),drag=Math.pow(.7,dt);
-vx=(fx*fs+lx*keep)*drag;vz=(fz*fs+lz*keep)*drag;const sp=Math.hypot(vx,vz);const top=(38+upg.eng*7)*carSpdMult;if(sp>top){vx*=top/sp;vz*=top/sp}
+vx=(fx*fs+lx*keep)*drag;vz=(fz*fs+lz*keep)*drag;const boost=!onFoot&&!!key.N&&nitro>1;if(boost){vx+=fx*30*dt;vz+=fz*30*dt}
+const sp=Math.hypot(vx,vz);const top=(38+upg.eng*7)*carSpdMult*(boost?1.35:1);if(sp>top){vx*=top/sp;vz*=top/sp}
 const lat=Math.hypot(lx,lz);
 if(!onFoot&&lat>4&&sp>9){score+=lat*dt*2;if(score>stats.driftPeak)stats.driftPeak=Math.floor(score)}
 updateDriftAudio(!onFoot&&driftInput&&sp>8,lat);
@@ -2916,6 +2963,7 @@ if(aim){
 sun.position.set(p.x+40,60,p.z+25);sun.target.position.set(p.x,0,p.z);
 {const _gc=getCurChapter();let _tx=null,_tz=null;if(_gc){if(_gc.type==='route'&&_gc.pts&&_gc.pts[story.cpIdx]){_tx=_gc.pts[story.cpIdx][0];_tz=_gc.pts[story.cpIdx][1]}else if(_gc.x!=null&&_gc.z!=null){_tx=_gc.x;_tz=_gc.z}}if(_tx!=null&&_tz!=null){updateGPS3D(p.x,p.z,_tx,_tz)}else if(typeof gpsGroup3D!=='undefined'){gpsGroup3D.visible=false}}
 for(const g of people){const near=g.position.distanceTo(p)<120;if(g.userData.near!==near){g.userData.near=near;g.children.forEach(c=>{if(c!==g.userData.hbGrp)c.visible=near})}}
+extras(dt,onFoot,Math.hypot(vx,vz),lat,!!driftInput,boost);
 drawMinimap(p,a);
 hud.textContent='نقاط التفحيط: '+Math.floor(score);comp.render()}
 requestAnimationFrame(loop);initPhysics().catch(e=>{const ld=$('loader');if(ld)ld.style.display='none';hud.textContent='خطأ: '+e.message});
