@@ -40,7 +40,7 @@ body{margin:0;overflow:hidden;background:#c4b7a6;touch-action:none;font-family:s
 button{position:fixed;border:2px solid #fff8;border-radius:22px;background:#000a;color:#fff;font:15.5px system-ui,sans-serif;padding:9px 16px;z-index:3;cursor:pointer}
 #X{left:190px;bottom:20px}#F{right:170px;bottom:100px;background:#b22c;display:none}#E{left:50%;bottom:30px;transform:translateX(-50%);display:none}
 #M{left:50%;bottom:30px;transform:translateX(-50%);background:#171c;display:none}
-#SQ{left:50%;bottom:84px;transform:translateX(-50%);background:linear-gradient(135deg,#c98916,#875406);border-color:#ffd766;color:#fff;font-weight:700;display:none;box-shadow:0 4px 18px rgba(255,190,50,.45)}
+#SQ{z-index:20;left:50%;bottom:84px;transform:translateX(-50%);background:linear-gradient(135deg,#c98916,#875406);border-color:#ffd766;color:#fff;font-weight:700;display:none;box-shadow:0 4px 18px rgba(255,190,50,.45)}
 #SQ.cop{background:linear-gradient(135deg,#1d64c2,#0f3570);border-color:#82c4ff;box-shadow:0 4px 18px rgba(80,170,255,.45)}
 #J{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:#0006;border:2px solid #fff6;display:none;touch-action:none;z-index:2}
 #J i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffc;pointer-events:none}
@@ -165,7 +165,7 @@ addEventListener('error',e=>{const ld=$('loader');if(ld)ld.style.display='none';
 
 const SAVE_KEY='qiblatain_story_v4';
 const PREF_KEY='qiblatain_prefs_v1';
-const ROADS=[[-95,60,10,200],[-30,135,200,10],[30,-80,260,10],[130,30,10,230],[30,0,240,12],[0,60,12,130],[-52,-10,10,110],[70,60,8,130],[35,105,80,8],[0,-260,16,380],[0,290,16,320],[280,0,340,16],[-280,0,340,16],[0,-380,920,18],[0,420,920,18],[460,20,18,820],[-460,20,18,820],[230,-190,14,380],[-230,-190,14,380],[230,220,14,380],[-230,220,14,380],[0,-150,520,12],[0,195,520,12]];
+const ROADS=[[-95,60,10,200],[-30,135,200,10],[30,-80,260,10],[130,30,10,230],[30,0,240,12],[0,60,12,130],[-52,-10,10,110],[70,60,8,130],[35,105,80,8],[0,-85,16,30],[0,-370,16,160],[0,290,16,320],[280,0,340,16],[-280,0,340,16],[0,-380,920,18],[0,420,920,18],[460,20,18,820],[-460,20,18,820],[230,-190,14,380],[-230,-190,14,380],[230,220,14,380],[-230,220,14,380],[0,-150,520,12],[0,195,520,12]];
 const PSX=-32,PSZ=56,BX=-72;
 
 // تفضيلات الصوت والجودة
@@ -265,7 +265,7 @@ function roleFromSpeaker(label=''){
 }
 function streetCallout(text,role='gang',cd=9){
   const now=performance.now()/1000;
-  if(story.modalOpen||prefs.muted||now-lastCalloutT<cd)return;
+  if($('storyModal').style.display==='flex'||prefs.muted||now-lastCalloutT<cd)return;
   lastCalloutT=now;
   speakText(text,role);
 }
@@ -342,6 +342,7 @@ for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-7
   const mtnDark=std({color:0x5f4234,roughness:.98,metalness:0});
   const distCols=[0xe5d7be,0xd5c4a3,0xefe7d6,0xc9b491,0xdfd0b4,0xb8a68a];
   function minaret(x,z,h,w=2.4){
+    body(boxShape(w,h*.45,w),x,h*.225,z);
     const base=new THREE.Mesh(new THREE.BoxGeometry(w,h*0.45,w),whiteM);base.position.set(x,h*0.225,z);scene.add(base);
     const shaft=new THREE.Mesh(new THREE.CylinderGeometry(w*.34,w*.42,h*0.42,8),whiteM);shaft.position.set(x,h*0.66,z);scene.add(shaft);
     const cap=new THREE.Mesh(new THREE.ConeGeometry(w*.36,h*0.14,8),goldM);cap.position.set(x,h*0.93,z);scene.add(cap);
@@ -367,6 +368,7 @@ for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-7
   // جبل أحد في الشمال (0, -590)
   const ridge=[[-220,-570,130,68,90,mtnM],[-90,-590,150,96,110,mtnDark],[45,-595,180,108,120,mtnM],[190,-580,155,84,100,mtnDark],[320,-560,120,62,85,mtnM],[-340,-555,115,58,85,mtnDark]];
   ridge.forEach(([rx,rz,rw,rh,rd,mat])=>{
+    body(boxShape(rw*1.2,8,rd),rx,4,rz);
     const m=new THREE.Mesh(new THREE.ConeGeometry(rw*.72,rh,7),mat);
     m.scale.set(1.25,1,rd/rw);m.position.set(rx,rh/2-6,rz);scene.add(m);
   });
@@ -407,6 +409,14 @@ for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-7
   }
 })();
 
+function nameSign(t,x,y,z){const [c,g]=canvas(512,96);g.fillStyle='#0d3b2e';g.fillRect(0,0,512,96);g.fillStyle='#fff';g.font='bold 48px Arial';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(t,256,50);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.position.set(x,y,z);sp.scale.set(10,1.9,1);scene.add(sp)}
+{const white=std({color:0xf4f1ea,roughness:.55});const put=(geo,x,y,z)=>{const m=new THREE.Mesh(geo,white);m.position.set(x,y,z);m.receiveShadow=true;scene.add(m)};
+plane(-185,40,44,40,0xe8e2d5,.07,saN,saR);
+put(new THREE.BoxGeometry(28,9,22),-185,4.5,42);body(boxShape(28,9,22),-185,4.5,42);
+for(const x of [-192,-178])put(new THREE.SphereGeometry(4.5,18,12,0,Math.PI*2,0,Math.PI*.55),x,9,42);
+for(const x of [-202,-168]){put(new THREE.CylinderGeometry(.9,1.2,24,8),x,12,28);put(new THREE.ConeGeometry(1.3,4,8),x,26,28);body(boxShape(2.4,24,2.4),x,12,28)}
+nameSign('مسجد القبلتين',-185,17,30)}
+nameSign('حديقة الدولتين',-33,7,-16);
 function shop(x,z,ry,w,o){const [c,g]=canvas(640,512);g.fillStyle=o.wall;g.fillRect(0,0,640,512);
 g.fillStyle='#24303a';g.fillRect(90,20,140,100);g.fillRect(410,20,140,100);
 g.fillStyle=o.glass;g.fillRect(40,260,560,210);(o.goods||[]).forEach((k,i)=>{g.fillStyle=k;g.fillRect(60+i%8*66,290+(i>>3)*55,52,42)});
@@ -437,7 +447,6 @@ inst(new THREE.CylinderGeometry(.2,.28,3,6),std({color:0x6b4a2a}),trees.map(t=>[
 inst(new THREE.IcosahedronGeometry(1.6,1),std({color:0x2f7a35,flatShading:true}),trees.map(t=>[t[0],3.8,t[2]]),true);
 trees.forEach(t=>body(boxShape(.5,3,.5),t[0],1.5,t[2]));
 inst(new THREE.SphereGeometry(.4,8,8),std({roughness:.3}),Array.from({length:15},(_,i)=>[-24+Math.cos(Math.PI*i/14)*3.4,.5+Math.sin(Math.PI*i/14)*3.4,7,0,i%2?0xffffff:0xcc2222]));
-for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(50,60,5),std({color:0x5a4a40,flatShading:true}));m.position.set(-200+i*70,28,-230);scene.add(m)}
 
 const barrels=[],bm=std({color:0xd2541e,roughness:.45});
 for(let i=0;i<14;i++){const x=i<7?-3.5+i%2*7:12+(i-7)*8,z=i<7?15+i*11:(i%2?3.5:-3.5);
@@ -481,6 +490,35 @@ const bRing=new THREE.Mesh(new THREE.RingGeometry(1.8,2.6,30),bRingMat);bRing.ro
 const bDiaMat=new THREE.MeshBasicMaterial({color:0xffe484});
 const bDiamond=new THREE.Mesh(new THREE.OctahedronGeometry(.95),bDiaMat);bDiamond.position.y=5.8;beacon.add(bDiamond);
 beacon.visible=false;scene.add(beacon);
+// خط الملاحة الأزرق ثلاثي الأبعاد فوق الشارع (مثل قوقل ماب)
+const gpsMat=new THREE.MeshBasicMaterial({color:0x2563eb,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false});
+const gpsGlowMat=new THREE.MeshBasicMaterial({color:0x93c5fd,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false});
+const gpsSeg1=new THREE.Mesh(new THREE.PlaneGeometry(1,1.6),gpsMat);gpsSeg1.rotation.x=-Math.PI/2;
+const gpsSeg2=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1),gpsMat);gpsSeg2.rotation.x=-Math.PI/2;
+const gpsGlow1=new THREE.Mesh(new THREE.PlaneGeometry(1,3.0),gpsGlowMat);gpsGlow1.rotation.x=-Math.PI/2;
+const gpsGlow2=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1),gpsGlowMat);gpsGlow2.rotation.x=-Math.PI/2;
+const gpsJoint=new THREE.Mesh(new THREE.CircleGeometry(1.2,16),gpsMat);gpsJoint.rotation.x=-Math.PI/2;
+const gpsGroup3D=new THREE.Group();gpsGroup3D.add(gpsGlow1,gpsGlow2,gpsSeg1,gpsSeg2,gpsJoint);gpsGroup3D.visible=false;scene.add(gpsGroup3D);
+function updateGPS3D(px,pz,tx,tz){
+  if(!gpsGroup3D)return;
+  const dx=tx-px,dz=tz-pz;
+  if(Math.hypot(dx,dz)<4){gpsGroup3D.visible=false;return}
+  gpsGroup3D.visible=true;
+  const lx=Math.abs(dx),lz=Math.abs(dz);
+  if(lx>0.5){
+    gpsSeg1.visible=gpsGlow1.visible=true;
+    gpsSeg1.position.set((px+tx)/2,.26,pz);gpsSeg1.scale.set(lx,1,1);
+    gpsGlow1.position.set((px+tx)/2,.22,pz);gpsGlow1.scale.set(lx,1,1);
+  }else{gpsSeg1.visible=gpsGlow1.visible=false}
+  if(lz>0.5){
+    gpsSeg2.visible=gpsGlow2.visible=true;
+    gpsSeg2.position.set(tx,.26,(pz+tz)/2);gpsSeg2.scale.set(1,lz,1);
+    gpsGlow2.position.set(tx,.22,(pz+tz)/2);gpsGlow2.scale.set(1,lz,1);
+  }else{gpsSeg2.visible=gpsGlow2.visible=false}
+  gpsJoint.visible=(lx>0.5&&lz>0.5);
+  gpsJoint.position.set(tx,.27,pz);
+  gpsGlowMat.opacity=.42+Math.sin(performance.now()*.006)*.22;
+}
 
 const comp=new THREE.EffectComposer(ren);comp.addPass(new THREE.RenderPass(scene,cam));
 const bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.5,.4,.93);
@@ -548,12 +586,13 @@ $('qualBtn').onclick=()=>{
 // =========================================================================
 // 5) الشخصيات والأعداء والمقرات (مع شريط صحة ووميض إصابة)
 // =========================================================================
-function man(thobe,head,pants){
+const people=[];
+function man(thobe,head,pants,bare){
   const g=new THREE.Group(),M=(c,r=.82,m=.05)=>std({color:c,roughness:r,metalness:m});
   const isCop=(head===0x23304a||head===0x162544||head===0x2b3626);
   const isGang=!isCop&&(pants===0x222222||pants===0x333333);
   const skin=0xc28c63,bootCol=0x111316,gloveCol=(isCop||isGang)?0x181b20:skin;
-  const add=(geo,c,x,y,z,to,r=.82,m=.05)=>{const mesh=new THREE.Mesh(geo,M(c,r,m));mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;(to||g).add(mesh);return mesh};
+  const add=(geo,c,x,y,z,to,r=.82,m=.05)=>{const mesh=new THREE.Mesh(geo,M(c,r,m));mesh.position.set(x,y,z);mesh.castShadow=c===thobe||c===pants;mesh.receiveShadow=true;(to||g).add(mesh);return mesh};
 
   // أرجل متناسقة + أحذية تكتيكية
   const makeLeg=x=>{
@@ -640,7 +679,7 @@ function man(thobe,head,pants){
     // شعر داكن قصير / مظهر قتالي مثل الشخصية بالخلف في الصورة
     const hair=add(new THREE.SphereGeometry(.18,14,10,0,Math.PI*2,0,Math.PI*.52),0x1c1612,0,1.96,-.015,g,.92);
     hair.scale.set(.97,1.02,1.02);
-  }else{
+  }else if(!bare){
     // شماغ وعقال مرتب للشخصيات المدنية
     add(new THREE.SphereGeometry(.192,16,10,0,Math.PI*2,0,1.25),head,0,1.96,-.01,g,.86);
     add(new THREE.BoxGeometry(.34,.36,.06),head,0,1.82,-.16,g,.86);
@@ -649,6 +688,7 @@ function man(thobe,head,pants){
 
   g.userData={gun:add(new THREE.BoxGeometry(.075,.38,.12),0x14171a,0,-.78,.06,arms[0],.35,.5),torso,baseColor:isCop?0xe8edf2:thobe};
   Object.assign(g.userData,{legs,arms,t:0});
+  people.push(g);
   scene.add(g);
   return g;
 }
@@ -697,7 +737,7 @@ const shops=[
   {n:'بوفية طيبات المدائن',x:-5,z:22,it:[['زنجر (+40 صحة)',8,()=>hp=Math.min(100,hp+40)],['مسحب (+25 صحة)',5,()=>hp=Math.min(100,hp+25)]]},
   {n:'صيدلية ترياق',x:-5,z:32,it:[['علاج كامل',60,()=>hp=100],['شنطة إسعاف',40,()=>meds++]]},
   {n:'نجمة سحاب',x:-5,z:42,it:[['موية (+15 صحة)',5,()=>hp=Math.min(100,hp+15)],['ذخيرة 30',50,()=>ammo+=30]]},
-  {n:'كاف',x:-24,z:5.5,it:[['قهوة (+20 صحة)',10,()=>hp=Math.min(100,hp+20)],['لون جديد للسيارة',100,()=>paint.color.setHex(Math.random()*0xffffff)]]},
+  {n:'كاف',x:-24,z:5.5,it:[['قهوة (+20 صحة)',10,()=>hp=Math.min(100,hp+20)],['لون جديد للسيارة',100,()=>paint.color.setHex(custom.paint=Math.floor(Math.random()*0xffffff))]]},
   {n:'مطعم الزهراني بروست',x:100,z:-6,it:[['بروست (+70 صحة)',25,()=>hp=Math.min(100,hp+70)]]}
 ];
 const shopEl=$('shop');
@@ -781,14 +821,14 @@ if(hitInfo){
   if(hitInfo.kind==='cop'){
     const c=hitInfo.target;c.hit=.25;c.hp=(c.hp??c.maxHp)-dmg;
     if(c.hp<=0){
-      c.down=35;c.hb.grp.visible=false;c.g.rotation.x=-1.57;c.g.position.y=.3;
+      c.down=60;c.hb.grp.visible=false;c.g.rotation.x=-1.57;c.g.position.y=.3;
       stats.kills++;stats.karma-=2;const bonus=50+Math.floor(Math.random()*50);money+=bonus;
       note='قضيت على الشرطي (+'+bonus+' ريال)';noteT=2.5;
     }
   }else if(hitInfo.kind==='patrol'){
     const pa=hitInfo.target;pa.stun=.45;pa.hp=(pa.hp??pa.maxHp)-dmg;
     if(pa.hp<=0){
-      pa.disabled=40;pa.L[0].visible=pa.L[1].visible=false;camShake=Math.min(.5,camShake+.3);snd(.6,.35,600);
+      pa.disabled=60;pa.L[0].visible=pa.L[1].visible=false;camShake=Math.min(.5,camShake+.3);snd(.6,.35,600);
       note='عطّلت سيارة الدورية!';noteT=3;
     }
   }else{
@@ -854,6 +894,7 @@ const CAR_CATALOG=[
   {id:3,n:'لامبورغيني ذهبية',price:75000,color:0xc9a227,rough:.12,metal:.78,wing:true,spd:1.3,acc:1.32,desc:'أسرع سوبركار بالمعرض'},
   {id:4,n:'رولز فاخرة',price:135000,color:0xf2f4f7,rough:.15,metal:.55,wing:false,spd:1.2,acc:1.18,desc:'أعلى فخامة وثقل بالشارع'}
 ];
+const custom={paint:null,rim:null,wing:null};
 let ownedCars=[0],activeCarId=0,carSpdMult=.78,carAccMult=.76;
 function applyCarStats(id){
   const c=CAR_CATALOG.find(x=>x.id===id)||CAR_CATALOG[0];
@@ -863,6 +904,9 @@ function applyCarStats(id){
   paint.roughness=c.rough;
   paint.metalness=c.metal;
   wing.visible=!!c.wing;
+  if(custom.paint!=null)paint.color.setHex(custom.paint);
+  if(custom.rim!=null)chrome.color.setHex(custom.rim);
+  if(custom.wing!=null)wing.visible=custom.wing;
 }
 // بناء مبنى معرض السيارات الفخمة (منصتان مضاءتان + لافتة)
 {
@@ -874,6 +918,7 @@ function applyCarStats(id){
   for(const [px,pz] of [[-7.8,-6.8],[7.8,-6.8],[-7.8,6.8],[7.8,6.8]]){
     const col=new THREE.Mesh(new THREE.BoxGeometry(.5,5.2,.5),std({color:0xd1d5db,metalness:.8,roughness:.2}));
     col.position.set(SRX+px,2.6,SRZ+pz);col.castShadow=true;scene.add(col);
+    body(boxShape(.5,5.2,.5),SRX+px,2.6,SRZ+pz);
   }
   const trim=new THREE.Mesh(new THREE.BoxGeometry(16.7,.22,14.7),std({color:0xfacc15,emissive:0xeab308,emissiveIntensity:1.1}));
   trim.position.set(SRX,4.9,SRZ);scene.add(trim);
@@ -888,6 +933,7 @@ function applyCarStats(id){
   const dispCar=(ox,oz,hex)=>{
     const ped=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.8,.32,20),std({color:0x272c35,roughness:.25,metalness:.6}));
     ped.position.set(SRX+ox,.32,SRZ+oz);scene.add(ped);
+    body(boxShape(4.4,2,4.4),SRX+ox,1,SRZ+oz);
     const cg=new THREE.Group();
     const m1=new THREE.Mesh(new THREE.BoxGeometry(2,.65,4.2),std({color:hex,roughness:.15,metalness:.75}));m1.position.y=.72;
     const m2=new THREE.Mesh(new THREE.BoxGeometry(1.7,.55,2.0),std({color:0x0f172a,roughness:.05,metalness:.9}));m2.position.set(0,1.25,-.2);
@@ -903,8 +949,8 @@ function openShowroom(){
     const own=ownedCars.includes(c.id),act=activeCarId===c.id;
     const lbl=act?('✓ '+c.n+' (راكبها)'):own?(c.n+' — اختيار'):(c.n+' — '+c.price+' ريال');
     btn(lbl+' | سرعة ×'+c.spd.toFixed(2),()=>{
-      if(own){applyCarStats(c.id);saveStory();openShowroom();note='اخترت: '+c.n;noteT=3}
-      else if(money>=c.price){money-=c.price;ownedCars.push(c.id);applyCarStats(c.id);saveStory();snd(.45,.25,1500);openShowroom();note='مبروك! اشتريت '+c.n;noteT=4}
+      if(own){custom.paint=custom.wing=null;applyCarStats(c.id);saveStory();openShowroom();note='اخترت: '+c.n;noteT=3}
+      else if(money>=c.price){money-=c.price;ownedCars.push(c.id);custom.paint=custom.wing=null;applyCarStats(c.id);saveStory();snd(.45,.25,1500);openShowroom();note='مبروك! اشتريت '+c.n;noteT=4}
       else{note='رصيدك ما يكفي لـ '+c.n;noteT=2.5}
     },'#'+c.color.toString(16).padStart(6,'0'));
   });
@@ -929,7 +975,7 @@ const patrols=[[[30,0],[68,0],[68,103],[0,103],[0,3],[30,3]],[[-52,-60],[-52,40]
 box_(2.1,.7,4.4,0xf2f2f2,.75);box_(2.14,.45,1.8,0x1f6b3a,.75);box_(1.8,.65,2.1,0x16202b,1.4,-.2);box_(1.85,.1,1.8,0xf2f2f2,1.76,-.2);for(const z of [-1.4,1.4])box_(2.3,.7,.8,0x0c0c0c,.4,z);
 const L=[box_(.6,.18,.3,0x550000,1.92,-.2,-.4,0xff0000),box_(.6,.18,.3,0x000055,1.92,-.2,.4,0x0040ff)];c.position.set(r[0][0],0,r[0][1]);scene.add(c);return {c,r,to:1,L,hp:10,maxHp:10,stun:0,disabled:0}});
 
-const fahadMesh=man(0xd9cbb0,0x1a1a1a,0x333333);fahadMesh.userData.gun.visible=false;fahadMesh.position.set(-83.5,0,70);fahadMesh.visible=false;
+const fahadMesh=man(0xd9cbb0,0x1a1a1a,0x343434);fahadMesh.userData.gun.visible=false;fahadMesh.position.set(-83.5,0,70);fahadMesh.visible=false;
 
 let npc=null;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -956,7 +1002,7 @@ function hitNpc(who){
   if(who.type==='cop')alarm('اعتداء على رجل أمن');
   else if(Math.random()<.55)alarm('شجار في الشارع');
   if(who.hp<=0){
-    who.down=30;who.g.rotation.x=-Math.PI/2;who.g.position.y=.2;
+    who.down=who.type==='cop'?60:30;who.g.rotation.x=-Math.PI/2;who.g.position.y=.2;
     note=who.type==='cop'?'أسقطت العسكري!':'أسقطت الشخص!';noteT=3;
   }else{
     note='ضربته! ('+who.hp+' متبقية)';noteT=2;
@@ -986,6 +1032,7 @@ function grabHostage(who){
 }
 function releaseHostage(cool){
   if(!hostage)return;
+  negDone=false;
   const h=hostage;
   if(h.g&&h.g.userData.arms){h.g.userData.arms[0].rotation.x=0;h.g.userData.arms[1].rotation.x=0}
   if(cool&&h.G){sendHome(h.G)}
@@ -1006,7 +1053,7 @@ function execHostage(){
     alarm('إعدام عضو عصابة!');
     note='أعدمت عضو '+h.G.n+'! عصابته والشرطة يطاردونك!';
   }else{
-    h.down=45;h.hp=0;h.g.rotation.x=-Math.PI/2;h.g.position.y=.22;
+    h.down=h.type==='cop'?60:45;h.hp=0;h.g.rotation.x=-Math.PI/2;h.g.position.y=.22;
     alarm('إعدام رهينة!');
     note='أعدمت الرهينة! الشرطة بأقصى استنفار!';
   }
@@ -1019,7 +1066,7 @@ function parseArabicAmount(t){
   const m=norm.match(/(\d+(?:\.\d+)?)/);
   if(m){
     let n=parseFloat(m[1]);
-    if(/\bألف|الف|آلاف|الاف|k\b/i.test(norm)&&n<1000)n*=1000;
+    if(/ألف|الف|آلاف|الاف|\d\s*k\b/i.test(norm)&&n<1000)n*=1000;
     return Math.round(n);
   }
   if(/عشرة\s*(آلاف|الاف|ألف|الف)|عشر\s*(آلاف|الاف)/.test(norm))return 10000;
@@ -1062,7 +1109,7 @@ function drainPatience(amt,reason){
   return false;
 }
 function aiHandleDemand(raw){
-  const text=raw.trim();if(!text||!hostage)return;
+  const text=raw.trim();if(!text||!hostage||negDone)return;
   pushNegMsg('me',text);
   const h=hostage,isGang=!!h.G,whoName=isGang?h.G.n:'الشرطة';
   if(hostagePushed){
@@ -1085,13 +1132,13 @@ function aiHandleDemand(raw){
     pushNegMsg('ai','تم! المبلغ '+paid.toLocaleString()+' ريال وصل لك، والآن اترك الرهينة وتحرك بهدوء.');
     pushNegMsg('sys','✅ تم الاتفاق! استلمت '+paid.toLocaleString()+' ريال وأُطلقت الرهينة.');
     snd(.22,.32,880);
-    setTimeout(()=>releaseHostage(true),900);
+    negDone=true;setTimeout(()=>releaseHostage(true),900);
     return;
   }
   if(isCalm&&!isThreat){
     pushNegMsg('ai',isGang?'قرار ذكي يا بطل… ما بيننا مشاكل الحين. روح بأمان.':'خطوة ممتازة، بننزّل السلاح ونوقف المطاردة فوراً.');
     pushNegMsg('sys','✅ أُطلقت الرهينة بسلام وتوقف إطلاق النار.');
-    setTimeout(()=>releaseHostage(true),800);
+    negDone=true;setTimeout(()=>releaseHostage(true),800);
     return;
   }
   if(isThreat){
@@ -1114,7 +1161,7 @@ function aiHandleDemand(raw){
       pushNegMsg('ai',isGang?'موافقين عشان خاطر خوينا. خذ '+amt.toLocaleString()+' ريال'+bonusTxt+' وفكّه الحين.':'موافقين حفاظاً على سلامة الرهينة. استلمت '+amt.toLocaleString()+' ريال'+bonusTxt+'، نزّل سلاحك.');
       pushNegMsg('sys','✅ '+whoName+' قبلت طلبك! استلمت '+amt.toLocaleString()+' ريال.');
       snd(.22,.32,920);
-      setTimeout(()=>releaseHostage(true),950);
+      negDone=true;setTimeout(()=>releaseHostage(true),950);
       return;
     }
     if(amt<=stretchMax){
@@ -1124,7 +1171,7 @@ function aiHandleDemand(raw){
         pushNegMsg('ai','مبلغ ثقيل لكن ما بنخاطر فيه… تفضل '+amt.toLocaleString()+' ريال واترك الرهينة!');
         pushNegMsg('sys','✅ قبلوا بعد تردد! استلمت '+amt.toLocaleString()+' ريال.');
         snd(.25,.35,1020);
-        setTimeout(()=>releaseHostage(true),950);
+        negDone=true;setTimeout(()=>releaseHostage(true),950);
       }else{
         negOffer=fairMax;
         pushNegMsg('ai',isGang?'والله كثير شوي… نقدر نوفر لك '+fairMax.toLocaleString()+' ريال الحين. لو توافق اكتب «موافق» أو قلّل المبلغ.':'الميزانية الفورية ما تغطي '+amt.toLocaleString()+' ريال. نقدر نسلّمك '+fairMax.toLocaleString()+' ريال وممر آمن — اكتب «موافق» لو يناسبك.');
@@ -1139,7 +1186,7 @@ function aiHandleDemand(raw){
   if(askSafe){
     pushNegMsg('ai',isGang?'تمام، عطيناك كلمة رجال. ممر آمن وما أحد يتعرض لك — فك خوينا.':'موافقين! كل الدوريات تتراجع وتوقف المطاردة. اترك الرهينة وامشِ بهدوء.');
     pushNegMsg('sys','✅ تم الاتفاق على ممر آمن!');
-    setTimeout(()=>releaseHostage(true),900);
+    negDone=true;setTimeout(()=>releaseHostage(true),900);
     return;
   }
   if(askGear||askCar){
@@ -1163,7 +1210,7 @@ function aiHandleDemand(raw){
     pushNegMsg('ai','أبشر! جبنا لك '+got+'… الحين نفّذ وعدك واترك الرهينة.');
     pushNegMsg('sys','✅ استلمت: '+got);
     snd(.2,.3,840);
-    setTimeout(()=>releaseHostage(true),950);
+    negDone=true;setTimeout(()=>releaseHostage(true),950);
     return;
   }
   if(negRound>4){
@@ -1199,10 +1246,10 @@ function talk(){
   const opts=[
     ['💬 كلام',()=>{
       const say=t=>setTimeout(()=>dialog('رد',t,[]),50);
-      if(who.type==='civ')return dialog('مواطن',pick(['الحي كله يتكلم عن اختفاء فهد..','الشرطة والعصابات على صفيح ساخن هالأيام','طيبات المدائن زنجرهم يستاهل','المسجد النبوي شمال الحي وجبل أحد وراه']),[['وعليكم السلام',()=>say('الله يحفظك')],['وين المسجد النبوي؟',()=>say('اطلع شمال على طريق الملك فهد مباشرة')]]);
+      if(who.type==='civ')return dialog('مواطن',pick(['الحي كله يتكلم عن اختفاء فهد..','الشرطة والعصابات على صفيح ساخن هالأيام','طيبات المدائن زنجرهم يستاهل','المسجد النبوي شمال الحي وجبل أحد وراه']),[['وعليكم السلام',()=>say('الله يحفظك')],['وين المسجد النبوي؟',()=>say('خذ الطريق الشرقي أو الغربي شمال، القصر قاطع طريق الوسط')]]);
       if(who.type==='cop')return dialog('الشرطي','تفضل يا أخوي',[['أبغى مساعدة',()=>say('إذا طاردوك قرّب من الدورية ويتركونك')],['كيف الأمن؟',()=>say('ماسكينه على كل أحياء المدينة، بس انتبه لنفسك')]]);
       if(job===who.G)return dialog(who.G.n,'هلا بالعضو. البنك جاهز إذا معك دريل وسيفور',[]);
-      return dialog(who.G.n,mission===who.G?'سلّمنا العسكري عند المقر':'وش تبغى في منطقتنا؟',[['سلام، بس أمر',()=>say('مر، بس لا تسوي مشاكل')],['عطوني شغلة (100 ريال)',()=>{money+=100;say('خذها ولا تقول لأحد')}],['استفزاز',()=>{who.angry=15}]]);
+      return dialog(who.G.n,mission===who.G?'سلّمنا العسكري عند المقر':'وش تبغى في منطقتنا؟',[['سلام، بس أمر',()=>say('مر، بس لا تسوي مشاكل')],['عطوني شغلة (100 ريال)',()=>{if(performance.now()<(who.payCd||0))return say('ما عندنا شي الحين، ارجع بعدين');who.payCd=performance.now()+120000;money+=100;say('خذها ولا تقول لأحد')}],['استفزاز',()=>{who.angry=15}]]);
     }],
     ['👊 ضرب',()=>hitNpc(who)],
     hostage===who?['🤝 تفاوض على الرهينة',negotiateHostage]:['🪢 خطف رهينة (بالفرد)',()=>grabHostage(who)],
@@ -1232,6 +1279,8 @@ function moveTo(o,obj,t,v,dt,r=0){
   obj.rotation.y=Math.atan2(x,z);
   return false;
 }
+function busy(){return story.modalOpen||innerHeight>innerWidth||$('shop').style.display==='flex'||$('fullMapModal').style.display==='flex'}
+const gate={x:0,z:-113.5,w:7.2,d:.6};
 function city(dt){const P=foot?me.position:car.position;
 civ.concat(cops).forEach(o=>{
   if(o.type==='cop'){
@@ -1246,18 +1295,19 @@ patrols.forEach(o=>{if(wanted)return;if(o.disabled>0){o.disabled-=dt;o.L[0].visi
 gangs.forEach(G=>{if(G.hot&&o.c.position.distanceTo(P)<18){G.hot=false;foes.forEach(f=>{if(f.G===G)f.angry=0});sendHome(G);note='شافوا الشرطة وانسحبوا';noteT=3}})});
 if(bar.visible){bar.children[0].visible=!!fL;bar.children[1].visible=!fL}
 if(psL){psL[0].visible=!!fL;psL[1].visible=!fL}
-npc=null;if(foot){npc=civ.concat(cops,foes.filter(f=>!f.dead&&!f.G.hot)).find(o=>o.g.visible&&o.g.position.distanceTo(me.position)<3.2)||null}
+npc=null;if(foot){npc=civ.concat(cops,foes.filter(f=>!f.dead&&!f.G.hot)).find(o=>o.g.visible&&!(o.down>0)&&!o.dead&&o.g.position.distanceTo(me.position)<3.2)||null}
 $('T').style.display=npc?'block':'none';
 const inWS=!foot&&Math.hypot(car.position.x+20,car.position.z+2)<8;
 const inLot=foot&&Math.hypot(me.position.x-lot[0],me.position.z-lot[1])<12;
-const inPalGate=Math.hypot(P.x,P.z+113)<9;
+const inPalGate=Math.hypot(P.x,P.z+113)<14;
 const inPalInside=Math.abs(P.x)<16.5&&P.z<-114&&P.z>-130.5;
+if(!palaceGateOpen&&!gate.s){gate.s=[[7.2,4,.6],0,2,-113.5];statics.push(gate.s);gate.b=mkDoor(gate)}else if(palaceGateOpen&&gate.s){statics.splice(statics.indexOf(gate.s),1);BI.RemoveBody(gate.b.GetID());BI.DestroyBody(gate.b.GetID());gate.s=null}
 if(window.palaceGate){const targetY=palaceGateOpen?9.6:3.3;window.palaceGate.position.y+=(targetY-window.palaceGate.position.y)*Math.min(1,dt*5)}
 if(inPalInside&&!palaceAllowed&&window.palaceGuards){
   window.palaceGuards.forEach(pg=>{
     pg.cd-=dt;
     const d=Math.hypot(P.x-pg.g.position.x,P.z-pg.g.position.z);
-    if(d<28&&pg.cd<=0){
+    if(!busy()&&d<28&&pg.cd<=0){
       pg.cd=0.9+Math.random()*0.6;
       tracer(new THREE.Vector3(pg.g.position.x,1.4,pg.g.position.z),new THREE.Vector3(P.x,1.1,P.z),0xff3333);
       snd(.25,.3,240);hp-=10;
@@ -1266,15 +1316,15 @@ if(inPalInside&&!palaceAllowed&&window.palaceGuards){
   note='⛔ ممنوع دخول القصر بدون إذن الحاكم كافح أو النائب ماثيو!';noteT=.6;
 }
 const inSR=Math.hypot(P.x-SRX,P.z-SRZ)<12;
-$('K').style.display=inWS||inLot||inSR?'block':'none';
+$('K').style.display=(inWS||inLot||inSR||inPalGate)?'block':'none';
 $('K').textContent=inPalGate?(palaceGateOpen?'بوابة القصر (مفتوحة)':'اطلب إذن دخول القصر'):inSR?'معرض السيارات':inWS?'الورشة':'المواقف';
-$('K').dataset.m=inSR?'sr':inWS?'ws':'lot'}
+$('K').dataset.m=inPalGate?'pal':inSR?'sr':inWS?'ws':'lot'}
 function workshop(){shopEl.innerHTML='<b>ورشة السيارات</b><div>رصيدك: '+money+' ريال</div>';
 const btn=(t,fn,col)=>{const b=document.createElement('button');b.textContent=t;if(col)b.style.background=col;b.onclick=fn;shopEl.appendChild(b)};
 const buy=(c,fn)=>{if(money>=c){money-=c;fn();workshop()}};
-[['أحمر',0x9c1216],['أسود',0x111111],['أبيض',0xe9ebee],['أزرق',0x1d4fb8],['ذهبي',0xc9a227]].forEach(c=>btn(c[0]+' - 50',()=>buy(50,()=>paint.color.setHex(c[1])),'#'+c[1].toString(16).padStart(6,'0')));
+[['أحمر',0x9c1216],['أسود',0x111111],['أبيض',0xe9ebee],['أزرق',0x1d4fb8],['ذهبي',0xc9a227]].forEach(c=>btn(c[0]+' - 50',()=>buy(50,()=>paint.color.setHex(custom.paint=c[1])),'#'+c[1].toString(16).padStart(6,'0')));
 [['eng','المكينة'],['tire','الكفرات (تفحيط)'],['brk','الفرامل'],['arm','تصفيح']].forEach(u=>{const l=upg[u[0]],cost=150*(l+1);btn(u[1]+' '+l+'/3'+(l<3?' - '+cost:''),()=>{if(l<3)buy(cost,()=>upg[u[0]]++)})});
-btn('لون الجنوط - 80',()=>buy(80,()=>chrome.color.setHex(Math.random()*0xffffff)));btn('الجناح - 100',()=>buy(100,()=>{wing.visible=!wing.visible}));
+btn('لون الجنوط - 80',()=>buy(80,()=>chrome.color.setHex(custom.rim=Math.floor(Math.random()*0xffffff))));btn('الجناح - 100',()=>buy(100,()=>{custom.wing=wing.visible=!wing.visible}));
 btn('اطلع',()=>shopEl.style.display='none');shopEl.style.display='flex'}
 $('T').onclick=talk;
 $('K').onclick=()=>{
@@ -1293,7 +1343,7 @@ if($('K').dataset.m==='pal'){
 }
 if($('K').dataset.m==='sr')return openShowroom();if($('K').dataset.m==='ws')return workshop();dialog('المواقف','سيارتك',[['طلّع سيارتي هنا',()=>{const P=new Jolt.RVec3(lot[0],.75,lot[1]),Q=new Jolt.Quat(0,1,0,0);BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car)}]])};
 
-let palaceAllowed=false,palaceGateOpen=false,job=null,mission=null,hostage=null,hostagePatience=100,hostagePushed=false,negLogArr=[],negRound=0,negOffer=0,wanted=false,pay=60,drill=false,c4=0;
+let negDone=false,palaceAllowed=false,palaceGateOpen=false,job=null,mission=null,hostage=null,hostagePatience=100,hostagePushed=false,negLogArr=[],negRound=0,negOffer=0,wanted=false,pay=60,drill=false,c4=0;
 function skin(t,h,pants){const p=me.position.clone(),r=me.rotation.y,v=me.visible;scene.remove(me);me=man(t,h,pants);me.position.copy(p);me.rotation.y=r;me.visible=v;setGun(gun)}
 const bar=new THREE.Group();[[-.4,0xff0000],[.4,0x0040ff]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.18,.3),std({color:a[1],emissive:a[1],emissiveIntensity:1.5}));m.position.x=a[0];bar.add(m)});bar.position.set(0,1.15,-.2);bar.visible=false;car.add(bar);
 const pStripe=new THREE.Mesh(new THREE.BoxGeometry(2.16,.28,1.8),std({color:0x1f6b3a,roughness:.35,metalness:.25}));pStripe.position.set(0,.02,0);pStripe.visible=false;car.add(pStripe);
@@ -1330,19 +1380,19 @@ const psOfficer=man(0xe8edf2,0x23304a,0x1d2126);psOfficer.position.set(psDesk.x,
 // (بيريه عنابي بشعار فضي + نظارة شفافة + لحية مرتبة + تيشيرت أزرق بترولي بياقة + درع أسود GHOST)
 // =========================================================================
 const kafahMesh=(function buildKafah(){
-  const g=man(0x365b73,0x7f261e,0x1b1e24);
+  const g=man(0x365b73,0x7f261e,0x1b1e24,true);
   if(g.userData.gun)g.userData.gun.visible=false;
   const stdM=(c,r=.6,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   // ياقة عالية (تيرتلنيك أزرق بترولي)
   const collar=new THREE.Mesh(new THREE.CylinderGeometry(.175,.19,.16,12),stdM(0x365b73,.82,0));
-  collar.position.set(0,1.43,0);g.add(collar);
+  collar.position.set(0,1.750,0);g.add(collar);
   // سترة تكتيكية سوداء على الصدر
-  const vest=new THREE.Mesh(new THREE.BoxGeometry(.48,.46,.31),stdM(0x181a1f,.72,.2));
-  vest.position.set(0,1.15,.01);vest.castShadow=true;g.add(vest);
+  const vest=new THREE.Mesh(new THREE.BoxGeometry(.48,.46,.42),stdM(0x181a1f,.72,.2));
+  vest.position.set(0,1.370,.01);vest.castShadow=true;g.add(vest);
   // أكتاف/أحزمة الدرع
   [-.16,.16].forEach(sx=>{
     const strap=new THREE.Mesh(new THREE.BoxGeometry(.075,.18,.30),stdM(0x111317,.75,.15));
-    strap.position.set(sx,1.35,.01);g.add(strap);
+    strap.position.set(sx,1.570,.01);g.add(strap);
   });
   // باتش الصدر (B NEG | GHOST)
   const [pc,pg]=canvas(192,48);
@@ -1351,33 +1401,33 @@ const kafahMesh=(function buildKafah(){
   pg.fillStyle='#d1d5db';pg.font='bold 22px system-ui,sans-serif';pg.textAlign='center';
   pg.fillText('B-   GHOST',96,32);
   const patch=new THREE.Mesh(new THREE.PlaneGeometry(.24,.065),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc)}));
-  patch.position.set(0,1.22,.169);g.add(patch);
+  patch.position.set(0,1.440,.215);g.add(patch);
   // جهاز لاسلكي على الكتف الأيسر
   const radio=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.06),stdM(0x14161a,.5,.3));
-  radio.position.set(-.18,1.27,.17);g.add(radio);
+  radio.position.set(-.18,1.490,.215);g.add(radio);
   const ant=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.15,6),stdM(0x111111,.4,.4));
-  ant.position.set(-.18,1.39,.17);g.add(ant);
+  ant.position.set(-.18,1.610,.215);g.add(ant);
   // بيريه عسكري عنابي مائل + شعار فضي
   const beret=new THREE.Mesh(new THREE.SphereGeometry(.225,16,12),stdM(0x7f261e,.78,.05));
-  beret.scale.set(1.12,.52,1.12);beret.position.set(.025,1.76,0);beret.rotation.z=-.22;beret.castShadow=true;g.add(beret);
+  beret.scale.set(1.12,.52,1.12);beret.position.set(.025,2.080,0);beret.rotation.z=-.22;beret.castShadow=true;g.add(beret);
   const badge=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.018,10),stdM(0xd8dee4,.25,.82));
-  badge.rotation.x=Math.PI/2;badge.position.set(-.065,1.755,.205);g.add(badge);
+  badge.rotation.x=Math.PI/2;badge.position.set(-.065,2.075,.205);g.add(badge);
   // لحية خفيفة مرتبة
   const beard=new THREE.Mesh(new THREE.BoxGeometry(.26,.11,.13),stdM(0x2b221c,.92,0));
-  beard.position.set(0,1.53,.11);g.add(beard);
+  beard.position.set(0,1.850,.11);g.add(beard);
   const stache=new THREE.Mesh(new THREE.BoxGeometry(.16,.032,.04),stdM(0x2b221c,.9,0));
-  stache.position.set(0,1.585,.17);g.add(stache);
+  stache.position.set(0,1.905,.17);g.add(stache);
   // نظارة طبية شفافة بإطار رمادي خفيف
   const frameM=stdM(0xc8d0d8,.35,.4);
   const lensM=new THREE.MeshBasicMaterial({color:0xdbeafe,transparent:true,opacity:.28,side:THREE.DoubleSide});
   [-.068,.068].forEach(lx=>{
     const rim=new THREE.Mesh(new THREE.RingGeometry(.044,.055,14),frameM);
-    rim.position.set(lx,1.635,.186);g.add(rim);
+    rim.position.set(lx,1.955,.186);g.add(rim);
     const lens=new THREE.Mesh(new THREE.CircleGeometry(.044,14),lensM);
-    lens.position.set(lx,1.635,.185);g.add(lens);
+    lens.position.set(lx,1.955,.185);g.add(lens);
   });
   const bridge=new THREE.Mesh(new THREE.BoxGeometry(.032,.01,.01),frameM);
-  bridge.position.set(0,1.64,.186);g.add(bridge);
+  bridge.position.set(0,1.960,.186);g.add(bridge);
   // وضع اليدين متشابكتين بهيبة القائد
   if(g.userData.arms){
     g.userData.arms[0].rotation.x=-.9;g.userData.arms[0].rotation.z=.55;
@@ -1412,6 +1462,7 @@ function spawnRussianInvasion(){
     const tur=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.0,2.6),redM);tur.position.set(0,1.95,-.2);t.add(tur);
     const bar=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,4.6,8),darkM);bar.rotation.x=Math.PI/2;bar.position.set(0,1.98,2.6);t.add(bar);
     t.position.set(tx,0,tz);t.rotation.y=ry;fleet.add(t);
+    {const q={x:tx,z:tz,w:ry?5.8:3.8,d:ry?3.8:5.8};statics.push([[q.w,4,q.d],tx,2,tz]);mkDoor(q)}
   });
   // 2 مروحية أباتشي تحلّق فوق القصر
   window.apaches=[];
@@ -1448,7 +1499,7 @@ function spawnRussianInvasion(){
 // (تسريحة محددة + كمامة سوداء + كوفية رمادية/سوداء + قميص أسود بأكمام زيتونية)
 // =========================================================================
 const matthewMesh=(function buildMatthew(){
-  const g=man(0x16181c,0x1d1b1a,0x1a1c20);
+  const g=man(0x16181c,0x1d1b1a,0x1a1c20,true);
   if(g.userData.gun)g.userData.gun.visible=false;
   const stdM=(c,r=.7,m=.08)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   // أكمام زيتونية داكنة + باتش كتف
@@ -1465,17 +1516,17 @@ const matthewMesh=(function buildMatthew(){
   kg.strokeStyle='#111215';kg.lineWidth=3;
   for(let x=0;x<128;x+=12){kg.beginPath();kg.moveTo(x,0);kg.lineTo(x+32,64);kg.stroke();kg.beginPath();kg.moveTo(x+32,0);kg.lineTo(x,64);kg.stroke()}
   const scarf=new THREE.Mesh(new THREE.CylinderGeometry(.205,.24,.18,14),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(kc),roughness:.92}));
-  scarf.position.set(0,1.42,0);g.add(scarf);
+  scarf.position.set(0,1.740,0);g.add(scarf);
   // شعر قصير داكن محدد من الأعلى
   const hair=new THREE.Mesh(new THREE.BoxGeometry(.29,.12,.30),stdM(0x161412,.95,0));
-  hair.position.set(0,1.76,-.01);g.add(hair);
+  hair.position.set(0,2.080,-.01);g.add(hair);
   // كمامة / قناع أسود يغطي الأنف والفم
   const mask=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.14),stdM(0x111215,.88,0));
-  mask.position.set(0,1.56,.13);g.add(mask);
+  mask.position.set(0,1.880,.13);g.add(mask);
   // أربطة الكمامة
   [-.145,.145].forEach(sx=>{
     const st=new THREE.Mesh(new THREE.BoxGeometry(.02,.02,.20),stdM(0x111215,.8,0));
-    st.position.set(sx,1.59,.03);g.add(st);
+    st.position.set(sx,1.910,.03);g.add(st);
   });
   // لافتة صغيرة فوق رأسه: النائب ماثيو
   const [lc,lg]=canvas(256,64);
@@ -1513,6 +1564,7 @@ const matthewMesh=(function buildMatthew(){
   const crown=new THREE.Mesh(new THREE.BoxGeometry(37.2,1.1,19),goldM);
   crown.position.set(PX,13.2,PZ-4);scene.add(crown);
   for(let cx=-14;cx<=14;cx+=7){
+    if(!cx)continue;
     const col=new THREE.Mesh(new THREE.CylinderGeometry(.65,.75,12,10),wallM);
     col.position.set(PX+cx,6,PZ+5.8);col.castShadow=true;scene.add(col);
   }
@@ -1527,6 +1579,7 @@ const matthewMesh=(function buildMatthew(){
     const tur=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.0,2.6),std({color:0x4b5544,roughness:.7,metalness:.25}));tur.position.set(0,1.95,-.2);t.add(tur);
     const bar=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,4.6,8),std({color:0x222620,roughness:.5,metalness:.6}));bar.rotation.x=Math.PI/2;bar.position.set(0,1.98,2.6);t.add(bar);
     t.position.set(tx,0,tz);t.rotation.y=ry;scene.add(t);
+    body(boxShape(ry?6:4.6,2.4,ry?4.6:6),tx,1.2,tz);
   }
   [[-16,PZ+18,0],[16,PZ+18,0],[-24,PZ+2,Math.PI/2],[24,PZ+2,-Math.PI/2]].forEach(([tx,tz,ry])=>buildTank(tx,tz,ry));
   // 35 عسكري حراسة بأسلحة ثقيلة وآر بي جي حول القصر
@@ -1581,22 +1634,22 @@ const matthewMesh=(function buildMatthew(){
 // (قبعة سوداء مسطحة + نظارة داكنة + ياقة/وشاح أسود + معطف أسود + مسدس ممدود)
 // =========================================================================
 const redMesh=(function buildRed(){
-  const g=man(0x141518,0x111214,0x111214);
+  const g=man(0x141518,0x111214,0x111214,true);
   const stdM=(c,r=.65,m=.15)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   // معطف / ياقة عالية سوداء
   const scarf=new THREE.Mesh(new THREE.CylinderGeometry(.185,.21,.16,12),stdM(0x121316,.85,.05));
-  scarf.position.set(0,1.42,0);g.add(scarf);
+  scarf.position.set(0,1.740,0);g.add(scarf);
   // شنب / ذقن خفيف رمادي
   const stub=new THREE.Mesh(new THREE.BoxGeometry(.22,.08,.11),stdM(0x6b7280,.9,0));
-  stub.position.set(0,1.53,.11);g.add(stub);
+  stub.position.set(0,1.850,.11);g.add(stub);
   // قبعة سوداء كلاسيكية مسطحة
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.21,.22,.11,14),stdM(0x111215,.75,.05));
-  cap.position.set(0,1.76,0);g.add(cap);
+  cap.position.set(0,2.080,0);g.add(cap);
   const brim=new THREE.Mesh(new THREE.BoxGeometry(.28,.025,.14),stdM(0x0b0c0e,.7,.1));
-  brim.position.set(0,1.72,.17);g.add(brim);
+  brim.position.set(0,2.040,.17);g.add(brim);
   // نظارة شمسية سوداء بإطار أسود
   const shades=new THREE.Mesh(new THREE.BoxGeometry(.26,.065,.04),stdM(0x090a0c,.2,.6));
-  shades.position.set(0,1.63,.175);g.add(shades);
+  shades.position.set(0,1.950,.175);g.add(shades);
   // اليد اليمنى ممدودة للأمام تحمل مسدساً أسود
   if(g.userData.arms){
     g.userData.arms[0].rotation.x=-1.55;
@@ -1639,6 +1692,8 @@ function openLocker(){dialog('خزانة الملابس','اختر اللبس ا
 ['بدلة عسكري (مموّه)',()=>{skin(0x4d5d43,0x2b3626,0x3b4834);note='لبست البدلة العسكرية';noteT=3}],
 ['اللبس المدني (ثوب وشماغ)',()=>{skin(0xf4f4f4,0xd03030,0xf4f4f4);note='رجعت للبس المدني';noteT=3}]])}
 function openPoliceDesk(){const opts=[];
+const _curM=typeof getCurChapter==='function'?getCurChapter():null;
+if(_curM&&_curM.x!=null&&Math.hypot(_curM.x-PSX,_curM.z-PSZ)<16){opts.push(['📜 '+(_curM.btn||'مهمة القصة الحالية'),()=>triggerStoryStep()]);}
 if(job!=='police')opts.push(['انضم للشرطة (شرطي)',()=>{if(wanted){note='ما تقدر تنضم وأنت مطلوب!';noteT=3}else joinPolice()}]);
 else{opts.push(['علاج ودرع كامل',()=>{hp=100;lastHp=100;armor=100;note='تم تعبئة الصحة والدرع';noteT=3}]);opts.push(['استقل من الشرطة',()=>{quit();note='تركت العمل في الشرطة';noteT=3}])}
 opts.push(['البس ملابس الشرطة',openLocker]);opts.push(['خذ سيارة شرطة',takePoliceCar]);
@@ -1872,15 +1927,19 @@ const story={
   modalOpen:false
 };
 
+function addLog(title,text){story.log.push({title,text});if(story.log.length>80)story.log.shift()}
 function saveStory(){
   try{
     localStorage.setItem(SAVE_KEY,JSON.stringify({
       path:story.path,stage:story.stage,cpIdx:story.cpIdx,driftStart:story.driftStart,
       score,log:story.log,ending:story.ending,
-      money,ammo,armor,meds,drill,c4,owned,gun,upg,ownedCars,activeCarId,stats
+      money,ammo,armor,meds,drill,c4,owned,gun,upg,ownedCars,activeCarId,stats,custom
     }));
   }catch(_){}
 }
+setInterval(()=>{if(V&&story.path)saveStory()},4000);
+addEventListener('pagehide',()=>{if(V&&story.path)saveStory()});
+function newGame(){story.path=null;try{localStorage.removeItem(SAVE_KEY)}catch(_){}location.reload()}
 function loadStory(){
   try{
     const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
@@ -1939,7 +1998,7 @@ for(let i=1;i<=TOTAL_CH;i++){
   const act=ACT_NAMES[Math.min(4,Math.floor((i-1)/15))];
   if(i===1){
     MISSIONS_75.push({
-      ch:1,t:'برقية الحاكم العاجلة',type:'talk',x:PSX,z:PSZ+2,r:9.5,btn:'اقرأ برقية الحاكم',
+      ch:1,t:'برقية الحاكم العاجلة',type:'talk',x:PSX,z:PSZ+2,r:13,btn:'اقرأ برقية الحاكم',
       obj:'['+act+'] توجّه إلى مركز الشرطة واقرأ برقية الحاكم «كافح» ونائبه «ماثيو» العاجلة',
       sp:'مكتب الحاكم كافح والنائب ماثيو',
       dlg:'«تلقينا رسالة مشفّرة من تنظيم خفي يسمّي نفسه «الصدى الأسود». أمامنا 75 مهمة حاسمة حتى الفجر — ألغاز، رهائن، تفاوض، كمائن، ومداهمات. كل تصرف منك سيقودك لإحدى 600 نهاية مختلفة!»',
@@ -2103,7 +2162,7 @@ function startPath(pathKey,fromSaved){
 
 function showPathSelector(autoOnly){
   const saved=loadStory();
-  if(saved&&saved.path&&saved.stage>=1&&saved.stage<=TOTAL_CH&&autoOnly){
+  if(saved&&saved.path&&saved.stage>=1&&saved.stage<=TOTAL_CH+1&&autoOnly){
     resetWorldForPathChange();
     story.path=saved.path;story.stage=saved.stage;story.cpIdx=saved.cpIdx||0;
     story.driftStart=saved.driftStart??0;story.log=saved.log||[];story.ending=saved.ending||null;
@@ -2112,11 +2171,12 @@ function showPathSelector(autoOnly){
     drill=!!saved.drill;c4=saved.c4??c4;
     if(Array.isArray(saved.owned)){owned.length=0;saved.owned.forEach(x=>owned.push(x))}
     if(saved.upg)Object.assign(upg,saved.upg);
+    Object.assign(custom,saved.custom||{});
     if(Array.isArray(saved.ownedCars)&&saved.ownedCars.length){ownedCars=saved.ownedCars.slice();applyCarStats(saved.activeCarId??0)}
     if(saved.stats&&typeof saved.stats==='object')Object.assign(stats,saved.stats);
     setGun(saved.gun??0);
     if(saved.path==='cop'&&saved.stage>=2)joinPolice();
-    if(saved.stage===11)fahadMesh.visible=true;
+    if(saved.stage>=TOTAL_CH-1)fahadMesh.visible=true;
     updateStoryUI();note='تم استكمال حفظك تلقائياً';noteT=3;
     return;
   }
@@ -2143,7 +2203,7 @@ function showStoryLog(){
     extraHtml:html,
     buttons:[
       {label:'إغلاق',fn:null},
-      {label:'إعادة القصة من البداية',alt:true,fn:()=>{resetStats();startPath('criminal',false)}}
+      {label:'إعادة القصة من البداية',alt:true,fn:newGame}
     ]
   });
 }
@@ -2178,6 +2238,7 @@ function drawFullMap(){
     [0,-118,'#f43f5e','قصر كافح'],
     [0,320,'#10b981','مسجد قباء'],
     [0,-580,'#a16207','جبل أحد'],
+    [-185,40,'#14b8a6','مسجد القبلتين'],
     [PSX,PSZ,'#3b82f6','الشرطة'],
     [BX,18,'#ffd766','البنك'],
     [-20,-13,'#f59e0b','الورشة'],
@@ -2245,6 +2306,7 @@ function advanceChapter(){
     story.driftStart=score;
   }
   if(story.stage===TOTAL_CH){
+    bank.step=0;bank.t=0;vdoor.visible=true;if(!statics.includes(vdoor.st))statics.push(vdoor.st);
     drill=true;c4=Math.max(c4,1);
   }
   saveStory();
@@ -2277,7 +2339,7 @@ function triggerStoryStep(){
       hint:'كل أفعالك (القتل، الإعدامات، التفاوض، السرقات، الدريفت، السيارات، والثروة) تحدد نهايتك من بين 600 نهاية مختلفة — بدون أزرار اختيار!',
       buttons:[
         {label:'كمّل اللعب الحر',fn:null},
-        {label:'ابدأ قصة جديدة لنهاية مختلفة',alt:true,fn:()=>{resetStats();showPathSelector()}}
+        {label:'ابدأ قصة جديدة لنهاية مختلفة',alt:true,fn:newGame}
       ]
     });
     return;
@@ -2336,7 +2398,7 @@ function triggerStoryStep(){
     text:cur.dlg||'',
     hint:cur.hint||'',
     voice:vKey,
-    buttons:[{label:cur.ch<12?'متابعة (الفصل '+(cur.ch+1)+')':'إنهاء الفصل',fn:advanceChapter},{label:'تخطي المشهد ⏭',alt:true,fn:advanceChapter}]
+    buttons:[{label:cur.ch<TOTAL_CH?'متابعة (المهمة '+(cur.ch+1)+')':'إنهاء القصة',fn:advanceChapter},{label:'تخطي المشهد ⏭',alt:true,fn:advanceChapter}]
   });
 }
 $('SQ').onclick=triggerStoryStep;
@@ -2407,7 +2469,7 @@ function drawMinimap(P,yaw){
     mmCtx.beginPath();mmCtx.arc(mx,mz,3.4,0,Math.PI*2);mmCtx.fill();mmCtx.stroke();
   });
   // معالم ثابتة (بنك / شرطة / ورشة)
-  const marks=[[BX,18,'#ffd766'],[PSX,PSZ,'#3b82f6'],[-20,-13,'#f59e0b'],[SRX,SRZ,'#fde047'],[0,-118,'#f43f5e'],[0,-245,'#22c55e'],[0,320,'#10b981'],[0,-580,'#a16207']];
+  const marks=[[BX,18,'#ffd766'],[PSX,PSZ,'#3b82f6'],[-20,-13,'#f59e0b'],[SRX,SRZ,'#fde047'],[0,-118,'#f43f5e'],[0,-245,'#22c55e'],[0,320,'#10b981'],[0,-580,'#a16207'],[-185,40,'#14b8a6']];
   marks.forEach(m=>{
     const [mx,mz]=toM(m[0],m[1]);
     mmCtx.fillStyle=m[2];mmCtx.fillRect(mx-2.6,mz-2.6,5.2,5.2);
@@ -2426,18 +2488,25 @@ function drawMinimap(P,yaw){
     mmCtx.fillStyle='#34d399';mmCtx.beginPath();mmCtx.arc(ecx,ecz,3.2,0,Math.PI*2);mmCtx.fill();
   }
   // هدف القصة النشط (مثبّت على محيط الدائرة إذا كان بعيداً)
-  if(beacon.visible){
-    const [bx,bz]=toM(beacon.position.x,beacon.position.z);
-    const [kx,kz]=toM(beacon.position.x,P.z);
-    // خط الملاحة الأزرق مثل قوقل ماب داخل الخريطة الدائرية
+  const _mmCur=getCurChapter();
+  let _mtx=null,_mtz=null;
+  if(_mmCur){
+    if(_mmCur.type==='route'&&_mmCur.pts&&_mmCur.pts[story.cpIdx]){_mtx=_mmCur.pts[story.cpIdx][0];_mtz=_mmCur.pts[story.cpIdx][1]}
+    else if(_mmCur.x!=null&&_mmCur.z!=null){_mtx=_mmCur.x;_mtz=_mmCur.z}
+  }
+  if(_mtx==null&&beacon.visible){_mtx=beacon.position.x;_mtz=beacon.position.z}
+  if(_mtx!=null&&_mtz!=null){
+    const [bx,bz]=toM(_mtx,_mtz);
+    const [kx,kz]=toM(_mtx,P.z);
+    // خط الملاحة الأزرق مثل قوقل ماب داخل الخريطة الدائرية (واضح وعريض)
     mmCtx.save();
     mmCtx.lineCap='round';mmCtx.lineJoin='round';
-    mmCtx.strokeStyle='#1e3a8a';mmCtx.lineWidth=5;
+    mmCtx.strokeStyle='#1d4ed8';mmCtx.lineWidth=6.5;
     mmCtx.beginPath();mmCtx.moveTo(cx,cy);mmCtx.lineTo(kx,kz);mmCtx.lineTo(bx,bz);mmCtx.stroke();
-    mmCtx.strokeStyle='#3b82f6';mmCtx.lineWidth=3;
+    mmCtx.strokeStyle='#38bdf8';mmCtx.lineWidth=3.6;
     mmCtx.beginPath();mmCtx.moveTo(cx,cy);mmCtx.lineTo(kx,kz);mmCtx.lineTo(bx,bz);mmCtx.stroke();
-    mmCtx.strokeStyle='#e0f2fe';mmCtx.lineWidth=1.2;mmCtx.setLineDash([4,7]);
-    mmCtx.lineDashOffset=-(performance.now()*0.02)%11;
+    mmCtx.strokeStyle='#ffffff';mmCtx.lineWidth=1.5;mmCtx.setLineDash([4,6]);
+    mmCtx.lineDashOffset=-(performance.now()*0.025)%10;
     mmCtx.beginPath();mmCtx.moveTo(cx,cy);mmCtx.lineTo(kx,kz);mmCtx.lineTo(bx,bz);mmCtx.stroke();
     mmCtx.restore();
     const dx=bx-cx,dz=bz-cy,dist=Math.hypot(dx,dz),maxR=cx-9;
@@ -2463,7 +2532,7 @@ function drawMinimap(P,yaw){
 // =========================================================================
 const bank={step:0,t:0};
 function alarm(t){if(!wanted&&job!=='police'){wanted=true;stats.wantedTimes++;note=t+'، جاك بلاغ للشرطة!';noteT=4;snd(.6,1,900);streetCallout('بلاغ عاجل! مطلوب للشرطة، أوقف فوراً','cop',5)}}
-function endWanted(){wanted=false;cops.forEach(o=>{o.down=0;o.hp=o.maxHp;o.hit=0;o.hb.grp.visible=false;o.g.rotation.x=0;o.g.position.set(o.r[0],0,o.r[1]);o.to=1});patrols.forEach(pa=>{pa.disabled=0;pa.stun=0;pa.hp=pa.maxHp})}
+function endWanted(){wanted=false;cops.forEach(o=>{if(o.down>0)return;o.down=0;o.hp=o.maxHp;o.hit=0;o.hb.grp.visible=false;o.g.rotation.x=0;o.g.position.set(o.r[0],0,o.r[1]);o.to=1});patrols.forEach(pa=>{if(pa.disabled>0)return;pa.disabled=0;pa.stun=0;pa.hp=pa.maxHp})}
 function crime(dt){
 if(job==='police'){pay-=dt;if(pay<=0){pay=60;money+=200;note='نزل راتبك 200 ريال';noteT=4}}
 const me_=me.position,P=foot?me_:car.position;
@@ -2509,7 +2578,7 @@ if(hostage){
   }
 }
 if(wanted){let near_=1e9;cops.forEach(o=>{if(o===hostage||o.down>0)return;const q=o.g.position,d=q.distanceTo(P);near_=Math.min(near_,d);const t=goal(o,q,P),mv=d>8;if(mv)moveTo(o,o.g,t,foot?5:6,dt,.4);walk(o.g,mv,dt,true);
-o.cd=(o.cd||1)-dt;if(!(hostage&&!hostagePushed)&&d<18&&o.cd<=0&&sees(q,P.x,P.z)){o.cd=1.8+Math.random();tracer(new THREE.Vector3(q.x,1.3,q.z),new THREE.Vector3(P.x,1.1,P.z),0x66aaff);snd(.3,.2,1800);if(Math.random()<.5)hp-=7}});
+o.cd=(o.cd||1)-dt;if(!(hostage&&!hostagePushed)&&!busy()&&d<18&&o.cd<=0&&sees(q,P.x,P.z)){o.cd=1.8+Math.random();tracer(new THREE.Vector3(q.x,1.3,q.z),new THREE.Vector3(P.x,1.1,P.z),0x66aaff);snd(.3,.2,1800);if(Math.random()<.5)hp-=7}});
 patrols.forEach(o=>{
   if(o.disabled>0){o.disabled-=dt;if(o.disabled<=0){o.hp=o.maxHp}return}
   const fL=Math.floor(performance.now()/180)%2;o.L[0].visible=!!fL;o.L[1].visible=!fL;
@@ -2601,7 +2670,7 @@ const e=tgt.o;e.hit=.25;e.hp-=1.5;
 if(e.hp<1){e.dead=1;e.hb.grp.visible=false;e.cash=40+Math.floor(Math.random()*60);e.g.rotation.x=-1.57;e.g.position.y=.3}
 }else if(tgt.k==='cop'){
 const c=tgt.o;c.hp=(c.hp||6)-1.5;
-if(c.hp<=0){c.down=12;c.g.rotation.x=-1.57;c.g.position.y=.3;note='عصابتك أسقطت شرطي!';noteT=2.5}
+if(c.hp<=0){c.down=60;c.g.rotation.x=-1.57;c.g.position.y=.3;note='عصابتك أسقطت شرطي!';noteT=2.5}
 }else if(tgt.k==='patrol'){tgt.o.stun=1.2}
 return true;
 };
@@ -2683,7 +2752,7 @@ if(cur&&!story.modalOpen){
     const driftDone=!cur.driftNeed||(score-story.driftStart)>=cur.driftNeed;
     $('sbDist').textContent='نقطة '+(story.cpIdx+1)+'/'+cur.pts.length+' • '+Math.round(sd)+' م';
     if(cur.driftNeed&&!story.timerActive)$('sbExtra').textContent='دريفت '+Math.min(cur.driftNeed,Math.floor(score-story.driftStart))+'/'+cur.driftNeed;
-    if(sd<11){
+    if(sd<11&&(driftDone||story.cpIdx<cur.pts.length-1)){
       story.cpIdx++;snd(.35,.15,1500);
       if(story.cpIdx>=cur.pts.length){
         if(driftDone){triggerStoryStep()}
@@ -2722,13 +2791,14 @@ if(d>7+i*5&&l>.3){
   if(!blocked(q.x,nz,1.25))q.z=nz;
   o.c.rotation.y=Math.atan2(x,z);moveBody(o);
 }
-o.cd-=dt;if(!(hostage&&!hostagePushed)&&d<22&&o.cd<=0&&sees(q,P.x,P.z)){o.cd=1.4+Math.random();tracer(new THREE.Vector3(q.x,1.5,q.z),new THREE.Vector3(P.x,1,P.z),0xff7040);snd(.3,.2,1800);if(Math.random()<.55)hp-=6*(1-upg.arm*.25)}});
+o.cd-=dt;if(!(hostage&&!hostagePushed)&&!busy()&&d<22&&o.cd<=0&&sees(q,P.x,P.z)){o.cd=1.4+Math.random();tracer(new THREE.Vector3(q.x,1.5,q.z),new THREE.Vector3(P.x,1,P.z),0xff7040);snd(.3,.2,1800);if(Math.random()<.55)hp-=6*(1-upg.arm*.25)}});
 crew.forEach((f,i)=>{const q=G.cars[i%2].c.position;f.g.visible=false;f.g.position.set(q.x+(i<2?1.8:-1.8),0,q.z)})}
 else crew.forEach(f=>{f.g.visible=true;near=Math.min(near,f.g.position.distanceTo(P))});
 if(near>130&&crew.length)sendHome(G)});
 const isHelping=gangBackup(dt);
 
 foes.forEach(f=>{const q=f.g.position;
+if(f.dead&&f!==hostage){f.resp=(f.resp||0)+dt;if(f.resp>=60){f.resp=0;f.dead=0;f.hp=f.maxHp;f.cash=0;f.angry=0;f.g.rotation.x=0;f.g.visible=true;q.set(f.home[0],0,f.home[1])}}else f.resp=0;
 if(f.dead){f.hb.grp.visible=false;if(foot&&f.cash&&Math.hypot(me.position.x-q.x,me.position.z-q.z)<2.5)loot=f;return}
 // تحديث شريط الصحة ووميض الإصابة
 if(f.hp<f.maxHp&&f.g.visible){
@@ -2749,7 +2819,7 @@ const x=tx-q.x,z=tz-q.z,l=Math.hypot(x,z),move=chase?(d>7||!sees(q,me.position.x
 if(l>.5)f.g.rotation.y=Math.atan2(x,z);
 if(move){const nx=q.x+x/l*(chase?5.4:3)*dt,nz=q.z+z/l*(chase?5.4:3)*dt;if(!blocked(nx,q.z,.4))q.x=nx;if(!blocked(q.x,nz,.4))q.z=nz}
 walk(f.g,move,dt,chase&&d<16);if(!f.dead)f.g.rotation.x=f.hit>0?-.3:0;
-if(chase&&!(hostage&&!hostagePushed)&&d<18&&f.cd<=0&&!story.modalOpen){f.cd=1.7+Math.random();let see=true;for(let t=1;t<d;t++)if(blocked(q.x+x*t/l,q.z+z*t/l,0))see=false;const hit=see&&Math.random()<.82-d*.028;const to=me.position,miss=hit?0:(Math.random()<.5?-1.3:1.3);
+if(chase&&!(hostage&&!hostagePushed)&&d<18&&f.cd<=0&&!busy()){f.cd=1.7+Math.random();let see=true;for(let t=1;t<d;t++)if(blocked(q.x+x*t/l,q.z+z*t/l,0))see=false;const hit=see&&Math.random()<.82-d*.028;const to=me.position,miss=hit?0:(Math.random()<.5?-1.3:1.3);
 tracer(new THREE.Vector3(q.x,1.3,q.z),new THREE.Vector3(to.x+miss,1.2,to.z+miss),0xff7040);snd(.35*(1-d/30),.2,1800);if(see&&hit)hp-=9}});
 
 let act=loot&&['خذ الفلوس',()=>{money+=loot.cash;loot.cash=0}];
@@ -2761,7 +2831,7 @@ if(near(G.crate))act=['خذ الأسلحة',()=>{const w=gangs.indexOf(G)%3+1;gi
 if(G.open&&G.safe.got&&G.crate.got){G.wait+=dt;if(G.wait>90&&(!foot||Math.hypot(me.position.x-G.hx,me.position.z-G.hz)>40)){G.open=false;G.wait=0;G.safe.got=G.crate.got=false;crew.forEach(f=>{f.dead=0;f.hp=f.maxHp;f.cash=0;f.angry=0;f.g.rotation.x=0;f.hb.grp.visible=false});closeDoor(G);sendHome(G)}}});
 act=crime(dt)||act;lootF=act;$('M').style.display=act?'block':'none';if(act)$('M').textContent=act[0];gangName=where;noteT-=dt;
 if(hp<lastHp){const a=Math.min(armor,lastHp-hp);armor-=a;hp+=a;red=1;navigator.vibrate&&navigator.vibrate(80)}
-if(hp<=0){hp=100;money=Math.max(0,money-50);foot=true;me.visible=true;me.position.set(-5,0,32);me.rotation.y=camYaw=Math.PI/2;aim=false;msg=4;first=true;trail.length=0;tn=0;endWanted();if(hostage){hostage.g.visible=true;hostage=null}bank.step=bank.step===2?1:bank.step;gangs.forEach(sendHome)}
+if(hp<=0){$('negModal').style.display='none';hp=100;money=Math.max(0,money-50);foot=true;me.visible=true;me.position.set(-5,0,32);me.rotation.y=camYaw=Math.PI/2;aim=false;msg=4;first=true;trail.length=0;tn=0;endWanted();if(hostage){hostage.g.visible=true;hostage=null}bank.step=bank.step===2?1:bank.step;gangs.forEach(sendHome)}
 lastHp=hp;red=Math.max(0,red-dt*1.6);msg-=dt;$('red').style.opacity=Math.max(red,hp<35?.5:0);
 $('A').style.display=foot?'block':'none';if(!foot&&aim)setAim(false);$('cross').style.display=aim?'block':'none';
 updateStreetEvent(dt,P);
@@ -2817,6 +2887,8 @@ updateDriftAudio(!onFoot&&driftInput&&sp>8,lat);
 if(onFoot){vx*=.8;vz*=.8}V.Set(vx,vy,vz);BI.SetLinearVelocity(cb.GetID(),V);V.Set(0,onFoot?0:yaw,0);BI.SetAngularVelocity(cb.GetID(),V);
 jolt.Step(dt,dt>1/55?2:1);
 sync(cb,car);barrels.forEach(b=>sync(b[0],b[1]));
+if(car.position.y<-4||Math.abs(car.position.x)>780||Math.abs(car.position.z)>780){const P=new Jolt.RVec3(lot[0],.75,lot[1]),Q=new Jolt.Quat(0,1,0,0);BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car);note='رجّعنا سيارتك للمواقف';noteT=3}
+me.position.x=Math.max(-780,Math.min(780,me.position.x));me.position.z=Math.max(-780,Math.min(780,me.position.z));
 wheels.forEach(w=>{w.spin.rotation.x+=fs*dt/.44;if(w.front)w.hub.rotation.y=-steer*.55});
 carH=Math.atan2(fx,fz);if(V)city(dt);tick(dt,!onFoot&&driftInput&&sp>10);
 const p=foot?me.position:car.position,a=foot?me.rotation.y:Math.atan2(fx,fz),ind=foot&&inHouse();
@@ -2842,6 +2914,8 @@ if(aim){
   cam.lookAt(p.x+Math.sin(camYaw)*lookDist,1.45-(camPitch-.08)*lookDist*.32,p.z+Math.cos(camYaw)*lookDist);
 }else cam.lookAt(p.x,1.5,p.z);
 sun.position.set(p.x+40,60,p.z+25);sun.target.position.set(p.x,0,p.z);
+{const _gc=getCurChapter();let _tx=null,_tz=null;if(_gc){if(_gc.type==='route'&&_gc.pts&&_gc.pts[story.cpIdx]){_tx=_gc.pts[story.cpIdx][0];_tz=_gc.pts[story.cpIdx][1]}else if(_gc.x!=null&&_gc.z!=null){_tx=_gc.x;_tz=_gc.z}}if(_tx!=null&&_tz!=null){updateGPS3D(p.x,p.z,_tx,_tz)}else if(typeof gpsGroup3D!=='undefined'){gpsGroup3D.visible=false}}
+for(const g of people){const near=g.position.distanceTo(p)<120;if(g.userData.near!==near){g.userData.near=near;g.children.forEach(c=>{if(c!==g.userData.hbGrp)c.visible=near})}}
 drawMinimap(p,a);
 hud.textContent='نقاط التفحيط: '+Math.floor(score);comp.render()}
 requestAnimationFrame(loop);initPhysics().catch(e=>{const ld=$('loader');if(ld)ld.style.display='none';hud.textContent='خطأ: '+e.message});
