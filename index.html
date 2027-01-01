@@ -119,8 +119,6 @@ canvas{touch-action:none;display:block}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script type="module">
 // =========================================================================
 // 1) الإعدادات العامة والبيانات الأساسية
@@ -543,16 +541,6 @@ function man(thobe,head,pants){
 }
 function walk(g,moving,dt,aim){
   const u=g.userData;
-  if(u.mixer){
-    u.mixer.update(dt*(moving?1.05:.85));
-    if(u.walkAct&&u.idleAct){
-      u.walkAct.setEffectiveWeight(moving?1:0);
-      u.idleAct.setEffectiveWeight(moving?0:1);
-    }else if(u.walkAct){
-      u.walkAct.paused=!moving;
-    }
-    return;
-  }
   u.t+=moving?dt*9:0;const a=moving?Math.sin(u.t)*.6:0;
   u.legs[0].rotation.x=a;u.legs[1].rotation.x=-a;
   u.arms[0].rotation.x=aim?-1.57:-a;u.arms[1].rotation.x=aim?-1.35:a;u.arms[1].rotation.z=aim?-.55:0;
@@ -757,18 +745,7 @@ function applyCarStats(id){
   paint.roughness=c.rough;
   paint.metalness=c.metal;
   wing.visible=!!c.wing;
-  // تبديل الشكل إلى ملف GLB إن كان مرفوعاً باسم models/car_<id>.glb
-  if(glbCarModels[c.id]){
-    const clone=glbCarModels[c.id];
-    car.children.forEach(ch=>{if(ch!==bar&&ch!==pStripe&&ch!==cao&&!wheels.some(w=>w.hub===ch))ch.visible=false});
-    if(!clone.parent)car.add(clone);
-    clone.visible=true;
-  }else{
-    Object.values(glbCarModels).forEach(m=>{if(m)m.visible=false});
-    car.children.forEach(ch=>{ch.visible=(ch===bar?bar.visible:ch===pStripe?pStripe.visible:ch===wing?!!c.wing:true)});
-  }
 }
-const glbCarModels={};
 // بناء مبنى معرض السيارات الفخمة (منصتان مضاءتان + لافتة)
 {
   const srFloor=new THREE.Mesh(new THREE.BoxGeometry(16,.24,14),std({color:0x1b2029,roughness:.2,metalness:.4}));
@@ -1735,151 +1712,6 @@ $('info').textContent=msg>0?'صحيت في صيدلية ترياق، وراح م
 
 let jolt,BI,cb,V,score=0,last=performance.now(),first=true;
 
-// =========================================================================
-// دعم مجسمات الشخصيات الواقعية بصيغة GLB (جودة عالية مثل GTA V)
-// إذا وضعت ملفات GLB داخل مجلد models/ يتم استبدال المجسمات تلقائياً
-// =========================================================================
-const glbCache={};
-function loadGlbCharacter(url){
-  if(!THREE.GLTFLoader)return Promise.resolve(null);
-  if(glbCache[url])return glbCache[url];
-  const loader=new THREE.GLTFLoader();
-  glbCache[url]=new Promise(res=>{
-    loader.load(url,gltf=>res(gltf),undefined,()=>res(null));
-  });
-  return glbCache[url];
-}
-function measureWorldBox(root){
-  root.updateMatrixWorld(true);
-  const box=new THREE.Box3(),tmp=new THREE.Vector3();
-  root.traverse(n=>{
-    if(!n.isMesh||!n.visible||!n.geometry||!n.geometry.attributes||!n.geometry.attributes.position)return;
-    const pos=n.geometry.attributes.position;
-    // فحص الرؤوس الحقيقية مع حساب مصفوفة التحويل الكاملة (يصلح مشكلة الحجم العملاق في r128)
-    for(let i=0;i<pos.count;i+=Math.max(1,Math.floor(pos.count/200))){
-      tmp.fromBufferAttribute(pos,i);
-      if(n.isSkinnedMesh&&typeof n.boneTransform==='function'){
-        try{n.boneTransform(i,tmp)}catch(_){}
-      }
-      tmp.applyMatrix4(n.matrixWorld);
-      box.expandByPoint(tmp);
-    }
-  });
-  return box;
-}
-function applyGlbToGroup(g,gltf,targetH=1.88){
-  if(!gltf||!gltf.scene||!THREE.SkeletonUtils)return;
-  const clone=THREE.SkeletonUtils.clone(gltf.scene);
-  const wrap=new THREE.Group();
-  wrap.add(clone);
-  clone.traverse(n=>{
-    if(n.isMesh){
-      n.castShadow=n.receiveShadow=true;
-      n.frustumCulled=false;
-      if(n.material&&'envMap' in n.material){n.material.envMap=env;n.material.envMapIntensity=.75}
-    }
-  });
-  let box=measureWorldBox(wrap);
-  let size=box.getSize(new THREE.Vector3());
-  // استخدام أكبر بعد رأسي أو الطول لضمان عدم تضخّم أي شخصية أبداً
-  const refH=size.y>0.01?size.y:Math.max(size.x,size.z,1);
-  const scale=targetH/refH;
-  wrap.scale.setScalar(scale);
-  box=measureWorldBox(wrap);
-  const center=box.getCenter(new THREE.Vector3());
-  wrap.position.x-=center.x;
-  wrap.position.z-=center.z;
-  wrap.position.y-=box.min.y;
-  // إخفاء المجسم البرمجي القديم والإبقاء على شريط الصحة
-  const keep=g.userData.hbGrp||null;
-  g.children.slice().forEach(ch=>{if(ch!==keep)ch.visible=false});
-  g.add(wrap);
-  if(gltf.animations&&gltf.animations.length){
-    const mixer=new THREE.AnimationMixer(clone);
-    const idleClip=gltf.animations.find(a=>/idle/i.test(a.name));
-    const walkClip=gltf.animations.find(a=>/walk|run/i.test(a.name))||gltf.animations[0];
-    const idleAct=idleClip?mixer.clipAction(idleClip):null;
-    const walkAct=walkClip?mixer.clipAction(walkClip):null;
-    if(idleAct)idleAct.play();
-    if(walkAct)walkAct.play();
-    g.userData.mixer=mixer;g.userData.idleAct=idleAct;g.userData.walkAct=walkAct;
-  }
-}
-function applyGlbVehicle(grp,gltf,targetLen=5.6){
-  if(!gltf||!gltf.scene)return;
-  const clone=gltf.scene.clone(true);
-  // إخفاء أي أرضية مسطحة قد تأتي داخل مجسم المدرعة (مثل قاعدة الإسفلت في المعاينة)
-  clone.traverse(n=>{
-    if(n.isMesh&&n.geometry){
-      n.geometry.computeBoundingBox();
-      const bb=n.geometry.boundingBox;
-      if(bb){
-        const sx=bb.max.x-bb.min.x,sy=bb.max.y-bb.min.y,sz=bb.max.z-bb.min.z;
-        const maxH=Math.max(sx,sz);
-        if(sy<0.12&&maxH>sy*10&&/plane|ground|road|floor|asphalt/i.test(n.name||''))n.visible=false;
-      }
-      n.castShadow=n.receiveShadow=true;
-      if(n.material&&'envMap' in n.material){n.material.envMap=env;n.material.envMapIntensity=.8}
-    }
-  });
-  let box=measureWorldBox(clone);
-  const size=box.getSize(new THREE.Vector3());
-  const maxDim=Math.max(size.x,size.z);
-  const scale=maxDim>0.01?targetLen/maxDim:1;
-  clone.scale.setScalar(scale);
-  box=measureWorldBox(clone);
-  const c=box.getCenter(new THREE.Vector3());
-  clone.position.x-=c.x;clone.position.z-=c.z;clone.position.y-=box.min.y;
-  // إخفاء مجسم الدورية القديم والإبقاء على أضواء السفتي إن وجدت
-  grp.children.forEach(ch=>{
-    if(!(ch.material&&ch.material.emissiveIntensity>=1.5))ch.visible=false;
-  });
-  grp.add(clone);
-}
-async function tryUpgradeCharacters(){
-  const [copG,gangG,civG1,civG2,civG3,playerG,swatCarG,gangBossCarG,gangMemberCarG]=await Promise.all([
-    loadGlbCharacter('models/cop.glb'),
-    loadGlbCharacter('models/gang.glb'),
-    loadGlbCharacter('models/civ.glb'),
-    loadGlbCharacter('models/civ2.glb'),
-    loadGlbCharacter('models/civ3.glb'),
-    loadGlbCharacter('models/player.glb'),
-    loadGlbCharacter('models/swat_car.glb'),
-    loadGlbCharacter('models/gang_car.glb'),
-    loadGlbCharacter('models/gang_member_car.glb')
-  ]);
-  const civGlbs=[civG1,civG2,civG3].filter(Boolean);
-  if(copG){cops.forEach(o=>applyGlbToGroup(o.g,copG));applyGlbToGroup(psOfficer,copG)}
-  if(gangG){foes.forEach(o=>applyGlbToGroup(o.g,gangG))}
-  if(civGlbs.length){civ.forEach((o,i)=>applyGlbToGroup(o.g,civGlbs[i%civGlbs.length]));applyGlbToGroup(fahadMesh,civGlbs[0])}
-  if(playerG){applyGlbToGroup(me,playerG)}
-  if(swatCarG){
-    patrols.forEach(o=>applyGlbVehicle(o.c,swatCarG,5.8));
-    applyGlbVehicle(psParked,swatCarG,5.8);
-  }
-  if(gangBossCarG||gangMemberCarG){
-    gangs.forEach(G=>{
-      if(G.cars[0]&&gangBossCarG)applyGlbVehicle(G.cars[0].c,gangBossCarG,4.9);
-      if(G.cars[1]&&gangMemberCarG)applyGlbVehicle(G.cars[1].c,gangMemberCarG,4.5);
-    });
-  }
-  // تحميل سيارات المعرض الفخمة والسيارة السيئة (models/car_0.glb إلى models/car_4.glb)
-  const carGlbs=await Promise.all([0,1,2,3,4].map(id=>loadGlbCharacter('models/car_'+id+'.glb')));
-  carGlbs.forEach((gltf,id)=>{
-    if(!gltf||!gltf.scene)return;
-    const clone=gltf.scene.clone(true);
-    const box=new THREE.Box3().setFromObject(clone);
-    const size=box.getSize(new THREE.Vector3());
-    const maxDim=Math.max(size.x,size.z);
-    const scale=maxDim>0.01?4.5/maxDim:1;
-    clone.scale.setScalar(scale);
-    clone.position.y=-box.min.y*scale-0.72;
-    clone.traverse(n=>{if(n.isMesh){n.castShadow=n.receiveShadow=true;if(n.material&&'envMap' in n.material){n.material.envMap=env;n.material.envMapIntensity=.85}}});
-    clone.visible=false;
-    glbCarModels[id]=clone;
-  });
-  applyCarStats(activeCarId);
-}
 async function initPhysics(){
 $('loadBar').style.width='42%';$('loadText').textContent='جاري تشغيل محرك الفيزياء...';
 Jolt=await (await import('https://cdn.jsdelivr.net/npm/jolt-physics@1.1.2/dist/jolt-physics.wasm-compat.js')).default();
@@ -1900,7 +1732,6 @@ mkDoor=d=>make(shape(d.w,4,d.d),d.x,2,d.z,false);gangs.forEach(closeDoor);
 V=new Jolt.Vec3(0,0,0);
 $('loadBar').style.width='100%';
 const ld=$('loader');if(ld){ld.style.opacity='0';setTimeout(()=>ld.style.display='none',360)}
-tryUpgradeCharacters();
 showPathSelector();
 }
 function sync(b,m){const p=b.GetPosition(),q=b.GetRotation();m.position.set(p.GetX(),p.GetY(),p.GetZ());m.quaternion.set(q.GetX(),q.GetY(),q.GetZ(),q.GetW())}
