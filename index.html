@@ -48,6 +48,31 @@ canvas{touch-action:none;display:block}
 #S{right:170px;bottom:220px;display:none}
 #I{left:190px;bottom:80px;display:none}
 #T,#K{left:50%;top:138px;transform:translateX(-50%);display:none;background:#146c}
+#T{background:linear-gradient(135deg,#7c3aed,#5b21b6);border-color:#c4b5fd;color:#fff;font-weight:700;box-shadow:0 4px 16px rgba(124,58,237,.5)}
+#hBar{position:fixed;left:50%;bottom:138px;transform:translateX(-50%);display:none;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(16,12,26,.92);border:1.5px solid #a855f7;border-radius:16px;padding:7px 10px;z-index:5;direction:rtl;box-shadow:0 6px 22px rgba(0,0,0,.6);max-width:92vw}
+#hBar span{font-size:12px;color:#e9d5ff;font-weight:700;padding:0 4px;white-space:nowrap}
+#hBar button{position:static;font-size:12.5px;padding:6px 11px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);font-weight:700}
+#hBar .hxExec{background:linear-gradient(135deg,#b91c1c,#7f1d1d);border-color:#fca5a5}
+#hBar .hxNeg{background:linear-gradient(135deg,#15803d,#14532d);border-color:#86efac}
+#hBar .hxRel{background:linear-gradient(135deg,#475569,#1e293b);border-color:#cbd5e1}
+@media (max-height:500px){#hBar{bottom:96px;padding:5px 8px;gap:4px}#hBar button{font-size:11.5px;padding:4px 9px}}
+#negModal{position:fixed;inset:0;background:rgba(6,8,16,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:12px;z-index:12;direction:rtl}
+.negCard{width:min(520px,95vw);max-height:86vh;display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,#181226,#0e111a);border:1.5px solid #a855f7;border-radius:18px;padding:14px;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.85)}
+.negHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.negHead b{font-size:15.5px;color:#e9d5ff}
+.negPatWrap{font-size:11.5px;color:#cbd5e1;display:flex;align-items:center;gap:8px}
+.negPatBar{flex:1;height:7px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
+.negPatBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width .25s}
+#negLog{flex:1;min-height:130px;max-height:38vh;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:8px;background:rgba(0,0,0,.32);border-radius:12px;border:1px solid rgba(255,255,255,.1)}
+.nm{padding:7px 11px;border-radius:12px;font-size:13.5px;line-height:1.5;max-width:88%;word-wrap:break-word}
+.nm.me{align-self:flex-start;background:rgba(124,58,237,.38);border:1px solid rgba(196,181,253,.45);color:#f5f3ff}
+.nm.ai{align-self:flex-end;background:rgba(30,41,59,.92);border:1px solid rgba(148,163,184,.35);color:#f1f5f9}
+.nm.sys{align-self:center;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.35);color:#fde68a;font-size:12px;text-align:center}
+.negRow{display:flex;gap:6px;align-items:center}
+#negIn{flex:1;border-radius:12px;border:1.5px solid rgba(196,181,253,.5);background:#0f172a;color:#fff;padding:10px 12px;font:14px system-ui,sans-serif;outline:none}
+#negIn::placeholder{color:#94a3b8}
+#negSend{position:static;border-radius:12px;padding:10px 16px;background:linear-gradient(135deg,#7c3aed,#5b21b6);border-color:#c4b5fd;font-size:14px;font-weight:700}
+#negClose{position:static;border-radius:10px;padding:4px 10px;font-size:12px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)}
 #K{top:184px}
 #shop{position:fixed;inset:6% 16%;background:rgba(14,14,18,.94);border:1.5px solid rgba(255,255,255,.22);border-radius:18px;display:none;flex-flow:row wrap;align-content:flex-start;justify-content:center;gap:8px;padding:14px;color:#fff;direction:rtl;z-index:6;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #shop button{position:static;font-size:15px;padding:9px 15px}
@@ -109,7 +134,7 @@ canvas{touch-action:none;display:block}
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
 <svg class="p" id="G" viewBox="0 0 50 110"><rect x="5" y="4" width="40" height="102" rx="12" fill="#b9bcc0" stroke="#222" stroke-width="5"/><path d="M14 20H36M14 36H36M14 52H36M14 68H36M14 84H36" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
-<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="T">كلّمه</button><button id="K">الورشة</button><div id="cross">+</div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
+<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross">+</div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
 <div id="storyModal"><div class="smCard" id="smCard"></div></div>
 <div id="rot">لفّ الجوال بالعرض ↻</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -129,7 +154,7 @@ addEventListener('error',e=>{const ld=$('loader');if(ld)ld.style.display='none';
 
 const SAVE_KEY='qiblatain_story_v2';
 const PREF_KEY='qiblatain_prefs_v1';
-const ROADS=[[-95,60,10,200],[-30,135,200,10],[30,-80,260,10],[130,30,10,230],[30,0,240,12],[0,60,12,130],[-52,-10,10,110],[70,60,8,130],[35,105,80,8]];
+const ROADS=[[-95,60,10,200],[-30,135,200,10],[30,-80,260,10],[130,30,10,230],[30,0,240,12],[0,60,12,130],[-52,-10,10,110],[70,60,8,130],[35,105,80,8],[0,-260,16,380],[0,290,16,320],[280,0,340,16],[-280,0,340,16],[0,-380,920,18],[0,420,920,18],[460,20,18,820],[-460,20,18,820],[230,-190,14,380],[-230,-190,14,380],[230,220,14,380],[-230,220,14,380],[0,-150,520,12],[0,195,520,12]];
 const PSX=-32,PSZ=56,BX=-72;
 
 // تفضيلات الصوت والجودة
@@ -239,7 +264,8 @@ function streetCallout(text,role='gang',cd=9){
 // =========================================================================
 try{
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc4b7a6);
-const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.5,600);
+const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.5,1500);
+scene.fog=new THREE.FogExp2(0xc9bca8,0.0012);
 const ren=new THREE.WebGLRenderer({antialias:!prefs.lowQ,powerPreference:'high-performance'});
 ren.setPixelRatio(prefs.lowQ?1:Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
@@ -262,17 +288,17 @@ const [asN,asR]=noiseMaps(.8,.72),[saN,saR]=noiseMaps(.5,.92);
 function std(o){return new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o))}
 function plane(x,z,w,d,color,y,n,r){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std({color,roughness:1,normalMap:tex(n,w/6,d/6),roughnessMap:tex(r,w/6,d/6)}));
 m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m)}
-plane(0,0,600,600,0xbfa67f,0,saN,saR);
+plane(0,0,1600,1600,0xbfa67f,0,saN,saR);
 ROADS.forEach((s,i)=>plane(s[0],s[1],s[2],s[3],0x3a3a3c,.02+i*.002,asN,asR));
 plane(-33,-32,30,32,0x55803c,.04,saN,saR);plane(-33,-32,6,32,0xd8cdb8,.05,saN,saR);
 const lineM=std({color:0xeeeeee});
 function line(x,z,w,d){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),lineM);m.rotation.x=-Math.PI/2;m.position.set(x,.06,z);m.receiveShadow=true;scene.add(m)}
-for(let z=10;z<125;z+=10)line(0,z,.3,4);for(let x=-80;x<150;x+=10)if(Math.abs(x)>6)line(x,0,4,.3);
+for(let z=-420;z<440;z+=14)if(Math.abs(z+240)>55&&Math.abs(z-320)>25)line(0,z,.35,5);for(let x=-440;x<450;x+=14)if(Math.abs(x)>8)line(x,0,5,.35);for(let x=-440;x<=440;x+=18){line(x,-380,6,.4);line(x,420,6,.4)}for(let z=-360;z<=400;z+=18){line(-460,z,.4,6);line(460,z,.4,6)}
 
 // statics: [shape, x, y, z, frictionOverride]
 const statics=[],boxShape=(w,h,d)=>[w,h,d];let Jolt;
 const body=(sh,x,y,z,friction)=>statics.push([sh,x,y,z,friction]);
-body(boxShape(600,2,600),0,-1,0,0);
+body(boxShape(1600,2,1600),0,-1,0,0);
 
 const [ac,ag]=canvas(128,128);ag.shadowColor='rgba(0,0,0,.75)';ag.shadowBlur=20;ag.shadowOffsetX=200;ag.fillStyle='#000';ag.fillRect(-180,20,88,88);
 const aoM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ac),transparent:true,depthWrite:false});
@@ -293,6 +319,82 @@ for(let i=0;i<6;i++)for(let j=0;j<3;j++)building(80+j*14,14+i*13,11,10,8+(i+j)%3
 building(-40,-40,12,8,7,0xa8503e);
 for(let i=0;i<11;i++)for(let j=0;j<3;j++){building(-110-j*16,-40+i*18,11,12,7+(i+j)%3*2,cols[(i+j)%5]);if(i<8)building(145+j*16,-60+i*24,11,12,8+(i*j)%3*2,cols[(i+j*2)%5])}
 for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);building(-70+i*22,-97,13,11,8+i%2*3,cols[(i+2)%5])}
+// =========================================================================
+// توسعة خريطة المدينة المنورة: المسجد النبوي، جبل أحد، مسجد قباء، أحياء خارجية
+// =========================================================================
+(function buildMadinahExpansion(){
+  const whiteM=std({color:0xf4f1ea,roughness:.55,metalness:.08});
+  const marbleM=std({color:0xece7db,roughness:.35,metalness:.05});
+  const domeGreen=std({color:0x1b6e3f,roughness:.35,metalness:.18});
+  const goldM=std({color:0xd4af37,roughness:.25,metalness:.85});
+  const mtnM=std({color:0x7b5642,roughness:.95,metalness:0});
+  const mtnDark=std({color:0x5f4234,roughness:.98,metalness:0});
+  const distCols=[0xe5d7be,0xd5c4a3,0xefe7d6,0xc9b491,0xdfd0b4,0xb8a68a];
+  function minaret(x,z,h,w=2.4){
+    const base=new THREE.Mesh(new THREE.BoxGeometry(w,h*0.45,w),whiteM);base.position.set(x,h*0.225,z);scene.add(base);
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(w*.34,w*.42,h*0.42,8),whiteM);shaft.position.set(x,h*0.66,z);scene.add(shaft);
+    const cap=new THREE.Mesh(new THREE.ConeGeometry(w*.36,h*0.14,8),goldM);cap.position.set(x,h*0.93,z);scene.add(cap);
+  }
+  function liteBld(x,z,w,d,h,col){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std({color:col,roughness:.88}));
+    m.position.set(x,h/2,z);m.receiveShadow=true;scene.add(m);
+    body(boxShape(w,h,d),x,h/2,z);
+  }
+  // المسجد النبوي الشريف (المنطقة المركزية) عند (0, -245)
+  const ny=new THREE.Mesh(new THREE.BoxGeometry(110,.35,90),marbleM);ny.position.set(0,.175,-245);ny.receiveShadow=true;scene.add(ny);
+  const bodyM=new THREE.Mesh(new THREE.BoxGeometry(84,12,62),whiteM);bodyM.position.set(0,6,-245);bodyM.receiveShadow=true;scene.add(bodyM);
+  body(boxShape(84,12,62),0,6,-245);
+  const greenDome=new THREE.Mesh(new THREE.SphereGeometry(10.5,24,18,0,Math.PI*2,0,Math.PI*0.55),domeGreen);greenDome.position.set(16,12,-240);scene.add(greenDome);
+  const fin=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,4.2,8),goldM);fin.position.set(16,23.5,-240);scene.add(fin);
+  [[-42,-276],[42,-276],[-42,-214],[42,-214],[-14,-276],[14,-276]].forEach(([mx,mz])=>minaret(mx,mz,46,3.2));
+  // مسجد قباء (جنوب المدينة) عند (0, 320)
+  const qy=new THREE.Mesh(new THREE.BoxGeometry(74,.32,64),marbleM);qy.position.set(0,.16,320);scene.add(qy);
+  const qb=new THREE.Mesh(new THREE.BoxGeometry(52,10,44),whiteM);qb.position.set(0,5,320);scene.add(qb);
+  body(boxShape(52,10,44),0,5,320);
+  [[-12,320],[12,320]].forEach(([dx,dz])=>{const d=new THREE.Mesh(new THREE.SphereGeometry(6.5,18,12,0,Math.PI*2,0,Math.PI*0.55),whiteM);d.position.set(dx,10,dz);scene.add(d)});
+  [[-26,298],[26,298],[-26,342],[26,342]].forEach(([mx,mz])=>minaret(mx,mz,32,2.4));
+  // جبل أحد في الشمال (0, -590)
+  const ridge=[[-220,-570,130,68,90,mtnM],[-90,-590,150,96,110,mtnDark],[45,-595,180,108,120,mtnM],[190,-580,155,84,100,mtnDark],[320,-560,120,62,85,mtnM],[-340,-555,115,58,85,mtnDark]];
+  ridge.forEach(([rx,rz,rw,rh,rd,mat])=>{
+    const m=new THREE.Mesh(new THREE.ConeGeometry(rw*.72,rh,7),mat);
+    m.scale.set(1.25,1,rd/rw);m.position.set(rx,rh/2-6,rz);scene.add(m);
+  });
+  // أحياء ومباني خارجية ممتدة حول الدائري (خفيفة للأداء على الآيفون)
+  const rings=[
+    [290,0,180,260,5,7],[-290,0,180,260,5,7],
+    [0,255,340,90,7,2],[0,-460,420,90,8,2]
+  ];
+  // شرق وغرب (أحياء العوالي والدعيثة)
+  for(let r=0;r<5;r++){
+    for(let c=0;c<4;c++){
+      const ex=265+c*46, ez=-320+r*145;
+      if(Math.abs(ez)<24||Math.abs(ez-195)<20||Math.abs(ez+150)<20)continue;
+      liteBld(ex,ez,22,22,9+(r+c)%4*5,distCols[(r+c)%6]);
+      liteBld(-ex,ez,22,22,8+(r*2+c)%4*4,distCols[(r+c+2)%6]);
+    }
+  }
+  // أبراج المنطقة المركزية حول المسجد النبوي
+  for(let i=-4;i<=4;i++){
+    if(Math.abs(i)<=1)continue;
+    liteBld(i*38,-192,20,18,18+(Math.abs(i)%3)*8,0xe8dfcf);
+    liteBld(i*38,-312,20,18,16+(Math.abs(i)%3)*9,0xd8cab2);
+  }
+  // مباني طريق قباء وجنوب المدينة
+  for(let i=-5;i<=5;i++){
+    if(Math.abs(i)<=1)continue;
+    liteBld(i*40,252,22,18,9+(Math.abs(i)%3)*4,distCols[Math.abs(i)%6]);
+    liteBld(i*44,375,24,20,10+(Math.abs(i+1)%3)*4,distCols[(Math.abs(i)+3)%6]);
+  }
+  // تلال صحراوية بعيدة تحيط بالمدينة
+  for(let a=0;a<16;a++){
+    const ang=a/16*Math.PI*2;
+    const tx=Math.cos(ang)*690,tz=Math.sin(ang)*690;
+    if(tz<-480)continue;
+    const h=34+(a%4)*14;
+    const hill=new THREE.Mesh(new THREE.ConeGeometry(85,h,6),a%2?mtnM:mtnDark);
+    hill.position.set(tx,h/2-4,tz);scene.add(hill);
+  }
+})();
 
 function shop(x,z,ry,w,o){const [c,g]=canvas(640,512);g.fillStyle=o.wall;g.fillRect(0,0,640,512);
 g.fillStyle='#24303a';g.fillRect(90,20,140,100);g.fillRect(410,20,140,100);
@@ -383,7 +485,7 @@ const key={};
 const W=$('W');let wid=null,wa=0,start=0,steer=0;
 const ang=e=>{const r=W.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
 W.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();wid=e.pointerId;W.setPointerCapture(wid);start=ang(e)});
-W.addEventListener('pointermove',e=>{if(e.pointerId!==wid)return;const a=ang(e);let d=a-start;if(d>180)d-=360;if(d<-180)d+=360;start=a;wa=Math.max(-360,Math.min(360,wa+d))});
+W.addEventListener('pointermove',e=>{if(e.pointerId!==wid)return;const a=ang(e);let d=a-start;if(d>180)d-=360;if(d<-180)d+=360;start=a;wa=Math.max(-135,Math.min(135,wa+d))});
 ['pointerup','pointercancel'].forEach(t=>W.addEventListener(t,e=>{if(e.pointerId===wid)wid=null}));
 let camYaw=0,camPitch=.35,look=null,jid=null,jx=0,jy=0;
 const cv=ren.domElement;cv.addEventListener('pointerdown',e=>{ensureAudio();look={id:e.pointerId,x:e.clientX,y:e.clientY,t:0}});
@@ -647,7 +749,12 @@ function findAimTarget(){
   }
   return best?{target:best.o,pos:best.p,dist:bestDist,kind:best.isCop}:null;
 }
-const fire=()=>{const W_=guns[gun];if(!foot||cool>0||reload>0||story.modalOpen)return;if(clip<1){if(ammo>0&&reload<=0){reload=1.4;snd(.3,.15,900)}return}
+const fire=()=>{const W_=guns[gun];if(!foot||!gunOut||cool>0||reload>0||story.modalOpen)return;
+  if(hostage&&!hostagePushed){
+    hostagePatience=Math.max(0,hostagePatience-35);
+    if(hostagePatience<=0){hostagePushed=true;note='زودتها معاهم! بدأوا إطلاق النار!';noteT=4;alarm('انتهى التفاوض! إطلاق نار')}
+    else{note='أطلقت نار مع وجود الرهينة! صبرهم نزل إلى '+hostagePatience+'%';noteT=3}
+  }if(clip<1){if(ammo>0&&reload<=0){reload=1.4;snd(.3,.15,900)}return}
 clip--;ammo--;cool=W_.cd;snd(W_.v,.25,2500);
 camShake=Math.min(.45,camShake+(gun===2?.28:gun===3?.24:.08));
 const p=me.position;let dx=Math.sin(camYaw),dz=Math.cos(camYaw);
@@ -695,8 +802,8 @@ if(!trail[o.k]||o.k>=tn){let bd=1e9;for(const n in trail){const d=Math.hypot(tra
 const t=trail[o.k];if(!t)return [q.x,q.z];if(Math.hypot(t[0]-q.x,t[1]-q.z)<2.5)o.k++;return t}
 function sendHome(G){G.hot=false;G.cars.forEach(o=>{o.c.position.set(o.home[0],0,o.home[1]);o.c.rotation.y=o.ry;moveBody(o)});foes.forEach(f=>{if(f.G!==G)return;f.angry=0;f.g.visible=true;f.g.position.set(f.home[0],f.dead?.3:0,f.home[1])})}
 const guns=[{n:'مسدس',mag:12,dmg:1,cd:.25,range:40,len:.4,v:.7},{n:'رشاش',mag:30,dmg:1.2,cd:.1,range:45,len:.85,v:.5},{n:'شوزن',mag:6,dmg:4,cd:.8,range:16,len:.7,v:1},{n:'قناص',mag:5,dmg:9,cd:1.1,range:90,len:1.1,v:1}];
-let gun=0,armor=0,firing=false;const owned=[0];
-function setGun(i){if(!owned.includes(i))i=owned[0]||0;gun=i;clip=Math.min(guns[i].mag,ammo);reload=0;const g=me.userData.gun;g.scale.y=guns[i].len/.45;g.scale.x=g.scale.z=i?1.5:1}
+let gun=0,gunOut=true,armor=0,firing=false;const owned=[0];
+function setGun(i){if(!owned.includes(i))i=owned[0]||0;gun=i;gunOut=true;clip=Math.min(guns[i].mag,ammo);reload=0;const g=me.userData.gun;g.visible=true;g.scale.y=guns[i].len/.45;g.scale.x=g.scale.z=i?1.5:1}
 function give(i){if(!owned.includes(i))owned.push(i);ammo+=guns[i].mag*2;setGun(i)}
 let meds=0;
 
@@ -797,7 +904,7 @@ let carH=Math.PI,lootF=null,gangName='';
 let note='',noteT=0;$('M').onclick=()=>{if(lootF)lootF[1]();lootF=null};
 function bag(){shopEl.innerHTML='<b>الشنطة</b><div>'+money+' ريال | '+ammo+' طلقة | درع '+Math.round(armor)+'</div>';
 const btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;shopEl.appendChild(b)};
-owned.forEach(i=>btn((i===gun?'✓ ':'')+guns[i].n,()=>{setGun(i);bag()}));
+btn(gunOut?'اخفِ السلاح (بيد فاضية)':'اسحب السلاح بيدك',()=>{gunOut=!gunOut;me.userData.gun.visible=gunOut;bag()});owned.forEach(i=>btn((gunOut&&i===gun?'✓ ':'')+guns[i].n,()=>{setGun(i);bag()}));
 btn('استخدم إسعاف ('+meds+')',()=>{if(meds>0&&hp<100){meds--;hp=100;lastHp=100;bag()}});if(job)btn(job==='police'?'استقل من الشرطة':'اترك العصابة',()=>{quit();bag()});btn('دريل: '+(drill?'معك':'لا')+' | سيفور: '+c4,()=>{});btn('سكّر',()=>shopEl.style.display='none');shopEl.style.display='flex'}
 $('I').onclick=bag;
 const lot=[-25,34];plane(lot[0],lot[1],14,22,0x45464a,.07,asN,asR);
@@ -825,13 +932,278 @@ function dialog(title,text,opts){
   opts.concat([['مع السلامة',null]]).forEach(o=>{const b=document.createElement('button');b.textContent=o[0];b.onclick=()=>{stopSpeech();shopEl.style.display='none';if(o[1])o[1]()};shopEl.appendChild(b)});
   shopEl.style.display='flex';
 }
-function talk(){if(!npc)return;
-const who=npc;if(who.type==='cop'){const o=[];if(mission&&!hostage)o.push(['اخطفه',()=>{hostage=who;alarm('خطفت عسكري');note='سلّمه عند مقر '+mission.n;noteT=5}]);if(job!=='police'&&!mission)o.push(['أبغى أنضم للشرطة',()=>{if(wanted){note='أنت مطلوب!';noteT=3}else joinPolice()}]);o.push(['مساعدة',()=>{hp=100;lastHp=100}]);return dialog('الشرطي','تفضل',o)}
-if(who.G&&job!==who.G)return dialog(who.G.n,mission===who.G?'سلّمنا العسكري عند المقر':'وش تبغى؟',[['أبغى أنضم',()=>{if(job==='police'){note='ما نقبل شرطة';noteT=3}else{mission=who.G;note='الشرط: اخطف عسكري وسلّمه عند مقرنا';noteT=6}}],['سلام',null],['استفزاز',()=>{who.angry=15}]]);
-if(who.G)return dialog(who.G.n,'هلا بالعضو. البنك جاهز إذا معك دريل وسيفور',[]);const say=t=>setTimeout(()=>dialog('رد',t,[]),50);
-if(npc.type==='civ')dialog('مواطن',pick(['الحي كله يتكلم عن اختفاء فهد..','الشرطة والعصابات على صفيح ساخن هالأيام','طيبات المدائن زنجرهم يستاهل','انتبه لا تروح لمقرات العصابات لحالك']),[['وعليكم السلام',()=>say('الله يحفظك')],['وين العصابات؟',()=>say('عند أطراف الحي، كل وحدة عند مقرها')]]);
-else if(npc.type==='cop')dialog('الشرطي','تفضل يا أخوي',[['أبغى مساعدة',()=>say('إذا طاردوك قرّب من الدورية ويتركونك')],['كيف الأمن؟',()=>say('ماسكينه، بس انتبه لنفسك')]]);
-else dialog(npc.G.n,'وش تبغى في منطقتنا؟',[['سلام، بس أمر',()=>say('مر، بس لا تسوي مشاكل')],['عطوني شغلة (100 ريال)',()=>{money+=100;say('خذها ولا تقول لأحد')}],['استفزاز',()=>{npc.angry=15}]])}
+function hasGunInHand(){return foot&&gunOut&&me.userData.gun&&me.userData.gun.visible}
+function hitNpc(who){
+  camShake=.22;snd(.12,.5,180);
+  if(who.G){
+    who.hp=(who.hp||4)-2;who.hit=.2;who.angry=18;who.G.hot=true;
+    if(who.hp<=0){who.dead=true;who.g.rotation.x=-Math.PI/2;who.g.position.y=.2;money+=120;note='أسقطت عضو '+who.G.n+' (+120 ريال)';noteT=3}
+    else{note='ضربت عضو '+who.G.n+'! انتبه';noteT=2.5}
+    return;
+  }
+  who.hp=(who.hp||6)-3;who.hit=.25;
+  if(who.type==='cop')alarm('اعتداء على رجل أمن');
+  else if(Math.random()<.55)alarm('شجار في الشارع');
+  if(who.hp<=0){
+    who.down=30;who.g.rotation.x=-Math.PI/2;who.g.position.y=.2;
+    note=who.type==='cop'?'أسقطت العسكري!':'أسقطت الشخص!';noteT=3;
+  }else{
+    note='ضربته! ('+who.hp+' متبقية)';noteT=2;
+  }
+}
+function robNpc(who){
+  if(!hasGunInHand()){note='لازم يكون معاك سلاح بيدك عشان تسرقه!';noteT=3.2;snd(.15,.25,160);return}
+  const now=performance.now();
+  if(who.robCd&&now<who.robCd){note='ما معه فلوس الحين، جرّب غيره';noteT=2.5;return}
+  who.robCd=now+45000;
+  const amt=who.type==='cop'?180+Math.floor(Math.random()*120):who.G?160+Math.floor(Math.random()*140):80+Math.floor(Math.random()*140);
+  money+=amt;snd(.14,.4,620);
+  if(who.type==='cop')alarm('سرقة رجل أمن بالسلاح');
+  else if(who.G){who.angry=18;who.G.hot=true}
+  else if(Math.random()<.65)alarm('بلاغ سرقة مسلّحة');
+  note='سرقت '+amt+' ريال بالسلاح! اهرب!';noteT=3.5;
+}
+function grabHostage(who){
+  if(!hasGunInHand()){note='لازم يكون الفرد بيدك عشان تمسك الرهينة!';noteT=3.5;snd(.15,.25,160);return}
+  if(gun!==0){note='اسحب الفرد (المسدس) بيدك أول عشان تمسك الرهينة!';noteT=3.5;snd(.15,.25,180);return}
+  if(hostage){note='معاك رهينة أصلاً! تصرّف معها أول';noteT=3;return}
+  hostage=who;hostagePatience=100;hostagePushed=false;negLogArr=[];negRound=0;negOffer=0;
+  if(who.G){who.G.hot=true;alarm('اختطاف عضو عصابة')}
+  else{alarm(who.type==='cop'?'خطفت عسكري!':'بلاغ خطف رهينة')}
+  note=who.G?'معاك رهينة من '+who.G.n+'! ما يطلقون عليك إلا إذا زودتها معاهم':'معاك رهينة! الشرطة موقفة إطلاق النار إلا إذا زودتها معاهم';
+  noteT=5;
+}
+function releaseHostage(cool){
+  if(!hostage)return;
+  const h=hostage;
+  if(h.g&&h.g.userData.arms){h.g.userData.arms[0].rotation.x=0;h.g.userData.arms[1].rotation.x=0}
+  if(cool&&h.G){sendHome(h.G)}
+  else if(h.r){h.g.position.set(h.r[0],0,h.r[1])}
+  h.g.visible=true;hostage=null;hostagePushed=false;hostagePatience=100;$('negModal').style.display='none';
+  if(cool&&!h.G)endWanted();
+  note='أطلقت سراح الرهينة';noteT=2.8;
+}
+function execHostage(){
+  if(!hostage)return;
+  if(!hasGunInHand()){note='لازم يكون السلاح بيدك!';noteT=2.5;return}
+  const h=hostage;
+  snd(.35,.75,260);camShake=.58;red=.55;
+  if(h.G){
+    h.dead=true;h.hp=0;h.g.rotation.x=-Math.PI/2;h.g.position.y=.22;
+    h.G.hot=true;foes.forEach(f=>{if(f.G===h.G&&!f.dead)f.angry=30});
+    alarm('إعدام عضو عصابة!');
+    note='أعدمت عضو '+h.G.n+'! عصابته والشرطة يطاردونك!';
+  }else{
+    h.down=45;h.hp=0;h.g.rotation.x=-Math.PI/2;h.g.position.y=.22;
+    alarm('إعدام رهينة!');
+    note='أعدمت الرهينة! الشرطة بأقصى استنفار!';
+  }
+  hostage=null;hostagePushed=true;hostagePatience=0;$('negModal').style.display='none';noteT=4.5;
+}
+function parseArabicAmount(t){
+  const norm=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،]/g,'');
+  if(/نص\s*مليون|نصف\s*مليون/.test(norm))return 500000;
+  if(/مليون/.test(norm))return 1000000;
+  const m=norm.match(/(\d+(?:\.\d+)?)/);
+  if(m){
+    let n=parseFloat(m[1]);
+    if(/\bألف|الف|آلاف|الاف|k\b/i.test(norm)&&n<1000)n*=1000;
+    return Math.round(n);
+  }
+  if(/عشرة\s*(آلاف|الاف|ألف|الف)|عشر\s*(آلاف|الاف)/.test(norm))return 10000;
+  if(/خمس(ة)?\s*(آلاف|الاف)/.test(norm))return 5000;
+  if(/اربع(ة)?\s*(آلاف|الاف)|أربع(ة)?\s*(آلاف|الاف)/.test(norm))return 4000;
+  if(/ثلاث(ة)?\s*(آلاف|الاف)/.test(norm))return 3000;
+  if(/ألفين|الفين/.test(norm))return 2000;
+  if(/ألف|الف/.test(norm))return 1000;
+  if(/خمسمية|خمسمائة|خمسمئة/.test(norm))return 500;
+  return 0;
+}
+function renderNegChat(){
+  const log=$('negLog');
+  log.innerHTML='';
+  negLogArr.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='nm '+m.r;
+    d.textContent=m.t;
+    log.appendChild(d);
+  });
+  log.scrollTop=log.scrollHeight;
+  $('negPatTxt').textContent=hostagePushed?'انتهى الصبر! يطلقون النار!':'الصبر: '+hostagePatience+'%';
+  $('negPatFill').style.width=Math.max(0,Math.min(100,hostagePatience))+'%';
+}
+function pushNegMsg(r,t){
+  negLogArr.push({r,t});
+  renderNegChat();
+  if(r==='ai')speakText(t,hostage&&hostage.G?'gang':'cop',true);
+}
+function drainPatience(amt,reason){
+  hostagePatience=Math.max(0,hostagePatience-amt);
+  if(hostagePatience<=0&&!hostagePushed){
+    hostagePushed=true;
+    if(hostage&&hostage.G){hostage.G.hot=true;foes.forEach(f=>{if(f.G===hostage.G&&!f.dead)f.angry=30})}
+    else alarm('فشل التفاوض! هجوم كامل');
+    pushNegMsg('sys','⚠️ '+reason+' — زودتها معاهم! وقفوا التفاوض وبدأوا إطلاق النار!');
+    note='زودتها معاهم! بدأوا إطلاق النار!';noteT=4;
+    return true;
+  }
+  return false;
+}
+function aiHandleDemand(raw){
+  const text=raw.trim();if(!text||!hostage)return;
+  pushNegMsg('me',text);
+  const h=hostage,isGang=!!h.G,whoName=isGang?h.G.n:'الشرطة';
+  if(hostagePushed){
+    pushNegMsg('ai',isGang?'فات الأوان! أنت زودتها معنا، ما عاد فيه كلام غير الرصاص!':'انتهى التفاوض! الوحدات مأمورة بالتدخل فوراً!');
+    return;
+  }
+  negRound++;
+  const amt=parseArabicAmount(text);
+  const askSafe=/ممر|أمان|امان|آمن|فك(وا)?\s*(المطاردة|الحصار|عني)|خلوني\s*أروح|انسحبوا|هدنة|وقف(وا)?\s*(النار|إطلاق|المطاردة)/.test(text);
+  const askCar=/سيارة|موتر|مركبة|جيب/.test(text);
+  const askGear=/سلاح|رشاش|قناص|شوزن|ذخيرة|رصاص|درع|إسعاف|اسعاف|علاج/.test(text);
+  const isCalm=/خلاص|بسلم|بفك|أطلق|اطلق|هد(وا)?|ما\s*(أبي|ابي)\s*شي|آسف|اسف|تعاهد|اتفقنا/.test(text);
+  const isAgree=/موافق|تمام|قبلت|خلاص\s*تم|تم|ماشي|زين/.test(text)&&negOffer>0;
+  const isThreat=/بذبح|أذبح|بقتل|أقتل|يا\s*(كلب|كلاب|غبي|حمير)|انقلع|خسيس|زبالة|والله\s*أطلق|اطلق\s*عليه|فجّر|أفجّر|اللعنة/.test(text);
+  const isGreed=/كل\s*شي|خزنة|مليون|بنك|رئيس|طائرة|هليكوبتر/.test(text);
+
+  if(isAgree&&!amt){
+    money+=negOffer;
+    const paid=negOffer;negOffer=0;
+    pushNegMsg('ai','تم! المبلغ '+paid.toLocaleString()+' ريال وصل لك، والآن اترك الرهينة وتحرك بهدوء.');
+    pushNegMsg('sys','✅ تم الاتفاق! استلمت '+paid.toLocaleString()+' ريال وأُطلقت الرهينة.');
+    snd(.22,.32,880);
+    setTimeout(()=>releaseHostage(true),900);
+    return;
+  }
+  if(isCalm&&!isThreat){
+    pushNegMsg('ai',isGang?'قرار ذكي يا بطل… ما بيننا مشاكل الحين. روح بأمان.':'خطوة ممتازة، بننزّل السلاح ونوقف المطاردة فوراً.');
+    pushNegMsg('sys','✅ أُطلقت الرهينة بسلام وتوقف إطلاق النار.');
+    setTimeout(()=>releaseHostage(true),800);
+    return;
+  }
+  if(isThreat){
+    if(drainPatience(38,'تهديد وسب مباشر'))return;
+    pushNegMsg('ai',isGang?'هدّ أعصابك ولا تغلط! لو مسّيته بشعرة بنمحي أثرُك. اطلب طلبك بعقل.':'تنبيه أخير! لا تصعّد الموقف وتهدد حياة الرهينة، حدد طلب واضح وهادئ.');
+    return;
+  }
+  if(isGreed&&amt>=100000){
+    if(drainPatience(40,'طلب تعجيزي'))return;
+    const maxOk=isGang?2500:1800;negOffer=maxOk;
+    pushNegMsg('ai',isGang?'لا تضحك علينا! مستحيل ندفع هالمبلغ. أقصى شي نقدر عليه '+maxOk.toLocaleString()+' ريال الحين، موافق؟':'هذا الطلب خارج صلاحيتنا تماماً. الحد الأقصى '+maxOk.toLocaleString()+' ريال مع ممر آمن، توافق؟');
+    return;
+  }
+  if(amt>0){
+    const fairMax=isGang?2600:h.type==='cop'?2000:1500;
+    const stretchMax=isGang?4500:h.type==='cop'?3400:2600;
+    if(amt<=fairMax){
+      money+=amt;negOffer=0;
+      const bonusTxt=askSafe?(isGang?' وتم إيقاف عداء العصابة.':' وتم إسقاط المطاردة.'):'';
+      pushNegMsg('ai',isGang?'موافقين عشان خاطر خوينا. خذ '+amt.toLocaleString()+' ريال'+bonusTxt+' وفكّه الحين.':'موافقين حفاظاً على سلامة الرهينة. استلمت '+amt.toLocaleString()+' ريال'+bonusTxt+'، نزّل سلاحك.');
+      pushNegMsg('sys','✅ '+whoName+' قبلت طلبك! استلمت '+amt.toLocaleString()+' ريال.');
+      snd(.22,.32,920);
+      setTimeout(()=>releaseHostage(true),950);
+      return;
+    }
+    if(amt<=stretchMax){
+      if(drainPatience(22,'رفع المبلغ'))return;
+      if(Math.random()<.48){
+        money+=amt;negOffer=0;
+        pushNegMsg('ai','مبلغ ثقيل لكن ما بنخاطر فيه… تفضل '+amt.toLocaleString()+' ريال واترك الرهينة!');
+        pushNegMsg('sys','✅ قبلوا بعد تردد! استلمت '+amt.toLocaleString()+' ريال.');
+        snd(.25,.35,1020);
+        setTimeout(()=>releaseHostage(true),950);
+      }else{
+        negOffer=fairMax;
+        pushNegMsg('ai',isGang?'والله كثير شوي… نقدر نوفر لك '+fairMax.toLocaleString()+' ريال الحين. لو توافق اكتب «موافق» أو قلّل المبلغ.':'الميزانية الفورية ما تغطي '+amt.toLocaleString()+' ريال. نقدر نسلّمك '+fairMax.toLocaleString()+' ريال وممر آمن — اكتب «موافق» لو يناسبك.');
+      }
+      return;
+    }
+    if(drainPatience(34,'طمع مبالغ فيه'))return;
+    negOffer=fairMax;
+    pushNegMsg('ai',isGang?'أنت زودتها بالطلب! ما بندفع '+amt.toLocaleString()+' ريال. آخر كلام عندنا '+fairMax.toLocaleString()+' ريال.':'طلبك مبالغ فيه جداً وقاعد يعقّد الموقف! أقصى عرض رسمي '+fairMax.toLocaleString()+' ريال. توافق؟');
+    return;
+  }
+  if(askSafe){
+    pushNegMsg('ai',isGang?'تمام، عطيناك كلمة رجال. ممر آمن وما أحد يتعرض لك — فك خوينا.':'موافقين! كل الدوريات تتراجع وتوقف المطاردة. اترك الرهينة وامشِ بهدوء.');
+    pushNegMsg('sys','✅ تم الاتفاق على ممر آمن!');
+    setTimeout(()=>releaseHostage(true),900);
+    return;
+  }
+  if(askGear||askCar){
+    let got='';
+    if(askGear){
+      if(/درع/.test(text)){armor=100;got+='درع كامل '}
+      if(/إسعاف|اسعاف|علاج/.test(text)){meds+=2;hp=100;lastHp=100;got+='علاج وإسعاف '}
+      if(/ذخيرة|رصاص/.test(text)){ammo+=60;got+='60 طلقة '}
+      if(/رشاش/.test(text)){give(1);got+='رشاش '}
+      if(/قناص/.test(text)){give(3);got+='قناص '}
+      if(/شوزن/.test(text)){give(2);got+='شوزن '}
+      if(!got){ammo+=40;armor=100;got='ذخيرة ودرع '}
+    }
+    if(askCar){
+      const P=new Jolt.RVec3(me.position.x+3,.8,me.position.z+3),Q=new Jolt.Quat(0,1,0,0);
+      BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);
+      V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);
+      Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car);
+      got+='وسيارتك جنبك جاهزة ';
+    }
+    pushNegMsg('ai','أبشر! جبنا لك '+got+'… الحين نفّذ وعدك واترك الرهينة.');
+    pushNegMsg('sys','✅ استلمت: '+got);
+    snd(.2,.3,840);
+    setTimeout(()=>releaseHostage(true),950);
+    return;
+  }
+  if(negRound>4){
+    if(drainPatience(25,'مماطلة طويلة في التفاوض'))return;
+  }
+  pushNegMsg('ai',isGang
+    ?'ما فهمت طلبك بالضبط. اكتب لي وش تبي صريح: مبلغ فلوس، عتاد، أو هدنة وممر آمن.'
+    :'حدد طلبك بوضوح عشان ننفّذه بسرعة: كم المبلغ، تبي ممر آمن، ولا عتاد/سيارة؟');
+}
+function negotiateHostage(){
+  if(!hostage)return;
+  const h=hostage,isGang=!!h.G;
+  $('negTitle').textContent=isGang?'🤝 تفاوض مع '+h.G.n:'🤝 تفاوض مع الشرطة';
+  if(!negLogArr.length){
+    pushNegMsg('ai',isGang
+      ?'اسمعني زين… السلاح موجه عليك بس موقفين الرصاص عشان خوينا. اكتب وش طلباتك؟'
+      :'الشرطة تتكلم: كل الوحدات موقفة إطلاق النار حفاظاً على سلامة الرهينة. اكتب طلباتك بهدوء.');
+  }else renderNegChat();
+  $('negModal').style.display='flex';
+  setTimeout(()=>{try{$('negIn').focus()}catch(_){}},120);
+}
+$('negSend').onclick=()=>{const v=$('negIn').value;$('negIn').value='';aiHandleDemand(v)};
+$('negIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const v=$('negIn').value;$('negIn').value='';aiHandleDemand(v)}});
+$('negClose').onclick=()=>{stopSpeech();$('negModal').style.display='none'};
+$('hExec').onclick=execHostage;
+$('hNeg').onclick=negotiateHostage;
+$('hRel').onclick=()=>releaseHostage(false);
+
+function talk(){
+  if(!npc)return;
+  const who=npc;
+  const title=who.type==='cop'?'خيارات الشرطي':who.G?'خيارات '+who.G.n:'خيارات المواطن';
+  const opts=[
+    ['💬 كلام',()=>{
+      const say=t=>setTimeout(()=>dialog('رد',t,[]),50);
+      if(who.type==='civ')return dialog('مواطن',pick(['الحي كله يتكلم عن اختفاء فهد..','الشرطة والعصابات على صفيح ساخن هالأيام','طيبات المدائن زنجرهم يستاهل','المسجد النبوي شمال الحي وجبل أحد وراه']),[['وعليكم السلام',()=>say('الله يحفظك')],['وين المسجد النبوي؟',()=>say('اطلع شمال على طريق الملك فهد مباشرة')]]);
+      if(who.type==='cop')return dialog('الشرطي','تفضل يا أخوي',[['أبغى مساعدة',()=>say('إذا طاردوك قرّب من الدورية ويتركونك')],['كيف الأمن؟',()=>say('ماسكينه على كل أحياء المدينة، بس انتبه لنفسك')]]);
+      if(job===who.G)return dialog(who.G.n,'هلا بالعضو. البنك جاهز إذا معك دريل وسيفور',[]);
+      return dialog(who.G.n,mission===who.G?'سلّمنا العسكري عند المقر':'وش تبغى في منطقتنا؟',[['سلام، بس أمر',()=>say('مر، بس لا تسوي مشاكل')],['عطوني شغلة (100 ريال)',()=>{money+=100;say('خذها ولا تقول لأحد')}],['استفزاز',()=>{who.angry=15}]]);
+    }],
+    ['👊 ضرب',()=>hitNpc(who)],
+    hostage===who?['🤝 تفاوض على الرهينة',negotiateHostage]:['🪢 خطف رهينة (بالفرد)',()=>grabHostage(who)],
+    ['💸 سرقة (بالسلاح)',()=>robNpc(who)]
+  ];
+  if(who.type==='cop'){
+    if(job!=='police'&&!mission)opts.push(['👮 انضمام للشرطة',()=>{if(wanted){note='أنت مطلوب!';noteT=3}else joinPolice()}]);
+    opts.push(['❤️ مساعدة (علاج)',()=>{hp=100;lastHp=100;note='تعافيت بالكامل';noteT=2.5}]);
+  }else if(who.G&&job!==who.G){
+    opts.push(['🏴 انضمام للعصابة',()=>{if(job==='police'){note='ما نقبل شرطة';noteT=3}else{mission=who.G;note='الشرط: اخطف عسكري وسلّمه عند مقرنا';noteT=6}}]);
+  }
+  dialog(title,'اختر وش تبي تسوي:',opts);
+}
 
 // دالة حركة مع فحص تصادم المباني (اختياري للمركبات والمشاة)
 function moveTo(o,obj,t,v,dt,r=0){
@@ -880,7 +1252,7 @@ btn('اطلع',()=>shopEl.style.display='none');shopEl.style.display='flex'}
 $('T').onclick=talk;
 $('K').onclick=()=>{if($('K').dataset.m==='sr')return openShowroom();if($('K').dataset.m==='ws')return workshop();dialog('المواقف','سيارتك',[['طلّع سيارتي هنا',()=>{const P=new Jolt.RVec3(lot[0],.75,lot[1]),Q=new Jolt.Quat(0,1,0,0);BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car)}]])};
 
-let job=null,mission=null,hostage=null,wanted=false,pay=60,drill=false,c4=0;
+let job=null,mission=null,hostage=null,hostagePatience=100,hostagePushed=false,negLogArr=[],negRound=0,negOffer=0,wanted=false,pay=60,drill=false,c4=0;
 function skin(t,h,pants){const p=me.position.clone(),r=me.rotation.y,v=me.visible;scene.remove(me);me=man(t,h,pants);me.position.copy(p);me.rotation.y=r;me.visible=v;setGun(gun)}
 const bar=new THREE.Group();[[-.4,0xff0000],[.4,0x0040ff]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.18,.3),std({color:a[1],emissive:a[1],emissiveIntensity:1.5}));m.position.x=a[0];bar.add(m)});bar.position.set(0,1.15,-.2);bar.visible=false;car.add(bar);
 const pStripe=new THREE.Mesh(new THREE.BoxGeometry(2.16,.28,1.8),std({color:0x1f6b3a,roughness:.35,metalness:.25}));pStripe.position.set(0,.02,0);pStripe.visible=false;car.add(pStripe);
@@ -1354,7 +1726,7 @@ function updateStoryUI(){
 // =========================================================================
 const mmCanvas=$('minimap'),mmCtx=mmCanvas.getContext('2d');
 function drawMinimap(P,yaw){
-  const w=mmCanvas.width,h=mmCanvas.height,cx=w/2,cy=h/2,scale=.48;
+  const w=mmCanvas.width,h=mmCanvas.height,cx=w/2,cy=h/2,scale=.18;
   const toM=(wx,wz)=>[cx+(wx-P.x)*scale,cy+(wz-P.z)*scale];
   mmCtx.clearRect(0,0,w,h);
   mmCtx.save();
@@ -1378,7 +1750,7 @@ function drawMinimap(P,yaw){
     mmCtx.beginPath();mmCtx.arc(mx,mz,3.4,0,Math.PI*2);mmCtx.fill();mmCtx.stroke();
   });
   // معالم ثابتة (بنك / شرطة / ورشة)
-  const marks=[[BX,18,'#ffd766'],[PSX,PSZ,'#3b82f6'],[-20,-13,'#f59e0b'],[SRX,SRZ,'#fde047']];
+  const marks=[[BX,18,'#ffd766'],[PSX,PSZ,'#3b82f6'],[-20,-13,'#f59e0b'],[SRX,SRZ,'#fde047'],[0,-245,'#22c55e'],[0,320,'#10b981'],[0,-580,'#a16207']];
   marks.forEach(m=>{
     const [mx,mz]=toM(m[0],m[1]);
     mmCtx.fillStyle=m[2];mmCtx.fillRect(mx-2.6,mz-2.6,5.2,5.2);
@@ -1441,11 +1813,34 @@ if(bank.step===0&&near(BX,20.5,2.5))a=c4>0?['فجّر بالسيفور',()=>{c4-
 if(bank.step===1&&near(BX,22.5,2.9))a=drill?['شغّل الدريل',()=>{bank.step=2;bank.t=0}]:['تحتاج دريل',()=>{}];
 if(bank.step===3&&near(BX,22.5,2.9))a=[story.stage===12?'اسحب دفتر الحقيقة':'خذ فلوس البنك',()=>{if(story.stage===12)triggerStoryStep();else{money+=5000;bank.step=4;bank.t=0;note='أخذتوا 5000 ريال، اهربوا!';noteT=4}}]}
 else if(inBank&&near(BX,20.5,2))a=['لازم تكون في عصابة (أو بالفصل 12)',()=>{}];
-if(mission&&hostage){const H=HQ[gangs.indexOf(mission)];
-if(foot){hostage.g.visible=true;const q=hostage.g.position;if(q.distanceTo(me_)>40)q.copy(me_);else if(q.distanceTo(me_)>2.2)moveTo(hostage,hostage.g,goal(hostage,q,me_),5.6,dt,.35);walk(hostage.g,q.distanceTo(me_)>2.2,dt)}else{hostage.g.visible=false;hostage.g.position.copy(car.position)}
-if(Math.hypot(P.x-H[0],P.z-H[1])<9){const G=mission;mission=null;hostage.g.position.set(hostage.r[0],0,hostage.r[1]);hostage.g.visible=true;hostage=null;endWanted();joinGang(G)}}
+$('hBar').style.display=(hostage&&foot)?'flex':'none';
+if(hostage){
+  const hName=hostage.G?'عضو '+hostage.G.n:hostage.type==='cop'?'عسكري':'مواطن';
+  $('hLbl').textContent='🔫 رهينة: '+hName;
+  if(foot){
+    hostage.g.visible=true;
+    // تثبيت الرهينة أمام اللاعب مباشرة مع توجيه السلاح على رأسه
+    const fwdX=Math.sin(me.rotation.y),fwdZ=Math.cos(me.rotation.y);
+    hostage.g.position.set(me_.x+fwdX*0.78,0,me_.z+fwdZ*0.78);
+    hostage.g.rotation.y=me.rotation.y;
+    hostage.g.rotation.x=0;
+    if(hostage.g.userData.arms){hostage.g.userData.arms[0].rotation.x=-2.2;hostage.g.userData.arms[1].rotation.x=-2.2}
+    if(me.userData.arms){
+      me.userData.arms[0].rotation.x=-1.75;
+      me.userData.arms[1].rotation.x=-1.15;
+      me.userData.arms[1].rotation.z=-.38;
+    }
+    if(me.userData.gun){me.userData.gun.visible=gunOut}
+  }else{
+    hostage.g.visible=false;hostage.g.position.copy(car.position);
+  }
+  if(mission&&hostage.type==='cop'){
+    const H=HQ[gangs.indexOf(mission)];
+    if(H&&Math.hypot(P.x-H[0],P.z-H[1])<9){const G=mission;mission=null;releaseHostage(false);endWanted();joinGang(G)}
+  }
+}
 if(wanted){let near_=1e9;cops.forEach(o=>{if(o===hostage||o.down>0)return;const q=o.g.position,d=q.distanceTo(P);near_=Math.min(near_,d);const t=goal(o,q,P),mv=d>8;if(mv)moveTo(o,o.g,t,foot?5:6,dt,.4);walk(o.g,mv,dt,true);
-o.cd=(o.cd||1)-dt;if(d<18&&o.cd<=0&&sees(q,P.x,P.z)){o.cd=1.8+Math.random();tracer(new THREE.Vector3(q.x,1.3,q.z),new THREE.Vector3(P.x,1.1,P.z),0x66aaff);snd(.3,.2,1800);if(Math.random()<.5)hp-=7}});
+o.cd=(o.cd||1)-dt;if(!(hostage&&!hostagePushed)&&d<18&&o.cd<=0&&sees(q,P.x,P.z)){o.cd=1.8+Math.random();tracer(new THREE.Vector3(q.x,1.3,q.z),new THREE.Vector3(P.x,1.1,P.z),0x66aaff);snd(.3,.2,1800);if(Math.random()<.5)hp-=7}});
 patrols.forEach(o=>{
   if(o.disabled>0){o.disabled-=dt;if(o.disabled<=0){o.hp=o.maxHp}return}
   const fL=Math.floor(performance.now()/180)%2;o.L[0].visible=!!fL;o.L[1].visible=!fL;
@@ -1658,7 +2053,7 @@ if(d>7+i*5&&l>.3){
   if(!blocked(q.x,nz,1.25))q.z=nz;
   o.c.rotation.y=Math.atan2(x,z);moveBody(o);
 }
-o.cd-=dt;if(d<22&&o.cd<=0&&sees(q,P.x,P.z)){o.cd=1.4+Math.random();tracer(new THREE.Vector3(q.x,1.5,q.z),new THREE.Vector3(P.x,1,P.z),0xff7040);snd(.3,.2,1800);if(Math.random()<.55)hp-=6*(1-upg.arm*.25)}});
+o.cd-=dt;if(!(hostage&&!hostagePushed)&&d<22&&o.cd<=0&&sees(q,P.x,P.z)){o.cd=1.4+Math.random();tracer(new THREE.Vector3(q.x,1.5,q.z),new THREE.Vector3(P.x,1,P.z),0xff7040);snd(.3,.2,1800);if(Math.random()<.55)hp-=6*(1-upg.arm*.25)}});
 crew.forEach((f,i)=>{const q=G.cars[i%2].c.position;f.g.visible=false;f.g.position.set(q.x+(i<2?1.8:-1.8),0,q.z)})}
 else crew.forEach(f=>{f.g.visible=true;near=Math.min(near,f.g.position.distanceTo(P))});
 if(near>130&&crew.length)sendHome(G)});
@@ -1685,7 +2080,7 @@ const x=tx-q.x,z=tz-q.z,l=Math.hypot(x,z),move=chase?(d>7||!sees(q,me.position.x
 if(l>.5)f.g.rotation.y=Math.atan2(x,z);
 if(move){const nx=q.x+x/l*(chase?5.4:3)*dt,nz=q.z+z/l*(chase?5.4:3)*dt;if(!blocked(nx,q.z,.4))q.x=nx;if(!blocked(q.x,nz,.4))q.z=nz}
 walk(f.g,move,dt,chase&&d<16);if(!f.dead)f.g.rotation.x=f.hit>0?-.3:0;
-if(chase&&d<18&&f.cd<=0&&!story.modalOpen){f.cd=1.7+Math.random();let see=true;for(let t=1;t<d;t++)if(blocked(q.x+x*t/l,q.z+z*t/l,0))see=false;const hit=see&&Math.random()<.82-d*.028;const to=me.position,miss=hit?0:(Math.random()<.5?-1.3:1.3);
+if(chase&&!(hostage&&!hostagePushed)&&d<18&&f.cd<=0&&!story.modalOpen){f.cd=1.7+Math.random();let see=true;for(let t=1;t<d;t++)if(blocked(q.x+x*t/l,q.z+z*t/l,0))see=false;const hit=see&&Math.random()<.82-d*.028;const to=me.position,miss=hit?0:(Math.random()<.5?-1.3:1.3);
 tracer(new THREE.Vector3(q.x,1.3,q.z),new THREE.Vector3(to.x+miss,1.2,to.z+miss),0xff7040);snd(.35*(1-d/30),.2,1800);if(see&&hit)hp-=9}});
 
 let act=loot&&['خذ الفلوس',()=>{money+=loot.cash;loot.cash=0}];
@@ -1743,7 +2138,7 @@ const onFoot=foot||story.modalOpen;
 const driftInput=onFoot?0:(key.H||(Math.abs(steer)>.55&&Math.hypot(vx,vz)>17)?1:0);
 if(!onFoot&&key.G){vx+=fx*(26+upg.eng*6)*carAccMult*dt;vz+=fz*(26+upg.eng*6)*carAccMult*dt}
 if(!onFoot&&key.B&&(fs>1||fs>-11)){const a=fs>1?40+upg.brk*10:18;vx-=fx*a*dt;vz-=fz*a*dt}
-if(wid===null){const k=(key.R||0)-(key.L||0);wa+=(k*360-wa)*Math.min(1,dt*8)}steer=wa/360;W.style.transform='rotate('+wa+'deg)';
+if(wid===null){const k=(key.R||0)-(key.L||0);wa+=(k*135-wa)*Math.min(1,dt*10)}steer=wa/135;W.style.transform='rotate('+wa+'deg)';
 fs=vx*fx+vz*fz;const yaw=-Math.max(-1,Math.min(1,steer*1.5))*(driftInput?2.5:2)*Math.min(1,Math.hypot(vx,vz)/7)*(1-Math.min(.4,Math.hypot(vx,vz)/90))*(fs>=0?1:-1);
 fs=vx*fx+vz*fz;const lx=vx-fx*fs,lz=vz-fz*fs,keep=Math.pow(driftInput?.3+upg.tire*.04:.001,dt),drag=Math.pow(.7,dt);
 vx=(fx*fs+lx*keep)*drag;vz=(fz*fs+lz*keep)*drag;const sp=Math.hypot(vx,vz);const top=(38+upg.eng*7)*carSpdMult;if(sp>top){vx*=top/sp;vz*=top/sp}
