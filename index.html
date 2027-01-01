@@ -771,7 +771,7 @@ if(hitInfo){
     const c=hitInfo.target;c.hit=.25;c.hp=(c.hp??c.maxHp)-dmg;
     if(c.hp<=0){
       c.down=35;c.hb.grp.visible=false;c.g.rotation.x=-1.57;c.g.position.y=.3;
-      const bonus=50+Math.floor(Math.random()*50);money+=bonus;
+      stats.kills++;stats.karma-=2;const bonus=50+Math.floor(Math.random()*50);money+=bonus;
       note='قضيت على الشرطي (+'+bonus+' ريال)';noteT=2.5;
     }
   }else if(hitInfo.kind==='patrol'){
@@ -934,7 +934,7 @@ function dialog(title,text,opts){
 }
 function hasGunInHand(){return foot&&gunOut&&me.userData.gun&&me.userData.gun.visible}
 function hitNpc(who){
-  camShake=.22;snd(.12,.5,180);
+  stats.punches++;stats.karma-=1;camShake=.22;snd(.12,.5,180);
   if(who.G){
     who.hp=(who.hp||4)-2;who.hit=.2;who.angry=18;who.G.hot=true;
     if(who.hp<=0){who.dead=true;who.g.rotation.x=-Math.PI/2;who.g.position.y=.2;money+=120;note='أسقطت عضو '+who.G.n+' (+120 ريال)';noteT=3}
@@ -957,7 +957,7 @@ function robNpc(who){
   if(who.robCd&&now<who.robCd){note='ما معه فلوس الحين، جرّب غيره';noteT=2.5;return}
   who.robCd=now+45000;
   const amt=who.type==='cop'?180+Math.floor(Math.random()*120):who.G?160+Math.floor(Math.random()*140):80+Math.floor(Math.random()*140);
-  money+=amt;snd(.14,.4,620);
+  money+=amt;stats.robberies++;stats.karma-=2;snd(.14,.4,620);
   if(who.type==='cop')alarm('سرقة رجل أمن بالسلاح');
   else if(who.G){who.angry=18;who.G.hot=true}
   else if(Math.random()<.65)alarm('بلاغ سرقة مسلّحة');
@@ -967,7 +967,7 @@ function grabHostage(who){
   if(!hasGunInHand()){note='لازم يكون الفرد بيدك عشان تمسك الرهينة!';noteT=3.5;snd(.15,.25,160);return}
   if(gun!==0){note='اسحب الفرد (المسدس) بيدك أول عشان تمسك الرهينة!';noteT=3.5;snd(.15,.25,180);return}
   if(hostage){note='معاك رهينة أصلاً! تصرّف معها أول';noteT=3;return}
-  hostage=who;hostagePatience=100;hostagePushed=false;negLogArr=[];negRound=0;negOffer=0;
+  hostage=who;stats.hostagesTaken++;stats.karma-=2;hostagePatience=100;hostagePushed=false;negLogArr=[];negRound=0;negOffer=0;
   if(who.G){who.G.hot=true;alarm('اختطاف عضو عصابة')}
   else{alarm(who.type==='cop'?'خطفت عسكري!':'بلاغ خطف رهينة')}
   note=who.G?'معاك رهينة من '+who.G.n+'! ما يطلقون عليك إلا إذا زودتها معاهم':'معاك رهينة! الشرطة موقفة إطلاق النار إلا إذا زودتها معاهم';
@@ -980,6 +980,7 @@ function releaseHostage(cool){
   if(cool&&h.G){sendHome(h.G)}
   else if(h.r){h.g.position.set(h.r[0],0,h.r[1])}
   h.g.visible=true;hostage=null;hostagePushed=false;hostagePatience=100;$('negModal').style.display='none';
+  if(cool){stats.peacefulNegs++;stats.karma+=2}
   if(cool&&!h.G)endWanted();
   note='أطلقت سراح الرهينة';noteT=2.8;
 }
@@ -987,7 +988,7 @@ function execHostage(){
   if(!hostage)return;
   if(!hasGunInHand()){note='لازم يكون السلاح بيدك!';noteT=2.5;return}
   const h=hostage;
-  snd(.35,.75,260);camShake=.58;red=.55;
+  stats.executions++;stats.kills++;stats.karma-=5;snd(.35,.75,260);camShake=.58;red=.55;
   if(h.G){
     h.dead=true;h.hp=0;h.g.rotation.x=-Math.PI/2;h.g.position.y=.22;
     h.G.hot=true;foes.forEach(f=>{if(f.G===h.G&&!f.dead)f.angry=30});
@@ -1040,7 +1041,7 @@ function pushNegMsg(r,t){
 function drainPatience(amt,reason){
   hostagePatience=Math.max(0,hostagePatience-amt);
   if(hostagePatience<=0&&!hostagePushed){
-    hostagePushed=true;
+    hostagePushed=true;stats.failedNegs++;stats.karma-=2;
     if(hostage&&hostage.G){hostage.G.hot=true;foes.forEach(f=>{if(f.G===hostage.G&&!f.dead)f.angry=30})}
     else alarm('فشل التفاوض! هجوم كامل');
     pushNegMsg('sys','⚠️ '+reason+' — زودتها معاهم! وقفوا التفاوض وبدأوا إطلاق النار!');
@@ -1306,6 +1307,123 @@ dialog('مركز الشرطة','أهلاً بك في مكتب الضابط',opts
 // =========================================================================
 // 7) نظام القصة المزدوجة (مسار المجرم + مسار العسكري) — 12 فصلاً لكل مسار
 // =========================================================================
+const ENDINGS_KEY='qiblatain_endings_v1';
+const stats={
+  kills:0,executions:0,hostagesTaken:0,peacefulNegs:0,failedNegs:0,
+  robberies:0,punches:0,bankRobbed:false,wantedTimes:0,driftPeak:0,karma:0
+};
+function resetStats(){
+  Object.assign(stats,{kills:0,executions:0,hostagesTaken:0,peacefulNegs:0,failedNegs:0,robberies:0,punches:0,bankRobbed:false,wantedTimes:0,driftPeak:0,karma:0});
+}
+function loadUnlockedEndings(){
+  try{return JSON.parse(localStorage.getItem(ENDINGS_KEY)||'[]')}catch(_){return []}
+}
+function saveUnlockedEnding(id){
+  try{
+    const arr=loadUnlockedEndings();
+    if(!arr.includes(id)){arr.push(id);localStorage.setItem(ENDINGS_KEY,JSON.stringify(arr))}
+    return arr.length;
+  }catch(_){return 1}
+}
+const ENDINGS_40=[
+  // 01-08: مسار القانون والشرف
+  {id:1,f:'الشرف',t:'حارس طيبة الأسطوري',d:'حسمت الملف بدون إراقة دماء وبأعلى انضباط، وصرت قدوة في أحياء المدينة كلها.'},
+  {id:2,f:'الشرف',t:'درع المسجد النبوي',d:'قدّمت حماية الناس على كل شيء، وأُسقطت الشبكة دون أن يُصاب رهينة واحد.'},
+  {id:3,f:'الشرف',t:'الضابط النظيف',d:'رفضت الرشوة والسرقة وكشفت المتورطين بالحقيقة الكاملة أمام القيادة.'},
+  {id:4,f:'الشرف',t:'صوت العدل الهادئ',d:'نجحت مفاوضاتك وحقنت دماء كثيرة لتنتهي الليلة بأقل خسائر ممكنة.'},
+  {id:5,f:'الشرف',t:'الظل الأبيض',d:'تحرّكت بصمت وذكاء، أغلقت القضية ولم تترك وراءك أي فوضى.'},
+  {id:6,f:'الشرف',t:'شاهد الحقيقة',d:'أخرجت ملف «الشفرة الخضراء» سالماً للرأي العام فانكشف الجميع.'},
+  {id:7,f:'الشرف',t:'عودة النظام',d:'بعد ليلة طويلة من الكمائن، عادت الدوريات للسيطرة على الدائري بفضلك.'},
+  {id:8,f:'الشرف',t:'الضابط الغامض',d:'أنهيت الملف ثم انسحبت من الواجهة وتركت اسمك سراً بين ملفات طيبة.'},
+  // 09-16: مسار الدبلوماسية والمفاوضات
+  {id:9,f:'الدبلوماسية',t:'سيد التفاوض',d:'أدرت أخطر الأزمات بالكلمة وحدها وخرجت رابحاً دون إطلاق رصاصة زائدة.'},
+  {id:10,f:'الدبلوماسية',t:'عقل المافيا الهادئ',d:'تفاوضت مع العصابات والشرطة بذكاء بارد وجعلت الجميع ينفّذ شروطك.'},
+  {id:11,f:'الدبلوماسية',t:'وسيط الدائري',d:'صرت الرجل الذي يلجأ إليه الطرفان عند كل أزمة رهينة أو تسليم.'},
+  {id:12,f:'الدبلوماسية',t:'صفقة الفجر',d:'وقّعت اتفاقاً سرياً قبل الشروق أنقذ الرهائن وأنهى الحرب المفتوحة.'},
+  {id:13,f:'الدبلوماسية',t:'اللسان الحاد',d:'كسبت أكثر من مفاوضة بجرأة أعصابك وضبطك لحظة الضغط.'},
+  {id:14,f:'الدبلوماسية',t:'السلام المسلّح',d:'رفعت السلاح دون أن تفتك، وأجبرت خصومك على احترام التهدئة.'},
+  {id:15,f:'الدبلوماسية',t:'المهرب اللبق',d:'أخرجت الرهينة والملف بصفقة ذكية دون أن تحرق أوراقك.'},
+  {id:16,f:'الدبلوماسية',t:'توازن القوى',d:'لم تنتصر الشرطة وحدها ولا العصابات… أنت من فرض قواعد اللعبة.'},
+  // 17-24: مسار الإمبراطورية والمال
+  {id:17,f:'الثروة',t:'إمبراطور الدائري',d:'سيطرت على السوق والمال والسيارات الفخمة وصرت الرقم الأول في طيبة.'},
+  {id:18,f:'الثروة',t:'ملك المعرض الفخم',d:'أسطول سياراتك النادرة سبق سمعتك في كل شارع من قباء إلى أحد.'},
+  {id:19,f:'الثروة',t:'مليونير الليلة الواحدة',d:'خرجت بثروة ضخمة من البنك والمفاوضات واختفيت بحياة فاخرة.'},
+  {id:20,f:'الثروة',t:'اللص المحترف',d:'خططت ونفّذت سرقات مسلحة بدقة وجمعت غنائمك دون أن تقع.'},
+  {id:21,f:'الثروة',t:'تاجر الخزائن',d:'حوّلت ملف «الشفرة الخضراء» إلى صفقة مالية كبرى قلبت الموازين.'},
+  {id:22,f:'الثروة',t:'صائد الفديات',d:'عشت على صفقات الخطف والمفاوضات المالية وخرجت بحقيبة عامرة.'},
+  {id:23,f:'الثروة',t:'الذئب الذهبي',d:'غني ومطارد، تملك أكثر مما تحلم به وتعرف كيف تفلت عند الخطر.'},
+  {id:24,f:'الثروة',t:'صفقة الشفق',d:'خرجت بربح جيد وبأقل لفت للأنظار؛ ليلة مربحة بكل المقاييس.'},
+  // 25-32: مسار الشارع والدريفت
+  {id:25,f:'الشارع',t:'أسطورة الدريفت في طيبة',d:'دخان كفراتك غطّى شوارع القبلتين والدائري وصرت حكاية كل سائق.'},
+  {id:26,f:'الشارع',t:'شبح الهروب الكبير',d:'طاردتك الدوريات عشرات المرات ولم تمسك طرف ظلك أبداً.'},
+  {id:27,f:'الشارع',t:'سائق الفجر الحر',d:'أنهيت الملف على طريقتك ثم انطلقت في طريق أحد بلا قيود.'},
+  {id:28,f:'الشارع',t:'ملك طريق الملك فهد',d:'سيطرت على الإسفلت بسرعة مجنونة وذكاء ميداني بين الأحياء.'},
+  {id:29,f:'الشارع',t:'بطل الأزقة',d:'تعرف كل زقاق بين القبلتين والمركزية، وأنهيت القضية بخبرة الشارع.'},
+  {id:30,f:'الشارع',t:'الخارج عن القالب',d:'لا أنت شرطي تقليدي ولا مجرم عادي… رجل حر بقوانينه الخاصة.'},
+  {id:31,f:'الشارع',t:'نسر قباء',d:'انطلقت سريعاً نحو جنوب المدينة وأغلقت القصة بوقفة واثقة.'},
+  {id:32,f:'الشارع',t:'المطارد الأبدي',d:'أغلقت الفصل الأخير بينما ما زالت صافرات الإنذار تتردد خلفك في الأفق.'},
+  // 33-40: مسار الظلام والتصعيد
+  {id:33,f:'الظلام',t:'جزار الليالي السوداء',d:'لم ترحم أحداً في طريقك؛ إعداماتك وأسلحتك تركت المدينة في حالة صدمة.'},
+  {id:34,f:'الظلام',t:'كابوس الشرطة',d:'أشعلت استنفاراً لم تشهده طيبة من قبل وتحوّلت لعدو عام رقم واحد.'},
+  {id:35,f:'الظلام',t:'قائد الفوضى',d:'فشلت كل المفاوضات وتحدث الرصاص وحده حتى سقط الجميع حولك.'},
+  {id:36,f:'الظلام',t:'السفّاح الصامت',d:'أنهيت المهمة بأعلى عدد من الضحايا وتركت أثراً لا يُمحى.'},
+  {id:37,f:'الظلام',t:'حارق الجسور',d:'غضبت عليك العصابات والشرطة معاً بعد ما زودتها في التصعيد والضرب.'},
+  {id:38,f:'الظلام',t:'المنتقم القاسي',d:'ضربت بقسوة وأعدمت من وقف بطريقك حتى وصلت للخزنة بالقوة المطلقة.'},
+  {id:39,f:'الظلام',t:'الظل الملطخ',d:'أمسكت الحقيقة بيدك لكن يديك كانتا ملوثتين بثمن ليلة قاسية.'},
+  {id:40,f:'الظلام',t:'رماد الخزنة',d:'انتهت القصة وسط الرصاص والدخان؛ نجوت وحدك لكن المدينة لن تنسى.'}
+];
+function resolveEnding40(){
+  const s=stats,isCop=story.path==='cop';
+  const cars=ownedCars.length,dr=Math.max(s.driftPeak,Math.floor(score));
+  const reasons=[];
+  if(s.executions>0)reasons.push('إعدام رهائن ('+s.executions+')');
+  if(s.kills>0)reasons.push('إسقاطات ('+s.kills+')');
+  if(s.peacefulNegs>0)reasons.push('مفاوضات ناجحة ('+s.peacefulNegs+')');
+  if(s.failedNegs>0)reasons.push('تصعيد مفاوضات ('+s.failedNegs+')');
+  if(s.robberies>0)reasons.push('سرقات مسلّحة ('+s.robberies+')');
+  if(s.punches>0)reasons.push('ضرب ('+s.punches+')');
+  if(s.wantedTimes>0)reasons.push('مطاردات ('+s.wantedTimes+')');
+  if(cars>1)reasons.push('سيارات مملوكة ('+cars+')');
+  if(dr>=50)reasons.push('دريفت ('+dr+')');
+  reasons.push('ثروة ('+money.toLocaleString()+' ريال)');
+
+  let id=8;
+  // 1) مسار الظلام والتصعيد (33-40)
+  if(s.executions>=2||s.kills>=12){
+    id=s.executions>=3?33:s.wantedTimes>=4?34:s.failedNegs>=2?35:s.kills>=16?36:38;
+  }else if(s.executions===1||s.failedNegs>=2||s.punches>=5){
+    id=s.failedNegs>=2?37:s.executions===1?39:s.kills>=6?40:38;
+  // 2) مسار الدبلوماسية والمفاوضات (09-16)
+  }else if(s.peacefulNegs>=3){
+    id=s.kills===0?9:isCop?12:s.robberies>0?15:10;
+  }else if(s.peacefulNegs>=1&&s.executions===0){
+    id=s.hostagesTaken>=2?11:s.kills<=2?14:s.wantedTimes>=2?16:13;
+  // 3) مسار الإمبراطورية والمال (17-24)
+  }else if(money>=100000||cars>=4){
+    id=cars>=4?18:s.robberies>=2?17:19;
+  }else if(money>=35000||s.robberies>=3||s.bankRobbed){
+    id=s.robberies>=4?20:s.bankRobbed?21:s.hostagesTaken>=1?22:money>=50000?23:24;
+  // 4) مسار الشارع والدريفت (25-32)
+  }else if(dr>=250||s.wantedTimes>=5){
+    id=dr>=600?25:s.wantedTimes>=6?26:dr>=400?28:32;
+  }else if(!isCop&&s.kills<=5&&dr>=80){
+    id=s.wantedTimes<=1?27:s.punches>=2?29:cars>=2?31:30;
+  // 5) مسار القانون والشرف (01-08)
+  }else if(isCop){
+    id=s.kills===0&&s.robberies===0&&s.hostagesTaken===0?1
+      :s.executions===0&&s.robberies===0?2
+      :s.karma>=0?3
+      :s.peacefulNegs>0?4
+      :s.wantedTimes===0?5
+      :s.bankRobbed?6
+      :s.kills<=4?7:8;
+  }else{
+    id=s.karma>=0?6:s.robberies===0?30:s.wantedTimes>=2?26:s.kills<=3?24:40;
+  }
+  const end=ENDINGS_40.find(x=>x.id===id)||ENDINGS_40[0];
+  return {end,reasons};
+}
+
 const story={
   path:null,
   stage:0,
@@ -1323,7 +1441,7 @@ function saveStory(){
     localStorage.setItem(SAVE_KEY,JSON.stringify({
       path:story.path,stage:story.stage,cpIdx:story.cpIdx,driftStart:story.driftStart,
       score,log:story.log,ending:story.ending,
-      money,ammo,armor,meds,drill,c4,owned,gun,upg,ownedCars,activeCarId
+      money,ammo,armor,meds,drill,c4,owned,gun,upg,ownedCars,activeCarId,stats
     }));
   }catch(_){}
 }
@@ -1337,7 +1455,7 @@ function loadStory(){
 const CAMPAIGNS={
   criminal:{
     label:'مسار المجرم',
-    title:'ليلة الرماد',
+    title:'ليالي طيبة: خفايا الدائري (الشارع)',
     color:'crim',
     chapters:[
       null,
@@ -1406,7 +1524,7 @@ const CAMPAIGNS={
   },
   cop:{
     label:'مسار العسكري',
-    title:'الظل الأزرق',
+    title:'ليالي طيبة: خفايا الدائري (الأمن)',
     color:'cop',
     chapters:[
       null,
@@ -1557,42 +1675,28 @@ function startPath(pathKey,fromSaved){
   }
 }
 
-function showPathSelector(){
+function showPathSelector(autoOnly){
   const saved=loadStory();
-  let extra='<div class="pathGrid">';
-  extra+='<div class="pathCard crim" id="pickCrim"><b>🕶️ مسار المجرم — ليلة الرماد</b><small>12 فصلًا • ابحث عن أخوك المفقود «فهد»، نافس عصابات الحي الخمس، واقتحم البنك لكشف الخائن الحقيقي.<br>3 نهايات مختلفة.</small></div>';
-  extra+='<div class="pathCard cop" id="pickCop"><b>👮 مسار العسكري — الظل الأزرق</b><small>12 فصلًا • افتح تحقيقاً رسمياً في جريمة البنك، اكشف تورّط الفاسدين داخل مركز الشرطة، وحرّر الرهينة.<br>3 نهايات مختلفة.</small></div>';
-  extra+='</div>';
-  const btns=[];
-  if(saved&&saved.path&&saved.stage>=1&&saved.stage<=12){
-    btns.push({label:'▶ استكمال الحفظ ('+CAMPAIGNS[saved.path].label+' - فصل '+saved.stage+'/12)',fn:()=>{
-      resetWorldForPathChange();
-      story.path=saved.path;story.stage=saved.stage;story.cpIdx=saved.cpIdx||0;
-      story.driftStart=saved.driftStart??0;story.log=saved.log||[];story.ending=saved.ending||null;
-      score=saved.score??score;
-      money=saved.money??money;ammo=saved.ammo??ammo;armor=saved.armor??armor;meds=saved.meds??meds;
-      drill=!!saved.drill;c4=saved.c4??c4;
-      if(Array.isArray(saved.owned)){owned.length=0;saved.owned.forEach(x=>owned.push(x))}
-      if(saved.upg)Object.assign(upg,saved.upg);
-      if(Array.isArray(saved.ownedCars)&&saved.ownedCars.length){ownedCars=saved.ownedCars.slice();applyCarStats(saved.activeCarId??0)}
-      setGun(saved.gun??0);
-      if(saved.path==='cop'&&saved.stage>=2)joinPolice();
-      if(saved.stage===11)fahadMesh.visible=true;
-      updateStoryUI();note='تم استكمال حفظك بنجاح';noteT=3;
-    }});
+  if(saved&&saved.path&&saved.stage>=1&&saved.stage<=12&&autoOnly){
+    resetWorldForPathChange();
+    story.path=saved.path;story.stage=saved.stage;story.cpIdx=saved.cpIdx||0;
+    story.driftStart=saved.driftStart??0;story.log=saved.log||[];story.ending=saved.ending||null;
+    score=saved.score??score;
+    money=saved.money??money;ammo=saved.ammo??ammo;armor=saved.armor??armor;meds=saved.meds??meds;
+    drill=!!saved.drill;c4=saved.c4??c4;
+    if(Array.isArray(saved.owned)){owned.length=0;saved.owned.forEach(x=>owned.push(x))}
+    if(saved.upg)Object.assign(upg,saved.upg);
+    if(Array.isArray(saved.ownedCars)&&saved.ownedCars.length){ownedCars=saved.ownedCars.slice();applyCarStats(saved.activeCarId??0)}
+    if(saved.stats&&typeof saved.stats==='object')Object.assign(stats,saved.stats);
+    setGun(saved.gun??0);
+    if(saved.path==='cop'&&saved.stage>=2)joinPolice();
+    if(saved.stage===11)fahadMesh.visible=true;
+    updateStoryUI();note='تم استكمال حفظك تلقائياً';noteT=3;
+    return;
   }
-  showStoryModal({
-    badge:'قبلتين دريفت • حملة قصصية كاملة (60–90 دقيقة)',
-    title:'اختر مسارك في «ليلة الرماد»',
-    text:'كل مسار يحتوي على 12 فصلًا مترابطًا بنقاط تفتيش، دريفت، كمائن، اقتحامات، وحفظ تلقائي، وتروي نفس المؤامرة من زاويتين مختلفتين:',
-    extraHtml:extra,
-    buttons:btns
-  });
-  setTimeout(()=>{
-    const pc=$('pickCrim'),pp=$('pickCop');
-    if(pc)pc.onclick=()=>{closeStoryModal();startPath('criminal',false)};
-    if(pp)pp.onclick=()=>{closeStoryModal();startPath('cop',false)};
-  },0);
+  resetStats();
+  startPath('criminal',true);
+  note='بدأت «ليالي طيبة: خفايا الدائري» — أفعالك تحدد نهايتك من 40 نهاية!';noteT=4.5;
 }
 
 function showStoryLog(){
@@ -1644,30 +1748,22 @@ function triggerStoryStep(){
   const cur=getCurChapter();if(!cur)return;
   const camp=CAMPAIGNS[story.path];
   if(cur.type==='bank'){
+    const {end,reasons}=resolveEnding40();
+    const unlockedCount=saveUnlockedEnding(end.id);
+    story.ending='#'+String(end.id).padStart(2,'0')+' '+end.t;
+    story.stage=13;
+    addLog('النهاية '+String(end.id).padStart(2,'0')+'/40: '+end.t,end.d);
+    saveStory();updateStoryUI();snd(.55,.45,1700);
     showStoryModal({
-      badge:camp.label+' • الفصل 12 من 12 (النهاية)',
-      title:cur.t,
-      speaker:'قرارك الأخير قبل الفجر',
-      text:'فتحت الخزنة! أمامك «دفتر الحسابات السري» الذي يدين الضابط طارق وماجد والعصابات الخمس.\nاختر كيف تريد إنهاء القصة:',
-      buttons:cur.endings.map((e,idx)=>({
-        label:e.label,alt:idx===2,
-        fn:()=>{
-          e.reward();
-          story.ending=e.name;
-          story.stage=13;
-          addLog('النهاية: '+e.name,'أنهيت '+camp.label+' بالكامل.');
-          saveStory();updateStoryUI();snd(.55,.45,1700);
-          showStoryModal({
-            badge:'🎬 اكتمل '+camp.label+' (12 / 12)',
-            title:e.name,
-            text:'ألف مبروك! ختمت '+camp.title+' بالكامل.\nتقدر الآن تكمل اللعب الحر بالحي أو تعيد القصة من المسار الآخر (عسكري / مجرم) لتكتشف الجانب الثاني من المؤامرة!',
-            buttons:[
-              {label:'كمّل اللعب الحر',fn:null},
-              {label:'جرّب المسار الآخر',alt:true,fn:showPathSelector}
-            ]
-          });
-        }
-      }))
+      badge:'🎬 النهاية '+String(end.id).padStart(2,'0')+' من 40 • '+end.f+' (مكتشف: '+unlockedCount+'/40)',
+      title:end.t,
+      speaker:'النهاية تحدّدت تلقائياً بناءً على أفعالك في المدينة',
+      text:end.d+'\n\nسبب حصولك على هذه النهاية:\n• '+reasons.join(' • '),
+      hint:'كل أفعالك (القتل، الإعدامات، التفاوض، السرقات، الدريفت، السيارات، والثروة) تحدد نهايتك من بين 40 نهاية مختلفة — بدون أزرار اختيار!',
+      buttons:[
+        {label:'كمّل اللعب الحر',fn:null},
+        {label:'ابدأ قصة جديدة لنهاية مختلفة',alt:true,fn:()=>{resetStats();showPathSelector()}}
+      ]
     });
     return;
   }
@@ -1793,7 +1889,7 @@ function drawMinimap(P,yaw){
 // 9) الجريمة والشرطة وفزعة العصابة
 // =========================================================================
 const bank={step:0,t:0};
-function alarm(t){if(!wanted&&job!=='police'){wanted=true;note=t+'، جاك بلاغ للشرطة!';noteT=4;snd(.6,1,900);streetCallout('بلاغ عاجل! مطلوب للشرطة، أوقف فوراً','cop',5)}}
+function alarm(t){if(!wanted&&job!=='police'){wanted=true;stats.wantedTimes++;note=t+'، جاك بلاغ للشرطة!';noteT=4;snd(.6,1,900);streetCallout('بلاغ عاجل! مطلوب للشرطة، أوقف فوراً','cop',5)}}
 function endWanted(){wanted=false;cops.forEach(o=>{o.down=0;o.hp=o.maxHp;o.hit=0;o.hb.grp.visible=false;o.g.rotation.x=0;o.g.position.set(o.r[0],0,o.r[1]);o.to=1});patrols.forEach(pa=>{pa.disabled=0;pa.stun=0;pa.hp=pa.maxHp})}
 function crime(dt){
 if(job==='police'){pay-=dt;if(pay<=0){pay=60;money+=200;note='نزل راتبك 200 ريال';noteT=4}}
@@ -1811,7 +1907,7 @@ const canRobBank=(job&&job!=='police')||story.stage===12;
 if(canRobBank){
 if(bank.step===0&&near(BX,20.5,2.5))a=c4>0?['فجّر بالسيفور',()=>{c4--;bank.step=1;vdoor.visible=false;const idx=statics.indexOf(vdoor.st);if(idx>=0)statics.splice(idx,1);red=.6;camShake=.55;snd(1,.9,500);alarm('صوت انفجار')}]:['تحتاج سيفور',()=>{}];
 if(bank.step===1&&near(BX,22.5,2.9))a=drill?['شغّل الدريل',()=>{bank.step=2;bank.t=0}]:['تحتاج دريل',()=>{}];
-if(bank.step===3&&near(BX,22.5,2.9))a=[story.stage===12?'اسحب دفتر الحقيقة':'خذ فلوس البنك',()=>{if(story.stage===12)triggerStoryStep();else{money+=5000;bank.step=4;bank.t=0;note='أخذتوا 5000 ريال، اهربوا!';noteT=4}}]}
+if(bank.step===3&&near(BX,22.5,2.9))a=[story.stage===12?'اسحب دفتر الحقيقة':'خذ فلوس البنك',()=>{if(story.stage===12)triggerStoryStep();else{money+=5000;stats.bankRobbed=true;stats.karma-=3;bank.step=4;bank.t=0;note='أخذتوا 5000 ريال، اهربوا!';noteT=4}}]}
 else if(inBank&&near(BX,20.5,2))a=['لازم تكون في عصابة (أو بالفصل 12)',()=>{}];
 $('hBar').style.display=(hostage&&foot)?'flex':'none';
 if(hostage){
@@ -2127,7 +2223,7 @@ mkDoor=d=>make(shape(d.w,4,d.d),d.x,2,d.z,false);gangs.forEach(closeDoor);
 V=new Jolt.Vec3(0,0,0);
 $('loadBar').style.width='100%';
 const ld=$('loader');if(ld){ld.style.opacity='0';setTimeout(()=>ld.style.display='none',360)}
-showPathSelector();
+showPathSelector(true);
 }
 function sync(b,m){const p=b.GetPosition(),q=b.GetRotation();m.position.set(p.GetX(),p.GetY(),p.GetZ());m.quaternion.set(q.GetX(),q.GetY(),q.GetZ(),q.GetW())}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;if(dt<=0)return;
@@ -2143,7 +2239,7 @@ fs=vx*fx+vz*fz;const yaw=-Math.max(-1,Math.min(1,steer*1.5))*(driftInput?2.5:2)*
 fs=vx*fx+vz*fz;const lx=vx-fx*fs,lz=vz-fz*fs,keep=Math.pow(driftInput?.3+upg.tire*.04:.001,dt),drag=Math.pow(.7,dt);
 vx=(fx*fs+lx*keep)*drag;vz=(fz*fs+lz*keep)*drag;const sp=Math.hypot(vx,vz);const top=(38+upg.eng*7)*carSpdMult;if(sp>top){vx*=top/sp;vz*=top/sp}
 const lat=Math.hypot(lx,lz);
-if(!onFoot&&lat>4&&sp>9)score+=lat*dt*2;
+if(!onFoot&&lat>4&&sp>9){score+=lat*dt*2;if(score>stats.driftPeak)stats.driftPeak=Math.floor(score)}
 updateDriftAudio(!onFoot&&driftInput&&sp>8,lat);
 if(onFoot){vx*=.8;vz*=.8}V.Set(vx,vy,vz);BI.SetLinearVelocity(cb.GetID(),V);V.Set(0,onFoot?0:yaw,0);BI.SetAngularVelocity(cb.GetID(),V);
 jolt.Step(dt,dt>1/55?2:1);
