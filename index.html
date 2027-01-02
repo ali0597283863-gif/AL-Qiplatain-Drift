@@ -46,7 +46,7 @@ button{position:fixed;border:2px solid #fff8;border-radius:22px;background:#000a
 #J i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffc;pointer-events:none}
 canvas{touch-action:none;display:block}
 #A{right:170px;bottom:160px;display:none}
-#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#ffffff;box-shadow:0 0 0 1.5px rgba(0,0,0,.8),0 0 4px rgba(0,0,0,.7);display:none;pointer-events:none;z-index:2;font-size:0;transition:background .08s,transform .08s}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:3.5px;height:3.5px;border-radius:50%;background:#ffffff;box-shadow:0 0 0 1px rgba(0,0,0,.88),0 0 2px rgba(0,0,0,.6);display:none;pointer-events:none;z-index:2;font-size:0;transition:background .08s,transform .08s}
 #cross.lock{background:#ff3b3b;transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 0 1.5px rgba(0,0,0,.85),0 0 8px #ff2222}
 #loader{position:fixed;inset:0;background:radial-gradient(circle at center,#1d232f,#0c0f15);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30;direction:rtl;transition:opacity .35s}
 #loader h1{margin:0;font-size:28px;color:#ffd066;letter-spacing:.5px}
@@ -192,6 +192,23 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
 #punchBtn:active,#sprintBtn:active{transform:scale(.93)}
 #onPeerOpts{display:none;flex-direction:column;gap:6px;background:rgba(15,23,42,.95);border:1.5px solid #facc15;border-radius:12px;padding:9px}
 #onJobBox{display:none;flex-direction:column;gap:5px;background:rgba(30,58,138,.45);border:1.5px solid #60a5fa;border-radius:12px;padding:9px;font-size:12.5px}
+
+#onMissionsBtn{display:none;border-color:rgba(96,165,250,.9)!important;color:#93c5fd!important;background:rgba(30,58,138,.82)!important}
+#onMissionsModal{position:fixed;inset:0;background:rgba(4,7,14,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:12px;z-index:20;direction:rtl}
+.omCard{width:min(480px,95vw);max-height:88vh;overflow-y:auto;background:linear-gradient(160deg,#0f172a,#090d16);border:1.5px solid #60a5fa;border-radius:18px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.88);animation:cardPop .22s ease-out}
+.omItem{background:rgba(30,41,59,.88);border:1.5px solid rgba(148,163,184,.28);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.omItem.coop{border-color:rgba(250,204,21,.65)}
+.omItem button{position:static;border-radius:10px;padding:6px 11px;font-size:12.5px;font-weight:700;border:1.5px solid #60a5fa;background:#1d4ed8;color:#fff;cursor:pointer}
+.omItem.coop button{background:#a16207;border-color:#fde047}
+
+#missileBtn,#airExitBtn,#airUpBtn,#airDnBtn{position:fixed;display:none;z-index:5;padding:9px 14px;border-radius:18px;font:800 13px system-ui,sans-serif;color:#fff;touch-action:none!important;border:2px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#missileBtn{right:18px;bottom:162px;background:linear-gradient(135deg,#dc2626,#991b1b);border-color:#fca5a5}
+#airExitBtn{left:18px;bottom:186px;background:rgba(30,41,59,.92);border-color:#cbd5e1}
+#airUpBtn{right:92px;bottom:112px;background:rgba(3,105,161,.9);border-color:#7dd3fc}
+#airDnBtn{right:18px;bottom:112px;background:rgba(71,85,105,.9);border-color:#cbd5e1}
+
+#rpgBtn{position:fixed;right:18px;bottom:214px;display:none;z-index:5;padding:8px 13px;border-radius:18px;font:800 12.5px system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#b45309,#7c2d12);border:2px solid #fdba74;box-shadow:0 4px 14px rgba(0,0,0,.5);touch-action:none!important}
+#rpgBtn:active{transform:scale(.94)}
 </style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head><body>
 <div id="loader"><h1>قبلتين دريفت</h1><p id="loadText">جاري تجهيز المدينة والمركبات...</p><div id="loadBarWrap"><div id="loadBar"></div></div></div>
@@ -200,6 +217,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
 <div id="topLeftControls">
   <button id="storyBtn">📖 القصة</button>
   <button id="onlineBtn" class="utilBtn" title="لعب أونلاين مع أخوياك">🌐 أونلاين</button>
+  <button id="onMissionsBtn" class="utilBtn" title="اختيار مهمة أونلاين">🎯 المهام</button>
   <button id="mapBtn" class="utilBtn" title="فتح الخريطة الكاملة">🗺️ الخريطة</button>
   <button id="muteBtn" class="utilBtn" title="كتم/تشغيل الصوت">🔊</button>
   <button id="qualBtn" class="utilBtn" title="تغيير جودة الرسوميات">جودة: عالية</button>
@@ -218,12 +236,16 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
   <div id="onChatLog"><div style="color:#94a3b8;text-align:center">أنشئ غرفة وأرسل الكود لخويك للعب والشات المباشر</div></div>
   <div class="onRow"><input id="onChatIn" maxlength="120" placeholder="اكتب رسالة لأخوياك..."><button id="onChatSend" style="background:#7c3aed;border-color:#c4b5fd">إرسال</button></div>
   <button id="onLeave" style="display:none;background:#991b1b;border-color:#fca5a5">قطع الاتصال</button>
+</div></div><div id="onMissionsModal"><div class="omCard">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:#93c5fd;font-size:15.5px">🎯 مهام الأونلاين — اختر مهمتك</b><button id="omClose" style="position:static;padding:5px 11px;font-size:12.5px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff">إغلاق</button></div>
+  <div id="omMeta" style="font-size:12px;color:#cbd5e1">بدون قصة • بدون فراشة • بدون نهاية — الأرباح تتقسم حسب المجهود!</div>
+  <div id="omList" style="display:flex;flex-direction:column;gap:7px"></div>
 </div></div><div id="fullMapModal"><div class="fmCard"><div class="fmHead"><b>🗺️ خريطة المدينة المنورة الكاملة</b><button id="fmClose">إغلاق</button></div><canvas id="fullMapCanvas" width="600" height="520"></canvas><div class="fmLegend"><span><i style="background:#ef4444"></i>موقعك</span><span><i style="background:#facc15"></i>هدف المهمة</span><span><i style="background:#3b82f6"></i>مسار الوجهة (GPS)</span><span><i style="background:#f43f5e"></i>قصر كافح</span><span><i style="background:#22c55e"></i>المسجد النبوي</span><span><i style="background:#10b981"></i>مسجد قباء</span><span><i style="background:#a16207"></i>جبل أحد</span><span><i style="background:#14b8a6"></i>مسجد القبلتين</span><span><i style="background:#3b82f6"></i>الشرطة</span><span><i style="background:#ffd766"></i>البنك</span><span><i style="background:#fde047"></i>المعرض</span></div></div></div>
 <div id="storyBar" style="display:none"><div class="ch"><span id="sbCh"></span><span id="sbPath"></span></div><div class="obj" id="sbObj"></div><div class="meta"><span id="sbDist"></span><span id="sbExtra"></span></div><div class="prog"><i id="sbProg"></i></div></div><button id="qHealBtn">💊 علاج</button>
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
 <svg class="p" id="G" viewBox="0 0 50 110"><rect x="5" y="4" width="40" height="102" rx="12" fill="#b9bcc0" stroke="#222" stroke-width="5"/><path d="M14 20H36M14 36H36M14 52H36M14 68H36M14 84H36" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
-<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="punchBtn">👊 ضرب</button><button id="sprintBtn">🏃 ركض</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div id="negChips"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross"></div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
+<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="rpgBtn">💥 RPG</button><button id="missileBtn">🚀 صاروخ</button><button id="airExitBtn">🪂 نزول</button><button id="airUpBtn">⬆️ ارتفاع</button><button id="airDnBtn">⬇️ نزول</button><button id="punchBtn">👊 ضرب</button><button id="sprintBtn">🏃 ركض</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div id="negChips"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross"></div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
 <div id="phoneModal"><div class="phFrame"><div class="phNotch"></div><div class="phTop"><span id="phTime">08:00</span><span>📶 5G 🔋 94%</span></div><div class="phScreen" id="phScreen"></div><div class="phBtnRow"><button id="phBack" style="display:none">↩ رجوع</button><button id="phClose">إغلاق الجوال</button></div></div></div>
 <div id="jailBar"><b id="jailTxt">⛓️ مكلبش في زنزانات القصر</b><div id="jailSub" style="font-size:12px;color:#fde68a"></div><div class="jBtns"><button id="jailBail">💸 دفع كفالة (1,000 ريال)</button></div></div>
 <div id="storyModal"><div class="smCard" id="smCard"></div></div>
@@ -355,8 +377,8 @@ function streetCallout(text,role='gang',cd=9){
 // =========================================================================
 try{
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc4b7a6);
-const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.5,1500);
-scene.fog=new THREE.FogExp2(0xc9bca8,0.0012);
+const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.5,5800);
+scene.fog=new THREE.FogExp2(0xc9bca8,0.00042);
 const ren=new THREE.WebGLRenderer({antialias:!prefs.lowQ,powerPreference:'high-performance'});
 ren.setPixelRatio(prefs.lowQ?1:Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
@@ -379,7 +401,7 @@ const [asN,asR]=noiseMaps(.8,.72),[saN,saR]=noiseMaps(.5,.92);
 function std(o){return new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o))}
 function plane(x,z,w,d,color,y,n,r){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std({color,roughness:1,normalMap:tex(n,w/6,d/6),roughnessMap:tex(r,w/6,d/6)}));
 m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m)}
-plane(0,0,1600,1600,0xbfa67f,0,saN,saR);
+plane(0,0,12000,12000,0xbfa67f,0,saN,saR);
 ROADS.forEach((s,i)=>plane(s[0],s[1],s[2],s[3],0x3a3a3c,.02+i*.002,asN,asR));
 plane(-33,-32,30,32,0x55803c,.04,saN,saR);plane(-33,-32,6,32,0xd8cdb8,.05,saN,saR);
 const lineM=std({color:0xeeeeee});
@@ -389,7 +411,7 @@ for(let z=-420;z<440;z+=14)if(Math.abs(z+240)>55&&Math.abs(z-320)>25)line(0,z,.3
 // statics: [shape, x, y, z, frictionOverride]
 const statics=[],boxShape=(w,h,d)=>[w,h,d];let Jolt;
 const body=(sh,x,y,z,friction)=>statics.push([sh,x,y,z,friction]);
-body(boxShape(1600,2,1600),0,-1,0,0);
+body(boxShape(12000,2,12000),0,-1,0,0);
 
 const [ac,ag]=canvas(128,128);ag.shadowColor='rgba(0,0,0,.75)';ag.shadowBlur=20;ag.shadowOffsetX=200;ag.fillStyle='#000';ag.fillRect(-180,20,88,88);
 const aoM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ac),transparent:true,depthWrite:false});
@@ -433,8 +455,24 @@ for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-7
   }
   // المسجد النبوي الشريف (المنطقة المركزية) عند (0, -245)
   const ny=new THREE.Mesh(new THREE.BoxGeometry(110,.35,90),marbleM);ny.position.set(0,.175,-245);ny.receiveShadow=true;scene.add(ny);
-  const bodyM=new THREE.Mesh(new THREE.BoxGeometry(84,12,62),whiteM);bodyM.position.set(0,6,-245);bodyM.receiveShadow=true;scene.add(bodyM);
-  body(boxShape(84,12,62),0,6,-245);
+  // المسجد النبوي مفتوح من الجهات الأربع مع سجاد أخضر وأعمدة رخامية داخلية لتتمكن من الدخول والصلاة داخله!
+  const hRoof=new THREE.Mesh(new THREE.BoxGeometry(84,1.2,62),whiteM);hRoof.position.set(0,11.6,-245);hRoof.receiveShadow=true;scene.add(hRoof);
+  const hCarpet=new THREE.Mesh(new THREE.PlaneGeometry(78,56),std({color:0x1b7a43,roughness:.92,metalness:0}));
+  hCarpet.rotation.x=-Math.PI/2;hCarpet.position.set(0,.42,-245);scene.add(hCarpet);
+  const hWall=(x,z,w,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,11.4,d),whiteM);m.position.set(x,5.7,z);m.receiveShadow=true;scene.add(m);body(boxShape(w,11.4,d),x,5.7,z)};
+  // جدارا الجنوب والشمال مع باب واسع 18 متر في الوسط
+  hWall(-25.5,-214.8,33,1.6);hWall(25.5,-214.8,33,1.6);
+  hWall(-25.5,-275.2,33,1.6);hWall(25.5,-275.2,33,1.6);
+  // جدارا الشرق والغرب مع باب واسع 14 متر في الوسط
+  hWall(-41.2,-229,1.6,30);hWall(-41.2,-261,1.6,30);
+  hWall(41.2,-229,1.6,30);hWall(41.2,-261,1.6,30);
+  // أعمدة رخامية داخلية وإضاءة دافئة
+  const colG=new THREE.CylinderGeometry(.65,.78,11.2,10);
+  [-28,-14,0,14,28].forEach(cx=>{[-262,-250,-238,-226].forEach(cz=>{
+    if(Math.abs(cx)<6&&Math.abs(cz+245)<10)return;
+    const cm=new THREE.Mesh(colG,marbleM);cm.position.set(cx,5.6,cz);scene.add(cm);
+  })});
+  const hLight=new THREE.PointLight(0xffe7a8,1.3,70);hLight.position.set(0,9.5,-245);scene.add(hLight);
   const greenDome=new THREE.Mesh(new THREE.SphereGeometry(10.5,24,18,0,Math.PI*2,0,Math.PI*0.55),domeGreen);greenDome.position.set(16,12,-240);scene.add(greenDome);
   const fin=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,4.2,8),goldM);fin.position.set(16,23.5,-240);scene.add(fin);
   [[-42,-276],[42,-276],[-42,-214],[42,-214],[-14,-276],[14,-276]].forEach(([mx,mz])=>minaret(mx,mz,46,3.2));
@@ -444,12 +482,7 @@ for(let i=0;i<10;i++){building(-80+i*22,150,13,11,7+i%3*2,cols[i%5]);const bx=-7
   body(boxShape(52,10,44),0,5,320);
   [[-12,320],[12,320]].forEach(([dx,dz])=>{const d=new THREE.Mesh(new THREE.SphereGeometry(6.5,18,12,0,Math.PI*2,0,Math.PI*0.55),whiteM);d.position.set(dx,10,dz);scene.add(d)});
   [[-26,298],[26,298],[-26,342],[26,342]].forEach(([mx,mz])=>minaret(mx,mz,32,2.4));
-  // جبل أحد في الشمال (0, -590)
-  const ridge=[[-220,-570,130,68,90,mtnM],[-90,-590,150,96,110,mtnDark],[45,-595,180,108,120,mtnM],[190,-580,155,84,100,mtnDark],[320,-560,120,62,85,mtnM],[-340,-555,115,58,85,mtnDark]];
-  ridge.forEach(([rx,rz,rw,rh,rd,mat])=>{
-    const m=new THREE.Mesh(new THREE.ConeGeometry(rw*.72,rh,7),mat);
-    m.scale.set(1.25,1,rd/rw);m.position.set(rx,rh/2-6,rz);scene.add(m);
-  });
+  // أُزيلت الجبال المخروطية لإبقاء المساجد والحرم والبيوت واضحة بالكامل
   // أحياء ومباني خارجية ممتدة حول الدائري (خفيفة للأداء على الآيفون)
   const rings=[
     [290,0,180,260,5,7],[-290,0,180,260,5,7],
@@ -953,6 +986,7 @@ function findAimTarget(){
   const maxCos=aim?(gun===3?.997:.990):.93;
   let best=null,bestScore=1e9,bestDist=W_.range;
   const check=(target,pos,isCop)=>{
+    const _cx=pos.x-cam.position.x,_cz=pos.z-cam.position.z,_cdist=Math.hypot(_cx,_cz)||1;
     const x=pos.x-p.x,z=pos.z-p.z,d=Math.hypot(x,z);
     if(d<0.8||d>W_.range)return;
     const dot=(x*fx+z*fz)/d;
@@ -976,13 +1010,14 @@ const fire=()=>{const W_=guns[gun];if(!foot||!gunOut||cool>0||reload>0||story.mo
   }if(clip<1){if(ammo>0&&reload<=0){reload=1.4;snd(.3,.15,900)}return}
 clip--;ammo--;cool=W_.cd;snd(W_.v,.25,2500);
 camShake=Math.min(.45,camShake+(gun===2?.28:gun===3?.24:.08));
-const p=me.position;const _cd=new THREE.Vector3();cam.getWorldDirection(_cd);const _hl=Math.hypot(_cd.x,_cd.z)||1;
-let dx=_cd.x/_hl,dz=_cd.z/_hl;
+const p=me.position;const _cd=new THREE.Vector3();cam.getWorldDirection(_cd);_cd.normalize();
+const _exactAimPt=cam.position.clone().addScaledVector(_cd,W_.range*.85);
+let dx=_exactAimPt.x-p.x,dz=_exactAimPt.z-p.z;const _hl=Math.hypot(dx,dz)||1;dx/=_hl;dz/=_hl;
 const hitInfo=findAimTarget();
-// تبقى الطلقة متجهة نحو النقطة بالضبط بدون سحب قوي للهدف
+// توجيه الطلقة مباشرة نحو النقطة الدقيقة تحت الكروس هير (صفر انحراف يسار/يمين!)
 me.rotation.y=Math.atan2(dx,dz);
 const r=hitInfo?hitInfo.dist:W_.range*.8;
-const _endPt=hitInfo?new THREE.Vector3(hitInfo.pos.x,1.3,hitInfo.pos.z):new THREE.Vector3(p.x+dx*r,1.3+_cd.y*r*.4,p.z+dz*r);
+const _endPt=hitInfo?new THREE.Vector3(hitInfo.pos.x,1.3,hitInfo.pos.z):_exactAimPt;
 tracer(new THREE.Vector3(p.x+dx*.8,1.3,p.z+dz*.8),_endPt,0xffe080);
 camPitch=Math.min(1.05,camPitch+(gun===3?.025:.012));
 if(hitInfo){
@@ -1058,11 +1093,13 @@ const upg={eng:0,tire:0,brk:0,arm:0};
 // معرض السيارات الفخمة + السيارة السيئة عند البداية
 const SRX=-66,SRZ=-14;
 const CAR_CATALOG=[
-  {id:0,n:'سيدان مستعملة (سيئة)',price:0,color:0x867e70,rough:.82,metal:.08,wing:false,spd:.78,acc:.76,desc:'سيارة قديمة بطيئة للبداية'},
-  {id:1,n:'تشارجر سبورت',price:15000,color:0x9c1216,rough:.22,metal:.5,wing:true,spd:1.0,acc:1.0,desc:'ثبات عالي ومناسبة للدريفت'},
-  {id:2,n:'مرسيدس VIP',price:36000,color:0x11141a,rough:.14,metal:.68,wing:false,spd:1.14,acc:1.12,desc:'فخامة ألمانية وتسارع قوي'},
-  {id:3,n:'لامبورغيني ذهبية',price:75000,color:0xc9a227,rough:.12,metal:.78,wing:true,spd:1.3,acc:1.32,desc:'أسرع سوبركار بالمعرض'},
-  {id:4,n:'رولز فاخرة',price:135000,color:0xf2f4f7,rough:.15,metal:.55,wing:false,spd:1.2,acc:1.18,desc:'أعلى فخامة وثقل بالشارع'}
+  {id:0,n:'سيدان مستعملة (بداية)',price:0,color:0x867e70,rough:.82,metal:.08,wing:false,spd:.8,acc:.78,desc:'سيارة قديمة للبداية'},
+  {id:1,n:'تشارجر سبورت معدّلة',price:48000,color:0x9c1216,rough:.18,metal:.65,wing:true,spd:1.05,acc:1.04,desc:'عضلات أمريكية وثبات عالٍ'},
+  {id:2,n:'مرسيدس مايباخ S680',price:145000,color:0x0b0e14,rough:.1,metal:.88,wing:false,spd:1.18,acc:1.16,desc:'فخامة ملكية سوداء لمّاعة'},
+  {id:3,n:'لامبورغيني ريفويلتو ذهبية',price:295000,color:0xd4af37,rough:.08,metal:.94,wing:true,spd:1.34,acc:1.36,desc:'سوبركار إيطالية بلمعة ذهب'},
+  {id:4,t:'rolls',n:'رولز رويس فانتوم ألماس',price:480000,color:0xf5f7fa,rough:.07,metal:.88,wing:false,spd:1.26,acc:1.24,desc:'قمة الفخامة الملكية والهيبة'},
+  {id:5,n:'بوغاتي توربيون كربون',price:890000,color:0x102a43,rough:.06,metal:.96,wing:true,spd:1.48,acc:1.46,desc:'هايبركار خارقة بسرعة صاروخية'},
+  {id:6,n:'كوينيجسيج ملكية بلاتينيوم',price:1250000,color:0xe2e8f0,rough:.05,metal:.98,wing:true,spd:1.58,acc:1.55,desc:'أفخم وأسرع سيارة في المدينة'}
 ];
 const custom={paint:null,rim:null,wing:null};
 let ownedCars=[0],activeCarId=0,carSpdMult=.78,carAccMult=.76;
@@ -1723,7 +1760,7 @@ function finishReverseKidnap(saved,noteTxt){
   kidnapEvent.active=false;
   kidnapEvent.nextAt=Date.now()+110000+Math.random()*35000;
   if(saved){
-    stats.peacefulNegs++;stats.governorTrust+=1;stats.karma+=2;
+    stats.peacefulNegs++;stats.governorTrust+=1;stats.karma+=2;addJobEffort(45,'حسم تفاوض المهمة');
     note='✅ '+noteTxt;noteT=5;snd(.28,.35,1040);
   }else{
     stats.failedNegs++;stats.karma-=1;
@@ -1887,9 +1924,7 @@ function aiHandleReverseNegotiation(raw){
   pushNegMsg('ai',smart);
 }
 setInterval(()=>{
-  if(story.path&&!kidnapEvent.active&&!hostage&&!busy()&&Date.now()>=kidnapEvent.nextAt){
-    startReverseKidnap(false);
-  }
+  // الخطف والتفاوض لا يظهر عشوائياً في اللعب الحر — فقط داخل المهمات المرتبطة به!
 },8000);
 
 $('negSend').onclick=()=>{const v=$('negIn').value;$('negIn').value='';if(kidnapEvent.active)aiHandleReverseNegotiation(v);else aiHandleDemand(v)};
@@ -2525,7 +2560,7 @@ const BF_LABELS={
   jumps:'خفيف الحركة',nightActions:'رجل الليل',towUses:'معتمد على الطوارئ',
   palaceCalls:'مقرّب من القصر',frisks:'مفتّش بالبوابة',reverseKidnaps:'منقذ أخوياه',abandonAlly:'خائن أخوياه',policeReports:'متعاون مع الأمن'
 };
-function bfTrack(key,weight){
+function bfTrack(key,weight){if(typeof gameMode!=='undefined'&&gameMode==='online')return;
   if(!(key in butterfly))butterfly[key]=0;
   const w=weight||1;
   butterfly[key]+=w;
@@ -2908,7 +2943,7 @@ for(let i=1;i<=TOTAL_CH;i++){
         sp:'تقرير المداهمة الميدانية',
         dlg:'«ضبطنا دفاتر ومكالمات مشفّرة تربط الخلية بمخطط القصر. واصل التقدم — كل قرار تفاوض أو رصاص يكتب نهايتك من الـ1200!»',
         hint:'المكافأة: +'+(500+i*12)+' ريال + درع وإسعاف.',
-        reward:()=>{money+=500+i*12;armor=100;meds+=1}
+        reward:()=>{money+=4500+i*120;armor=100;meds+=1}
       });
     }else if(mod===2){
       // كمين ميداني وأزمة رهائن
@@ -2921,7 +2956,7 @@ for(let i=1;i<=TOTAL_CH;i++){
         dlg:'«توقف مكانك! رجالنا محاصرين المنطقة. تفاوض بعقل أو اصمد 25 ثانية!»',
         hint:'كمين! اصمد 25 ثانية. المكافأة: +'+(420+i*11)+' ريال وذخيرة.',
         reward:()=>{
-          money+=420+i*11;ammo+=25;
+          money+=3800+i*110;ammo+=25;
           if(i===8&&!owned.includes(1))give(1);
           else if(i===22&&!owned.includes(2))give(2);
           else if(i===42&&!owned.includes(3))give(3);
@@ -2938,7 +2973,7 @@ for(let i=1;i<=TOTAL_CH;i++){
         sp:'غرفة عمليات القصر',
         dlg:'«انتهى وقت الملاحقات الفارغة — هذه ضربة مباشرة لقلب الخلية. أخذنا الملف ووصلت مكافأتك!»',
         hint:'المكافأة: +'+(480+i*11)+' ريال + سلاح/ذخيرة.',
-        reward:()=>{money+=480+i*11;if(i===11&&!owned.includes(1))give(1);else if(i===27&&!owned.includes(2))give(2);else if(i===47&&!owned.includes(3))give(3);else ammo+=30;stats.governorTrust+=1}
+        reward:()=>{money+=4200+i*115;if(i===11&&!owned.includes(1))give(1);else if(i===27&&!owned.includes(2))give(2);else if(i===47&&!owned.includes(3))give(3);else ammo+=30;stats.governorTrust+=1}
       });
     }else{
       // تحقيق ومواجهة سرية مع مصدر القصر
@@ -2950,7 +2985,7 @@ for(let i=1;i<=TOTAL_CH;i++){
         sp:'مصدر سري من القصر',
         dlg:'«معلومة خطيرة عن تحركات التنظيم: كل قرار لك — تفاوض، صمت، أو قتال — يفتح لك مهمة جديدة مختلفة كلياً!»',
         hint:'المكافأة: +'+(360+i*10)+' ريال وذخيرة وثقة الحاكم.',
-        reward:()=>{money+=360+i*10;ammo+=20;stats.governorTrust+=1}
+        reward:()=>{money+=3200+i*100;ammo+=20;stats.governorTrust+=1}
       });
     }
   }
@@ -3064,7 +3099,7 @@ function buildBranchedMission(nextCh,endIdx,fromCh,endName){
       btn:'احسم المداهمة',
       dlg:'«بعد نهايتك ('+endObj.n+') تحرّكت '+gr.n+' ضدك مباشرة. احسم الموقف لتفتح الخطوة التالية!»',
       hint:'المكافأة: +'+(470+nextCh*11)+' ريال + درع وإسعاف.',
-      reward:()=>{money+=470+nextCh*11;armor=100;meds+=1}
+      reward:()=>{money+=4400+nextCh*115;armor=100;meds+=1}
     };
   }
   const ambush=(mode==='ambush'||endIdx===4||endIdx===5||endIdx===6||endIdx===15||endIdx===18);
@@ -4114,6 +4149,10 @@ function renderPhoneHome(){
     +'<button class="phApp" id="paMap"><span>🗺️</span>الخريطة</button>'
     +'<button class="phApp" id="paAch"><span>🏆</span>الإنجازات</button>'
     +'<button class="phApp" id="paAI" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(79,70,229,.58);border-color:#a5b4fc"><span>🧠</span>المساعد الذكي (يفهم أي شي!)</button>'
+    +'<button class="phApp" id="paMakkah" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(15,23,42,.88);border-color:#d4af37"><span>🕋</span>مكة (الحاكم عقاب وسايكو)</button>'
+    +'<button class="phApp" id="paMakkahGuard" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(127,29,29,.78);border-color:#f87171"><span>🛡️</span>قطاع حرس مكة (عقاب وسايكو)</button>'
+    +'<button class="phApp" id="paGuard" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(20,83,45,.72);border-color:#86efac"><span>🛡️</span>قطاع الحرس الرئاسي (تقديم + RPG)</button>'
+    +'<button class="phApp" id="paAir" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(127,29,29,.68);border-color:#fca5a5"><span>✈️</span>الطيران الحربي (أباتشي / طيارات)</button>'
     +'<button class="phApp" id="paHome" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(161,98,7,.52);border-color:#facc15"><span>🏠</span>تطبيق العقار (شراء البيوت)</button>'
     +'<button class="phApp" id="paKidnap" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(185,28,28,.58);border-color:#fca5a5"><span>🆘</span>بلاغ خطف خويك (تفاوض عكسي)</button>'
     +'<button class="phApp" id="paBankTx" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(30,64,175,.55);border-color:#93c5fd"><span>🏦</span>تحويل بنكي لخويك (أونلاين)</button>'
@@ -4127,8 +4166,12 @@ function renderPhoneHome(){
   $('paMap').onclick=()=>{closePhone();openFullMap()};
   $('paAch').onclick=renderPhoneAch;
   $('paAI').onclick=renderPhoneAI;
+  $('paMakkah').onclick=renderPhoneMakkah;
+  $('paMakkahGuard').onclick=renderPhoneMakkahGuard;
+  $('paGuard').onclick=renderPhoneGuard;
+  $('paAir').onclick=renderPhoneAir;
   $('paHome').onclick=renderPhoneHomes;
-  $('paKidnap').onclick=()=>{closePhone();startReverseKidnap(true)};
+  $('paKidnap').onclick=()=>{closePhone();if(activeOnlineJob&&activeOnlineJob.hasNeg){startReverseKidnap(true)}else{note='التفاوض وخطف الأخوياء يظهر فقط داخل المهمات المرتبطة به!';noteT=3.5}};
   $('paBankTx').onclick=renderPhoneBankTransfer;
   $('paOnline').onclick=()=>{closePhone();openOnlineModal()};
   $('paTow').onclick=()=>{bfTrack('towUses',1);closePhone();$('unstuckBtn').onclick()};
@@ -4304,7 +4347,58 @@ function makeTraffic(){
 function extras(dt,onFoot,sp,lat,drifting,boost){
   if(!traffic)traffic=makeTraffic();
   const P=foot?me.position:car.position;
-  for(const o of traffic){const q=o.c.position;if(q.distanceTo(P)<9)continue;if(moveTo(o,o.c,o.r[o.to],13,dt))o.to=(o.to+1)%4;moveBody(o)}
+  for(const o of traffic){
+    const q=o.c.position;
+    const dCar=q.distanceTo(car.position);
+    if(!onFoot&&dCar<4.2&&sp>2.5){
+      // صدم سيارة مرور حقيقية مع دفع وارتداد وصوت واهتزاز وشرار!
+      const nx=(q.x-car.position.x)/(dCar||1),nz=(q.z-car.position.z)/(dCar||1);
+      const push=Math.min(18,sp*0.65);
+      q.x+=nx*push*dt*1.8;q.z+=nz*push*dt*1.8;
+      if(o.body&&typeof BI!=='undefined'){
+        const Vp=new Jolt.Vec3(nx*push,1.6,nz*push);
+        BI.SetLinearVelocity(o.body.GetID(),Vp);Jolt.destroy(Vp);
+      }
+      if(typeof cb!=='undefined'&&typeof BI!=='undefined'){
+        const Vr=new Jolt.Vec3(-nx*push*0.35,.5,-nz*push*0.35);
+        BI.AddLinearVelocity(cb.GetID(),Vr);Jolt.destroy(Vr);
+      }
+      if(typeof spawnSpark==='function')spawnSpark(car.position,car.quaternion);
+      camShake=Math.max(camShake,Math.min(.55,sp*0.02));
+      snd(.22,.28,130);
+      continue;
+    }
+    if(q.distanceTo(P)<9)continue;
+    if(moveTo(o,o.c,o.r[o.to],13,dt))o.to=(o.to+1)%4;moveBody(o);
+  }
+  // صدم الناس والأعداء والشرطة بالسيارة بفيزياء إسقاط حقيقية!
+  if(!onFoot&&sp>5){
+    for(const f of foes){
+      if(f.dead||!f.g)continue;
+      const d=f.g.position.distanceTo(car.position);
+      if(d<2.6){
+        const nx=(f.g.position.x-car.position.x)/(d||1),nz=(f.g.position.z-car.position.z)/(d||1);
+        f.g.position.x+=nx*2.2;f.g.position.z+=nz*2.2;
+        f.hp=(f.hp||100)-Math.min(100,Math.round(sp*4.5));
+        f.angry=true;
+        if(f.hp<=0){f.dead=true;f.g.rotation.x=-Math.PI/2;f.g.position.y=.25;stats.kills++;money+=80;}
+        camShake=Math.max(camShake,.32);snd(.2,.25,110);
+        note='💥 صدمت أحد عناصر العصابة!';noteT=1.8;
+      }
+    }
+    for(const cp of cops){
+      if(!cp||!cp.g||cp.downT>0)continue;
+      const d=cp.g.position.distanceTo(car.position);
+      if(d<2.5){
+        const nx=(cp.g.position.x-car.position.x)/(d||1),nz=(cp.g.position.z-car.position.z)/(d||1);
+        cp.g.position.x+=nx*2.4;cp.g.position.z+=nz*2.4;
+        cp.g.rotation.x=-Math.PI/2;cp.g.position.y=.25;cp.downT=6;
+        camShake=Math.max(camShake,.36);snd(.22,.28,120);
+        if(typeof alarm==='function')alarm('دهس رجل أمن بالسيارة!');
+      }
+      if(cp.downT>0){cp.downT-=dt;if(cp.downT<=0){cp.g.rotation.x=0;cp.g.position.y=0}}
+    }
+  }
   if(boost){nitro=Math.max(0,nitro-34*dt);camShake=Math.max(camShake,.07)}else nitro=Math.min(100,nitro+4*dt);
   if(!onFoot&&drifting&&lat>4&&sp>9){combo+=dt;comboGap=.8;const m=1+Math.min(4,Math.floor(combo/2));score+=lat*dt*2*(m-1);nitro=Math.min(100,nitro+12*dt);if(score>stats.driftPeak)stats.driftPeak=Math.floor(score)}
   else if((comboGap-=dt)<=0)combo=0;
@@ -4396,7 +4490,7 @@ updateDriftAudio(!onFoot&&driftInput&&sp>8,lat);
 if(onFoot){vx*=.8;vz*=.8}V.Set(vx,vy,vz);BI.SetLinearVelocity(cb.GetID(),V);V.Set(0,onFoot?0:yaw,0);BI.SetAngularVelocity(cb.GetID(),V);
 jolt.Step(dt,dt>1/55?2:1);
 sync(cb,car);barrels.forEach(b=>sync(b[0],b[1]));
-if(car.position.y<-4||Math.abs(car.position.x)>780||Math.abs(car.position.z)>780){const P=new Jolt.RVec3(lot[0],.75,lot[1]),Q=new Jolt.Quat(0,1,0,0);BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car);note='رجّعنا سيارتك للمواقف';noteT=3}
+if(car.position.y<-4||Math.abs(car.position.x)>5600||Math.abs(car.position.z)>5600){const P=new Jolt.RVec3(lot[0],.75,lot[1]),Q=new Jolt.Quat(0,1,0,0);BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car);note='رجّعنا سيارتك للمواقف';noteT=3}
 me.position.x=Math.max(-780,Math.min(780,me.position.x));me.position.z=Math.max(-780,Math.min(780,me.position.z));
 wheels.forEach(w=>{w.spin.rotation.x+=fs*dt/.44;if(w.front)w.hub.rotation.y=-steer*.55});
 carH=Math.atan2(fx,fz);if(V)city(dt);tick(dt,!onFoot&&driftInput&&sp>10);
@@ -4464,7 +4558,7 @@ document.addEventListener('touchend',e=>{
   const t=e.target;
   if(!t)return;
   // نسمح بالتمرير والضغط الطبيعي داخل حقول الكتابة والقوائم القابلة للتمرير
-  if(t.closest&&t.closest('input,textarea,#phScreen,#negLog,.smCard,.fmCard,.phCard,#shop,.onCard,#onlineModal'))return;
+  if(t.closest&&t.closest('input,textarea,#phScreen,#negLog,.smCard,.fmCard,.phCard,#shop,.onCard,#onlineModal,.omCard,#onMissionsModal'))return;
   const now=Date.now();
   if(now-_lastTapT<320){e.preventDefault();}
   _lastTapT=now;
@@ -4610,14 +4704,19 @@ function bindConn(conn){
         }
       }
     }else if(data.t==='jobStart'&&data.job){
-      activeOnlineJob=data.job;renderOnlineJobUI();
+      activeOnlineJob=data.job;myJobEffort=10;peerJobEfforts.clear();for(const [pid,r] of net.remotes.entries())peerJobEfforts.set(pid,{name:r.name,pts:10});renderOnlineJobUI();
       pushOnlineChat('','🚀 مهمة أونلاين جديدة: «'+data.job.t+'» (+'+data.job.pay.toLocaleString()+' ريال)!',true);
       note='🚀 مهمة أونلاين: '+data.job.t;noteT=4;
+    }else if(data.t==='jobEffort'){
+      peerJobEfforts.set(conn.peer,{name:data.name||'لاعب',pts:Math.max(1,+data.pts||1)});
+      renderOnlineJobUI();
     }else if(data.t==='jobDone'&&data.job){
-      money+=data.job.pay;if(gameMode==='online')saveOnlineProfile();
-      activeOnlineJob=null;renderOnlineJobUI();
-      pushOnlineChat('','✅ اكتملت المهمة واستلمت +'+data.job.pay.toLocaleString()+' ريال!',true);
-      note='💰 +'+data.job.pay.toLocaleString()+' ريال من مهمة الأونلاين!';noteT=4;
+      const sp=Array.isArray(data.split)?data.split:[];
+      const mine=sp.find(x=>x.id===net.peer?.id)||sp.find(x=>x.name===net.myName)||{cash:Math.round(data.job.pay/Math.max(1,net.remotes.size+1)),pct:Math.round(100/Math.max(1,net.remotes.size+1))};
+      money+=mine.cash;if(gameMode==='online')saveOnlineProfile();
+      activeOnlineJob=null;myJobEffort=0;peerJobEfforts.clear();renderOnlineJobUI();
+      pushOnlineChat('','📊 اكتملت «'+data.job.t+'»! نصيبك حسب مجهودك: '+mine.pct+'% (+'+mine.cash.toLocaleString()+' ريال)',true);
+      note='💰 نصيبك '+mine.pct+'% (+'+mine.cash.toLocaleString()+' ريال)!';noteT=4.8;
     }else if(data.t==='gift'){
       receivePeerGift(data.from||'صديق',data.gift);
     }else if(data.t==='chat'){
@@ -4765,7 +4864,10 @@ $('onlineModal').addEventListener('click',e=>{if(e.target===$('onlineModal'))$('
 $('onCreate').onclick=createOnlineRoom;
 $('onJoin').onclick=joinOnlineRoom;
 $('onLeave').onclick=()=>disconnectOnline(false);
-if($('onJobStart'))$('onJobStart').onclick=startOnlineJob;
+if($('onJobStart'))$('onJobStart').onclick=openOnlineMissionsMenu;
+if($('onMissionsBtn'))$('onMissionsBtn').onclick=openOnlineMissionsMenu;
+if($('omClose'))$('omClose').onclick=()=>{$('onMissionsModal').style.display='none'};
+if($('onMissionsModal'))$('onMissionsModal').addEventListener('click',e=>{if(e.target===$('onMissionsModal'))$('onMissionsModal').style.display='none'});
 if($('onJobDone'))$('onJobDone').onclick=completeOnlineJob;
 $('onCopy').onclick=()=>{
   try{navigator.clipboard.writeText(net.roomCode);note='📋 تم نسخ كود الغرفة: '+net.roomCode;noteT=3}
@@ -4833,61 +4935,149 @@ function switchGameMode(toMode){
     try{if(typeof window._saveStory==='function')window._saveStory()}catch(_){}
     gameMode='online';
     applyInventory(loadOnlineProfile());
-    note='🌐 دخلت طور الأونلاين — أغراضك وحسابك منفصلين تماماً عن القصة!';noteT=4;
+    updateOnlineModeChrome();note='🌐 دخلت طور الأونلاين (بدون قصة / بدون فراشة / بدون نهاية)!';noteT=4;
   }else{
     saveOnlineProfile();
     gameMode='story';
     try{const sv=typeof window._loadStory==='function'?window._loadStory():null;if(sv)applyInventory(sv)}catch(_){}
-    note='📖 رجعت لطور القصة — أغراض القصة محفوظة لحالها!';noteT=4;
+    updateOnlineModeChrome();note='📖 رجعت لطور القصة — أغراض القصة محفوظة لحالها!';noteT=4;
   }
 }
 setInterval(()=>{if(gameMode==='online')saveOnlineProfile()},5000);
 
 const ONLINE_JOBS=[
-  {id:1,t:'توصيلة حقيبة VIP سريعة',d:'تسابق أنت وخويك لتسليم الحقيبة عند الدائري الشمالي.',pay:1800},
-  {id:2,t:'مداهمة مخزن تهريب',d:'تعاونوا على كسر مخزن المهربين ومصادرة الكاش.',pay:2600},
-  {id:3,t:'حماية شحنة ذهب',d:'أمّنوا خط الشحنة من الكمائن واستلموا المكافأة.',pay:3200},
-  {id:4,t:'استرداد سيارة فاخرة',d:'اسحبوا السيارة المطلوبة قبل الفجر وبيعوها بالمعرض.',pay:2200},
-  {id:5,t:'صفقة السوق السوداء',d:'احموا موقع التبادل مع المشتري السري وخذوا أرباحكم.',pay:4000}
+  // --- جماعية تعاونية (2+ لاعبين) ---
+  {id:1,t:'توصيلة حقيبة VIP سريعة',d:'استلم الحقيبة وسلّمها بأسرع وقت قبل ما ينكشف المسار.',pay:9000,minPlayers:2,hasNeg:false,tag:'👥 جماعية (2+ لاعبين)'},
+  {id:2,t:'استرداد سيارة فاخرة',d:'اسحب السيارة المطلوبة ووصلها للمعرض بدون تلفيات.',pay:11000,minPlayers:2,hasNeg:false,tag:'👥 جماعية (2+ لاعبين)'},
+  {id:3,t:'صفقة السوق السوداء',d:'احمِ موقع التبادل مع المشتري السري وخذ أرباحك.',pay:14500,minPlayers:2,hasNeg:true,tag:'👥 جماعية + 🤝 تفاوض (2+)'},
+  {id:4,t:'توصيلة قطع غيار نادرة',d:'سلّم شحنة التوربو للورشة قبل ما يقفل الموعد.',pay:8000,minPlayers:2,hasNeg:false,tag:'👥 جماعية (2+ لاعبين)'},
+  {id:5,t:'تحصيل دين تاجر',d:'فاوض التاجر أو اضغط عليه لسداد المبلغ المتأخر.',pay:12000,minPlayers:2,hasNeg:true,tag:'👥 جماعية + 🤝 تفاوض (2+)'},
+  {id:6,t:'تهريب صندوق مشفّر',d:'انقل الصندوق من شرق المدينة إلى المخزن السري.',pay:10500,minPlayers:2,hasNeg:false,tag:'👥 جماعية (2+ لاعبين)'},
+  {id:7,t:'استطلاع معسكر العصابة',d:'ارصد تحركات الحراس وارجع بالمعلومات المطلوبة.',pay:9500,minPlayers:2,hasNeg:false,tag:'👥 جماعية (2+ لاعبين)'},
+  {id:8,t:'توصيلة مجوهرات ليلية',d:'انقل حقيبة الألماس تحت جنح الليل بهدوء تام.',pay:15500,minPlayers:2,hasNeg:false,tag:'👥 جماعية (2+ لاعبين)'},
+  {id:9,t:'فكّ حجز سيارة مصادرة',d:'استعد السيارة من نقطة الحجز ووصلها لصاحبها.',pay:11500,minPlayers:2,hasNeg:false,tag:'👥 جماعية (2+ لاعبين)'},
+  {id:10,t:'وساطة بين عصابتين',d:'هدّئ التوتر بين الطرفين وخذ عمولة الوساطة كاملة.',pay:17000,minPlayers:2,hasNeg:true,tag:'👥 جماعية + 🤝 تفاوض (2+)'},
+  // --- تعاونية إجبارية (2+ لاعبين) ---
+  {id:11,t:'مداهمة مخزن تهريب',d:'عملية مزدوجة: واحد يشتّت وواحد يأخذ الكاش من الداخل!',pay:21000,minPlayers:2,hasNeg:false,tag:'👥 تعاونية (2+ لاعبين)'},
+  {id:12,t:'تحرير رهينة الميناء',d:'خطفوا خويكم أثناء الصفقة — واحد يفاوض وواحد يؤمّن الموقع!',pay:24000,minPlayers:2,hasNeg:true,tag:'👥 تعاونية + 🤝 تفاوض (2+)'},
+  {id:13,t:'حماية قافلة ذهب',d:'أمّنوا خط الشحنة من الكمائن حتى توصل للنقطة الآمنة.',pay:26000,minPlayers:2,hasNeg:false,tag:'👥 تعاونية (2+ لاعبين)'},
+  {id:14,t:'ضربة البنك المزدوجة',d:'عملية كبرى تتطلب شريكاً: سيفور + تأمين البوابة والهروب!',pay:32500,minPlayers:2,hasNeg:true,tag:'👥 كبرى + 🤝 تفاوض (2+)'},
+  {id:15,t:'تصفية زعيم التهريب',d:'مهمة قتالية جماعية عالية العائد ضد حراسة مشدّدة.',pay:28000,minPlayers:2,hasNeg:false,tag:'👥 قتالية (2+ لاعبين)'},
+  {id:16,t:'سرقة شاحنة الأموال',d:'واحد يعترض الشاحنة والثاني يفرغ الخزنة المتنقلة!',pay:29000,minPlayers:2,hasNeg:false,tag:'👥 تعاونية (2+ لاعبين)'},
+  {id:17,t:'إنقاذ موكب الدبلوماسي',d:'أمّنوا خروج الموكب من الكمين المزدوج بدون خسائر.',pay:24500,minPlayers:2,hasNeg:false,tag:'👥 تعاونية (2+ لاعبين)'},
+  {id:18,t:'كمين مستودع الأسلحة',d:'سيطروا على المستودع وخذوا الشحنة بأكبر حصة لكل مجتهد.',pay:27000,minPlayers:2,hasNeg:false,tag:'👥 قتالية (2+ لاعبين)'},
+  {id:19,t:'تبادل أسرى الدائري',d:'فاوضوا العصابة لإطلاق الرهينة وتسليم الغنيمة بأمان.',pay:25500,minPlayers:2,hasNeg:true,tag:'👥 تعاونية + 🤝 تفاوض (2+)'},
+  {id:20,t:'مداهمة ساحة السيارات',d:'اسرقوا سيارتين فخمتين بنفس الوقت وبيعوهما بالمعرض!',pay:23000,minPlayers:2,hasNeg:false,tag:'👥 تعاونية (2+ لاعبين)'},
+  // --- عمليات كبرى للفريق (3+ لاعبين) ---
+  {id:21,t:'عملية الخزنة المركزية',d:'ثلاثة أدوار متزامنة: تفجير، تغطية، وهروب بسيارة الفريق!',pay:42500,minPlayers:3,hasNeg:true,tag:'🔥 فريق (3+ لاعبين) + تفاوض'},
+  {id:22,t:'معركة جبل أحد الكبرى',d:'سيطروا على مواقع التنظيم الثلاثة دفعة واحدة!',pay:39000,minPlayers:3,hasNeg:false,tag:'🔥 فريق (3+ لاعبين)'},
+  {id:23,t:'اقتحام قافلة الذهب الكبرى',d:'عملية ضخمة ضد حراسة كاملة مع أعلى مكافأة في الأونلاين.',pay:46000,minPlayers:3,hasNeg:false,tag:'🔥 فريق (3+ لاعبين)'},
+  {id:24,t:'صفقة المليون السرية',d:'فاوضوا المافيا واحموا الموقع وأخرجوا الفريق كله بالغنيمة!',pay:50000,minPlayers:3,hasNeg:true,tag:'🔥 كبرى (3+ لاعبين) + تفاوض'}
 ];
 let activeOnlineJob=null;
+let myJobEffort=0;
+const peerJobEfforts=new Map(); // peerId -> {name, pts}
+function addJobEffort(pts,reason){
+  if(gameMode!=='online'||!activeOnlineJob)return;
+  const p=Math.max(1,Math.round(pts||10));
+  myJobEffort+=p;
+  if(typeof broadcastNet==='function')broadcastNet({t:'jobEffort',name:net.myName,pts:myJobEffort});
+  if(reason&&typeof note==='string'){note='⚡ مجهود +'+p+' ('+reason+')';noteT=1.8}
+}
+function updateOnlineModeChrome(){
+  const inOn=(gameMode==='online');
+  const sb=$('storyBtn'),sbar=$('storyBar'),sq=$('SQ'),omb=$('onMissionsBtn');
+  if(sb)sb.style.display=inOn?'none':'inline-block';
+  if(sbar&&inOn)sbar.style.display='none';
+  if(sq&&inOn)sq.style.display='none';
+  if(omb)omb.style.display=inOn?'inline-block':'none';
+}
+function openOnlineMissionsMenu(){
+  const m=$('onMissionsModal'),list=$('omList'),meta=$('omMeta');
+  if(!m||!list)return;
+  const pCount=net.remotes.size+1;
+  meta.textContent='اللاعبون في الغرفة الآن: '+pCount+' • اختر المهمة اللي تعجبك (الأرباح تتقسم حسب المجهود!).';
+  list.innerHTML=ONLINE_JOBS.map(j=>{
+    const locked=pCount<j.minPlayers;
+    return '<div class="omItem'+(j.minPlayers>=2?' coop':'')+'">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="color:#fef08a;font-size:13.5px">'+j.t+'</b><span style="font-size:11px;color:#93c5fd;font-weight:700">'+j.pay.toLocaleString()+' ريال</span></div>'
+      +'<div style="font-size:11.5px;color:#cbd5e1">'+j.d+'</div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><small style="color:'+(locked?'#fca5a5':'#86efac')+'">'+j.tag+(locked?' — تحتاج '+(j.minPlayers-pCount)+' لاعب إضافي':'')+'</small>'
+      +'<button data-jid="'+j.id+'"'+(locked?' style="opacity:.5"':'')+'>'+(locked?'🔒 تحتاج '+(j.minPlayers)+'+':'🚀 اختيار')+'</button></div>'
+      +'</div>';
+  }).join('');
+  list.querySelectorAll('button[data-jid]').forEach(b=>{
+    b.onclick=()=>{
+      const j=ONLINE_JOBS.find(x=>x.id===+b.dataset.jid);
+      if(!j)return;
+      if(net.remotes.size+1<j.minPlayers){
+        note='⚠️ مهمة «'+j.t+'» لازم '+j.minPlayers+' لاعبين على الأقل في الغرفة!';noteT=3.8;return;
+      }
+      startOnlineJob(j);
+      m.style.display='none';
+      if($('onlineModal'))$('onlineModal').style.display='none';
+    };
+  });
+  m.style.display='flex';
+}
 function renderOnlineJobUI(){
+  updateOnlineModeChrome();
   const box=$('onJobBox'),tit=$('onJobTitle'),dsc=$('onJobDesc'),st=$('onJobStart'),dn=$('onJobDone');
   if(!box)return;
   const live=!!net.peer&&!net.peer.destroyed;
   box.style.display=live?'flex':'none';
   if(activeOnlineJob){
-    tit.textContent='🔥 '+activeOnlineJob.t+' (+'+activeOnlineJob.pay.toLocaleString()+' ريال)';
-    dsc.textContent=activeOnlineJob.d;
-    st.textContent='🔄 تغيير المهمة';
+    tit.textContent='🔥 '+activeOnlineJob.t+' (الغنيمة: '+activeOnlineJob.pay.toLocaleString()+' ريال)';
+    dsc.textContent=activeOnlineJob.d+' • مجهودك الحالي: '+myJobEffort+' نقطة'+(activeOnlineJob.hasNeg?' • 🤝 تشمل تفاوض مباشر':'');
+    st.textContent='📋 قائمة المهام';
     dn.style.display='block';
   }else{
-    tit.textContent='🎯 مهمات الأونلاين (للمتعة والكسب)';
-    dsc.textContent='مهام سريعة وممتعة منفصلة عن القصة — كل واحد في الغرفة يأخذ نفس المهمة والفلوس!';
-    st.textContent='🚀 بدء مهمة';
+    tit.textContent='🎯 مهام الأونلاين (اختيارية — بدون قصة أو نهاية)';
+    dsc.textContent='كل الـ24 مهمة جماعية (2+ أو 3+ لاعبين) — ادعُ أخوياك واختر مهمتكم!';
+    st.textContent='📋 قائمة المهام';
     dn.style.display='none';
   }
 }
-function startOnlineJob(){
-  const j=ONLINE_JOBS[Math.floor(Math.random()*ONLINE_JOBS.length)];
-  activeOnlineJob=j;
-  broadcastNet({t:'jobStart',job:j});
-  pushOnlineChat('','🚀 مهمة أونلاين جديدة: «'+j.t+'» — المكافأة '+j.pay.toLocaleString()+' ريال!',true);
-  note='🚀 مهمة أونلاين: '+j.t+' (+'+j.pay.toLocaleString()+' ريال)';noteT=4.5;
+function startOnlineJob(selectedJob){
+  if(!selectedJob){openOnlineMissionsMenu();return}
+  activeOnlineJob=selectedJob;
+  myJobEffort=10;
+  peerJobEfforts.clear();
+  for(const [pid,r] of net.remotes.entries())peerJobEfforts.set(pid,{name:r.name,pts:10});
+  broadcastNet({t:'jobStart',job:selectedJob});
+  pushOnlineChat('','🚀 بدأت مهمة أونلاين: «'+selectedJob.t+'» — المكافأة '+selectedJob.pay.toLocaleString()+' ريال (التقسيم حسب المجهود)!',true);
+  note='🚀 مهمة أونلاين: '+selectedJob.t;noteT=4;
+  if(selectedJob.hasNeg){
+    setTimeout(()=>{if(activeOnlineJob&&activeOnlineJob.id===selectedJob.id)startReverseKidnap(true)},1400);
+  }
   renderOnlineJobUI();
+}
+function computeEffortSplit(pot){
+  const entries=[{id:'me',name:net.myName+' (أنت)',pts:Math.max(1,myJobEffort)}];
+  for(const [pid,info] of peerJobEfforts.entries()){
+    if(net.remotes.has(pid))entries.push({id:pid,name:info.name||'لاعب',pts:Math.max(1,info.pts||1)});
+  }
+  const total=entries.reduce((a,e)=>a+e.pts,0)||1;
+  return entries.map(e=>{
+    const pct=Math.round((e.pts/total)*100);
+    const cash=Math.round((e.pts/total)*pot);
+    return {id:e.id,name:e.name,pts:e.pts,pct,cash};
+  }).sort((a,b)=>b.pct-a.pct);
 }
 function completeOnlineJob(){
   if(!activeOnlineJob)return;
   const j=activeOnlineJob;
-  money+=j.pay;
+  const split=computeEffortSplit(j.pay);
+  const mine=split.find(x=>x.id==='me')||{cash:j.pay,pct:100};
+  money+=mine.cash;
   if(gameMode==='online')saveOnlineProfile();
-  broadcastNet({t:'jobDone',job:j});
-  pushOnlineChat('','✅ اكتملت «'+j.t+'»! كل لاعب استلم +'+j.pay.toLocaleString()+' ريال!',true);
-  note='💰 اكتملت مهمة الأونلاين! +'+j.pay.toLocaleString()+' ريال';noteT=4.5;snd(.35,.32,1180);
-  activeOnlineJob=null;
+  const summaryTxt=split.map(x=>x.name+': '+x.pct+'% (+'+x.cash.toLocaleString()+' ريال)').join(' • ');
+  broadcastNet({t:'jobDone',job:j,split});
+  pushOnlineChat('','📊 اكتملت «'+j.t+'»! تقسيم الأرباح حسب المجهود: '+summaryTxt,true);
+  note='💰 نصيبك '+mine.pct+'% (+'+mine.cash.toLocaleString()+' ريال) حسب مجهودك!';noteT=5;snd(.35,.32,1180);
+  activeOnlineJob=null;myJobEffort=0;peerJobEfforts.clear();
   renderOnlineJobUI();
 }
-
 function openPeerOptions(peerId,peerName){
   const box=$('onPeerOpts');if(!box)return;
   const conn=net.conns.get(peerId);
@@ -4961,7 +5151,7 @@ function doOnFootPunch(){
       if(f.hp<=0){f.dead=true;f.g.rotation.x=-Math.PI/2;f.g.position.y=.25;stats.kills++;money+=80;}
     }
   }
-  note=hit?'👊 ضربة قوية!':'👊 ضربة بالهواء';noteT=1.4;
+  if(hit)addJobEffort(20,'قتال بالمهمة');note=hit?'👊 ضربة قوية!':'👊 ضربة بالهواء';noteT=1.4;
 }
 const _pb=$('punchBtn'),_sb=$('sprintBtn');
 if(_pb){_pb.onclick=doOnFootPunch;_pb.addEventListener('touchstart',e=>{e.preventDefault();doOnFootPunch()},{passive:false})}
@@ -4977,6 +5167,1068 @@ setInterval(()=>{
   if(_pb)_pb.style.display=show?'block':'none';
   if(_sb)_sb.style.display=show?'block':'none';
 },180);
+
+
+
+// =========================================================================
+// متجر الطيران الحربي: أباتشي (500,000 ريال) + F-15 (1,600,000) + F-35 (3,200,000) + صواريخ حية
+// =========================================================================
+const AIR_CATALOG=[
+  {id:'apache',n:'مروحية أباتشي هجومية',type:'heli',price:500000,spd:46,color:0x3f4a3c,desc:'رشاقة عالية + صواريخ جو-أرض (نصف مليون ريال)'},
+  {id:'f15',n:'طائرة حربية F-15 صقر الجزيرة',type:'jet',price:1600000,spd:92,color:0x64748b,desc:'أرخص طائرة حربية — سرعة خارقة وصواريخ مدمّرة (1.6 مليون)'},
+  {id:'f35',n:'طائرة شبح F-35 الذهبية',type:'jet',price:3200000,spd:115,color:0x1e293b,desc:'قمة القوة الجوية بلمسة ذهبية وصواريخ سريعة (3.2 مليون)'}
+];
+let ownedAir=[];
+try{ownedAir=JSON.parse(localStorage.getItem('qiblatain_owned_air_v1')||'[]')}catch(_){ownedAir=[]}
+let flyingAir=null; // {def, mesh, rotor, y, yaw, spd}
+let airUpHeld=false,airDnHeld=false,missileCd=0;
+const missiles=[];
+
+function buildAirMesh(def){
+  const g=new THREE.Group();
+  const bodyM=std({color:def.color,roughness:.28,metalness:.72});
+  const glassM=std({color:0x0f172a,roughness:.12,metalness:.85});
+  const goldM=std({color:0xfacc15,roughness:.22,metalness:.9});
+  if(def.type==='heli'){
+    const hull=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.6,5.8),bodyM);hull.position.y=1.4;g.add(hull);
+    const cockpit=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.0,2.2),glassM);cockpit.position.set(0,1.7,2.1);g.add(cockpit);
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(.65,.7,4.8),bodyM);tail.position.set(0,1.6,-4.8);g.add(tail);
+    const rotor=new THREE.Group();rotor.position.set(0,2.45,0);
+    const b1=new THREE.Mesh(new THREE.BoxGeometry(10,.12,.5),glassM);
+    const b2=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,10),glassM);
+    rotor.add(b1);rotor.add(b2);g.add(rotor);
+    g.userData.rotor=rotor;
+  }else{
+    const fuse=new THREE.Mesh(new THREE.ConeGeometry(1.25,9.5,6),bodyM);fuse.rotation.x=Math.PI/2;fuse.position.y=1.4;g.add(fuse);
+    const wing=new THREE.Mesh(new THREE.BoxGeometry(10.5,.22,3.4),def.id==='f35'?goldM:bodyM);wing.position.set(0,1.3,-1.2);g.add(wing);
+    const fin=new THREE.Mesh(new THREE.BoxGeometry(.25,2.2,2.0),bodyM);fin.position.set(0,2.4,-3.6);g.add(fin);
+    const canopy=new THREE.Mesh(new THREE.BoxGeometry(1.1,.85,2.6),glassM);canopy.position.set(0,2.0,1.1);g.add(canopy);
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(.7,2.8,8),new THREE.MeshBasicMaterial({color:0xf97316}));flame.rotation.x=-Math.PI/2;flame.position.set(0,1.3,-5.8);g.add(flame);
+    g.userData.flame=flame;
+  }
+  return g;
+}
+function spawnAircraft(airId){
+  const def=AIR_CATALOG.find(x=>x.id===airId);if(!def)return;
+  if(flyingAir&&flyingAir.mesh)scene.remove(flyingAir.mesh);
+  const P=foot?me.position:car.position;
+  const mesh=buildAirMesh(def);
+  mesh.position.set(P.x,Math.max(18,P.y+18),P.z);
+  scene.add(mesh);
+  flyingAir={def,mesh,y:mesh.position.y,yaw:0,spd:def.spd*0.45};
+  foot=false;me.visible=false;
+  closePhone();
+  note='✈️ ركبت '+def.n+'! استخدم «صاروخ» لإطلاق الصواريخ!';noteT=4.5;snd(.4,.35,440);
+}
+function exitAircraft(){
+  if(!flyingAir)return;
+  const px=flyingAir.mesh.position.x,pz=flyingAir.mesh.position.z;
+  scene.remove(flyingAir.mesh);
+  flyingAir=null;
+  foot=true;me.visible=true;
+  me.position.set(px,1.2,pz);
+  if(typeof BI!=='undefined'&&typeof mb!=='undefined'){
+    const R=new Jolt.RVec3(px,1.5,pz);BI.SetPosition(mb.GetID(),R,Jolt.EActivation_Activate);Jolt.destroy(R);
+  }
+  note='🪂 نزلت من الطائرة بسلام!';noteT=2.8;
+}
+function fireMissile(){
+  if(!flyingAir||missileCd>0)return;
+  missileCd=0.38;
+  const fwd=new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),flyingAir.yaw).normalize();
+  const ms=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.2,8),new THREE.MeshBasicMaterial({color:0xfef08a}));
+  ms.rotation.x=Math.PI/2;
+  ms.position.copy(flyingAir.mesh.position).addScaledVector(fwd,4.5);
+  ms.position.y-=0.9;
+  scene.add(ms);
+  const dir=fwd.clone();dir.y=-0.22;dir.normalize();
+  missiles.push({m:ms,dir,t:2.6});
+  camShake=Math.max(camShake,.28);snd(.25,.32,160);
+}
+function explodeMissileAt(pos){
+  const blast=new THREE.Mesh(new THREE.SphereGeometry(5.5,12,12),new THREE.MeshBasicMaterial({color:0xf97316,transparent:true,opacity:.85}));
+  blast.position.copy(pos);scene.add(blast);
+  setTimeout(()=>scene.remove(blast),220);
+  camShake=Math.max(camShake,.55);snd(.55,.45,95);
+  for(const f of foes){
+    if(f.dead)continue;
+    if(f.g.position.distanceTo(pos)<16){
+      f.hp=0;f.dead=true;f.g.rotation.x=-Math.PI/2;f.g.position.y=.25;stats.kills++;money+=150;
+    }
+  }
+  note='💥 إصابة صاروخية مباشرة!';noteT=2;
+}
+function renderPhoneAir(){
+  $('phBack').style.display='block';
+  const sc=$('phScreen');
+  sc.innerHTML='<div class="phBox" style="text-align:center"><b>✈️ متجر الطيران الحربي</b><br><small style="color:#94a3b8">رصيدك: '+money.toLocaleString()+' ريال</small></div>'
+    +AIR_CATALOG.map(a=>{
+      const own=ownedAir.includes(a.id);
+      return '<div class="phBox" style="display:flex;flex-direction:column;gap:4px">'
+        +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fef08a;font-size:12.5px">'+a.n+'</b><span style="color:#6ee7b7;font-size:11.5px;font-weight:700">'+(own?'✓ مملوكة':a.price.toLocaleString()+' ريال')+'</span></div>'
+        +'<small style="color:#cbd5e1">'+a.desc+'</small>'
+        +'<button data-air="'+a.id+'" style="position:static;margin-top:4px;padding:7px;border-radius:9px;border:1px solid '+(own?'#60a5fa':'#fca5a5')+';background:'+(own?'#1d4ed8':'#991b1b')+';color:#fff;font-weight:700">'+(own?'🛫 طيران الآن':'شراء بـ '+a.price.toLocaleString()+' ريال')+'</button>'
+        +'</div>';
+    }).join('');
+  sc.querySelectorAll('button[data-air]').forEach(b=>{
+    b.onclick=()=>{
+      const a=AIR_CATALOG.find(x=>x.id===b.dataset.air);if(!a)return;
+      if(ownedAir.includes(a.id)){spawnAircraft(a.id);return}
+      if(money<a.price){note='رصيدك ما يكفي! تحتاج '+a.price.toLocaleString()+' ريال.';noteT=3.2;return}
+      money-=a.price;ownedAir.push(a.id);
+      try{localStorage.setItem('qiblatain_owned_air_v1',JSON.stringify(ownedAir))}catch(_){}
+      if(gameMode==='online')saveOnlineProfile();else if(window._saveStory)window._saveStory();
+      note='🎉 مبروك! اشتريت '+a.n+'!';noteT=4;snd(.4,.35,1200);
+      spawnAircraft(a.id);
+    };
+  });
+}
+const _mb=$('missileBtn'),_aeb=$('airExitBtn'),_aub=$('airUpBtn'),_adb=$('airDnBtn');
+if(_mb){_mb.onclick=fireMissile;_mb.addEventListener('touchstart',e=>{e.preventDefault();fireMissile()},{passive:false})}
+if(_aeb)_aeb.onclick=exitAircraft;
+if(_aub){_aub.addEventListener('touchstart',e=>{e.preventDefault();airUpHeld=true},{passive:false});_aub.addEventListener('touchend',()=>{airUpHeld=false});_aub.addEventListener('mousedown',()=>{airUpHeld=true});}
+if(_adb){_adb.addEventListener('touchstart',e=>{e.preventDefault();airDnHeld=true},{passive:false});_adb.addEventListener('touchend',()=>{airDnHeld=false});_adb.addEventListener('mousedown',()=>{airDnHeld=true});}
+addEventListener('mouseup',()=>{airUpHeld=false;airDnHeld=false});
+addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+  if(e.code==='KeyF'&&flyingAir)fireMissile();
+});
+// حلقة طيران الطائرات والصواريخ
+setInterval(()=>{
+  const dt=0.03;
+  if(missileCd>0)missileCd-=dt;
+  const active=!!flyingAir&&!busy();
+  if(_mb)_mb.style.display=active?'block':'none';
+  if(_aeb)_aeb.style.display=active?'block':'none';
+  if(_aub)_aub.style.display=active?'block':'none';
+  if(_adb)_adb.style.display=active?'block':'none';
+  if(flyingAir){
+    const turn=(keys.ArrowLeft||keys.KeyA?1:0)-(keys.ArrowRight||keys.KeyD?1:0);
+    flyingAir.yaw+=turn*1.5*dt;
+    if(keys.ArrowUp||keys.KeyW)flyingAir.spd=Math.min(flyingAir.def.spd,flyingAir.spd+25*dt);
+    if(keys.ArrowDown||keys.KeyS)flyingAir.spd=Math.max(12,flyingAir.spd-28*dt);
+    if(airUpHeld||keys.KeyE)flyingAir.y=Math.min(180,flyingAir.y+22*dt);
+    if(airDnHeld||keys.KeyQ)flyingAir.y=Math.max(6,flyingAir.y-22*dt);
+    flyingAir.mesh.position.x+=Math.sin(flyingAir.yaw)*flyingAir.spd*dt;
+    flyingAir.mesh.position.z+=Math.cos(flyingAir.yaw)*flyingAir.spd*dt;
+    flyingAir.mesh.position.y=flyingAir.y;
+    flyingAir.mesh.rotation.y=flyingAir.yaw;
+    if(flyingAir.mesh.userData.rotor)flyingAir.mesh.userData.rotor.rotation.y+=dt*18;
+    if(flyingAir.mesh.userData.flame)flyingAir.mesh.userData.flame.scale.set(1,.8+Math.random()*.6,1);
+    if(typeof cam!=='undefined'&&cam){
+      const bx=flyingAir.mesh.position.x-Math.sin(flyingAir.yaw)*22;
+      const bz=flyingAir.mesh.position.z-Math.cos(flyingAir.yaw)*22;
+      cam.position.lerp(new THREE.Vector3(bx,flyingAir.y+9,bz),0.18);
+      cam.lookAt(flyingAir.mesh.position);
+    }
+  }
+  for(let i=missiles.length-1;i>=0;i--){
+    const ms=missiles[i];ms.t-=dt;
+    ms.m.position.addScaledVector(ms.dir,135*dt);
+    if(ms.m.position.y<=1.2||ms.t<=0){
+      explodeMissileAt(ms.m.position.clone());
+      scene.remove(ms.m);missiles.splice(i,1);
+    }
+  }
+},30);
+
+
+
+// =========================================================================
+// قطاع الحرس الرئاسي (حول القصر فقط) + التقديم + مداهمات القصر بالطيارات والأباتشي والـRPG + تفجير المركبات!
+// =========================================================================
+let hasRPG=false,rpgAmmo=0,rpgCd=0;
+try{
+  const gsv=JSON.parse(localStorage.getItem('qiblatain_guard_v1')||'{}');
+  hasRPG=!!gsv.hasRPG;rpgAmmo=gsv.rpgAmmo||0;
+}catch(_){}
+function saveGuardState(){
+  try{localStorage.setItem('qiblatain_guard_v1',JSON.stringify({hasRPG,rpgAmmo}))}catch(_){}
+}
+const presGuards=[];
+const palaceRaiders=[];
+const raidAircraft=[];
+const rpgRockets=[];
+let palaceRaid={active:false,wave:0,captured:false,retakeT:0,nextAt:Date.now()+140000};
+
+function spawnPresidentialGuards(){
+  if(presGuards.length)return;
+  const spots=[
+    [-6,-110],[-10,-115],[6,-110],[10,-115],
+    [-14,-122],[14,-122],[-5,-124],[5,-124],
+    [0,-107],[-18,-108],[18,-108],[0,-130]
+  ];
+  spots.forEach(([gx,gz],i)=>{
+    const g=man(0x1e3a2f,0x111827,0x0f172a);
+    g.position.set(gx,0,gz);
+    g.rotation.y=0;
+    const badge=new THREE.Mesh(new THREE.BoxGeometry(.38,.18,.12),std({color:0xfacc15,roughness:.2,metalness:.9}));
+    badge.position.set(0,1.45,.22);g.add(badge);
+    if(g.userData&&g.userData.gun)g.userData.gun.visible=true;
+    scene.add(g);
+    presGuards.push({g,homeX:gx,homeZ:gz,hp:180,cd:Math.random(),i});
+  });
+}
+spawnPresidentialGuards();
+
+function explodeVehicleOrPoint(pos,radius){
+  const blast=new THREE.Mesh(new THREE.SphereGeometry(radius*0.48,14,14),new THREE.MeshBasicMaterial({color:0xf97316,transparent:true,opacity:.9}));
+  blast.position.copy(pos);scene.add(blast);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(radius*0.26,10,10),new THREE.MeshBasicMaterial({color:0xfef08a,transparent:true,opacity:.95}));
+  core.position.copy(pos);scene.add(core);
+  setTimeout(()=>{scene.remove(blast);scene.remove(core)},320);
+  camShake=Math.max(camShake,.75);
+  snd(.7,.52,85);
+  // تدمير الأعداء والمداهمين
+  for(const f of foes){
+    if(f.dead||!f.g)continue;
+    if(f.g.position.distanceTo(pos)<radius){
+      f.hp=0;f.dead=true;f.g.rotation.x=-Math.PI/2;f.g.position.y=.25;stats.kills++;money+=120;
+    }
+  }
+  for(let i=palaceRaiders.length-1;i>=0;i--){
+    const r=palaceRaiders[i];
+    if(r.g.position.distanceTo(pos)<radius){
+      scene.remove(r.g);palaceRaiders.splice(i,1);money+=600;
+      if(typeof addJobEffort==='function')addJobEffort(25,'إسقاط مداهم للقصر');
+    }
+  }
+  // إسقاط طيارات / أباتشيات المداهمة إذا ضربها RPG!
+  for(let i=raidAircraft.length-1;i>=0;i--){
+    const a=raidAircraft[i];
+    if(a.mesh.position.distanceTo(pos)<radius+10){
+      scene.remove(a.mesh);raidAircraft.splice(i,1);money+=2500;
+      note='💥 أسقطت طائرة مداهمة بـRPG! (+2,500 ريال)';noteT=4;
+    }
+  }
+  // تفجير سيارات المرور القريبة (تصبح سوداء محترقة وتطير قليلاً!)
+  if(Array.isArray(traffic)){
+    for(const o of traffic){
+      if(!o||!o.c||o.blown)continue;
+      if(o.c.position.distanceTo(pos)<radius){
+        o.blown=true;o.respawnT=120;
+        o.c.traverse(ch=>{if(ch.isMesh&&ch.material&&ch.material.color)ch.material.color.setHex(0x141414)});
+        o.c.position.y+=1.8;
+        if(o.body&&typeof BI!=='undefined'){
+          const Vb=new Jolt.Vec3((Math.random()-.5)*14,9,(Math.random()-.5)*14);
+          BI.SetLinearVelocity(o.body.GetID(),Vb);Jolt.destroy(Vb);
+        }
+        note='🔥 تفجّرت مركبة بضربة RPG!';noteT=3;
+      }
+    }
+  }
+  // ضرر واضح إذا كان اللاعب داخل نطاق الانفجار
+  if(typeof car!=='undefined'&&car&&car.position.distanceTo(pos)<radius*0.65){
+    if(foot)hp=Math.max(10,hp-25);
+    else hp=Math.max(10,hp-15);
+    lastHp=hp;
+  }
+}
+
+function fireRPG(){
+  if(!hasRPG||rpgAmmo<=0||rpgCd>0)return;
+  rpgCd=0.85;rpgAmmo--;saveGuardState();
+  const dir=new THREE.Vector3();cam.getWorldDirection(dir);dir.normalize();
+  const start=foot?me.position.clone().add(new THREE.Vector3(0,1.5,0)):car.position.clone().add(new THREE.Vector3(0,2.2,0));
+  start.addScaledVector(dir,2.0);
+  const rk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,1.9,8),new THREE.MeshBasicMaterial({color:0xfef08a}));
+  rk.rotation.x=Math.PI/2;
+  rk.position.copy(start);
+  scene.add(rk);
+  rpgRockets.push({m:rk,dir,t:3.2,from:'player'});
+  camShake=Math.max(camShake,.38);snd(.38,.36,135);
+  note='💥 أطلقت RPG! (المتبقي: '+rpgAmmo+')';noteT=1.8;
+}
+
+function startPalaceRaid(){
+  if(palaceRaid.active)return;
+  palaceRaid.active=true;palaceRaid.wave++;
+  note='🚨 إنذار أحمر! مداهمة مسلّحة على القصر بطيارات وأباتشي وRPG! الحرس الرئاسي يتصدى!';noteT=6;
+  snd(.6,.4,320);setTimeout(()=>snd(.6,.35,440),200);
+  // 1. مداهمين مشاة مع RPG عند بوابة القصر
+  for(let i=0;i<6;i++){
+    const g=man(0x7f1d1d,0x111111,0x1f2937);
+    const sx=(i-2.5)*7,sz=-82-(i%2)*8;
+    g.position.set(sx,0,sz);
+    if(g.userData&&g.userData.gun)g.userData.gun.visible=true;
+    scene.add(g);
+    palaceRaiders.push({g,hp:110,cd:1+Math.random()*2,hasRpg:i%3===0});
+  }
+  // 2. طائرة حربية + مروحية أباتشي تحلّقان فوق القصر وتهاجمانه!
+  ['apache','f15'].forEach((aid,idx)=>{
+    const def=AIR_CATALOG.find(x=>x.id===aid);if(!def)return;
+    const mesh=buildAirMesh(def);
+    mesh.position.set(idx===0?-35:35,34+idx*8,-120);
+    scene.add(mesh);
+    raidAircraft.push({mesh,ang:idx*Math.PI,rad:30+idx*10,y:34+idx*8,cd:1.5+idx});
+  });
+}
+
+function renderPhoneGuard(){
+  $('phBack').style.display='block';
+  const sc=$('phScreen');
+  const isGuard=(job==='guard');
+  const canApply=(!wanted&&stats.executions===0&&(stats.governorTrust>=2||money>=25000));
+  sc.innerHTML='<div class="phBox" style="text-align:center"><b style="color:#86efac;font-size:14px">🛡️ قطاع الحرس الرئاسي</b><br><small style="color:#cbd5e1">حماية القصر الملكي والتصدي للمداهمات بالطيارات والأباتشي والـRPG</small></div>'
+    +'<div class="phBox" style="font-size:12.5px;display:flex;flex-direction:column;gap:6px">'
+    +'<div>حالتك: <b style="color:'+(isGuard?'#86efac':'#fde047')+'">'+(isGuard?'✅ منتسب للحرس الرئاسي (راتب 350/دقيقة)':'مدني / خارج القطاع')+'</b></div>'
+    +'<div>سلاح RPG: <b style="color:'+(hasRPG?'#86efac':'#fca5a5')+'">'+(hasRPG?'مملوك ('+rpgAmmo+' صاروخ)':'غير مملوك')+'</b></div>'
+    +(isGuard
+      ?'<button id="pgResupply" style="position:static;padding:7px;border-radius:9px;background:#15803d;border:1px solid #86efac;color:#fff;font-weight:700">تعبئة صواريخ RPG (+4)</button>'
+      :'<button id="pgApply" style="position:static;padding:8px;border-radius:9px;background:'+(canApply?'#15803d':'#475569')+';border:1px solid #86efac;color:#fff;font-weight:700">تقديم للانضمام للحرس الرئاسي</button><small style="color:#94a3b8">الشروط: سجل نظيف بدون تعميم أو إعدامات، وولاء الحاكم ≥ 2 أو ثروة ≥ 25,000 ريال.</small>'
+    )
+    +'<button id="pgBuyRpg" style="position:static;padding:7px;border-radius:9px;background:#9a3412;border:1px solid #fdba74;color:#fff;font-weight:700">'+(hasRPG?'شراء +4 صواريخ RPG (1,500 ريال)':'شراء قاذف RPG-7 (25,000 ريال)')+'</button>'
+    +'<button id="pgRaidNow" style="position:static;padding:7px;border-radius:9px;background:#991b1b;border:1px solid #fca5a5;color:#fff;font-weight:700">🚨 تفعيل مداهمة على القصر الآن!</button>'
+    +'</div>';
+  if($('pgApply'))$('pgApply').onclick=()=>{
+    if(!canApply){note='⚠️ لم تستوفِ شروط الحرس الرئاسي (لازم سجل نظيف بدون تعميم/إعدامات وولاء ≥ 2).';noteT=4;return}
+    job='guard';pay=350;palaceAllowed=true;hasRPG=true;rpgAmmo=Math.max(rpgAmmo,6);saveGuardState();
+    skin(0x1e3a2f,0x111827,0x0f172a);
+    note='🎖️ تم قبولك في قطاع الحرس الرئاسي! لك دخول مباشر للقصر وقاذف RPG!';noteT=5;snd(.35,.35,1200);
+    renderPhoneGuard();
+  };
+  if($('pgResupply'))$('pgResupply').onclick=()=>{rpgAmmo+=4;saveGuardState();note='✅ تمت تعبئة +4 صواريخ RPG!';noteT=2.8;renderPhoneGuard()};
+  if($('pgBuyRpg'))$('pgBuyRpg').onclick=()=>{
+    const cost=hasRPG?1500:25000;
+    if(money<cost){note='رصيدك ما يكفي! تحتاج '+cost.toLocaleString()+' ريال.';noteT=3;return}
+    money-=cost;hasRPG=true;rpgAmmo+=hasRPG?4:6;saveGuardState();
+    note='💥 تم تجهيز قاذف RPG-7 ('+rpgAmmo+' صاروخ)!';noteT=3.5;renderPhoneGuard();
+  };
+  if($('pgRaidNow'))$('pgRaidNow').onclick=()=>{closePhone();startPalaceRaid()};
+}
+
+const _rpgB=$('rpgBtn');
+if(_rpgB){_rpgB.onclick=fireRPG;_rpgB.addEventListener('touchstart',e=>{e.preventDefault();fireRPG()},{passive:false})}
+addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+  if(e.code==='KeyG'&&hasRPG&&rpgAmmo>0)fireRPG();
+});
+
+// حلقة تحديث الحرس الرئاسي + مداهمات القصر + صواريخ الـRPG
+setInterval(()=>{
+  const dt=0.05;
+  if(rpgCd>0)rpgCd-=dt;
+  if(_rpgB){_rpgB.style.display=(hasRPG&&rpgAmmo>0&&!busy()&&!flyingAir)?'block':'none';_rpgB.textContent='💥 RPG ('+rpgAmmo+')'}
+  // راتب الحرس الرئاسي
+  if(job==='guard'&&Math.random()<dt/60){money+=350;note='💵 نزل راتب الحرس الرئاسي +350 ريال';noteT=2.5}
+  // مداهمات تلقائية على القصر بين فترة وفترة (كل 3–4 دقائق)
+  if(!palaceRaid.active&&Date.now()>=palaceRaid.nextAt){
+    palaceRaid.nextAt=Date.now()+210000;
+    if(Math.hypot((foot?me.position.x:car.position.x),(foot?me.position.z:car.position.z)+118)<180)startPalaceRaid();
+  }
+  // تحديث طائرات المداهمة فوق القصر
+  for(const a of raidAircraft){
+    a.ang+=dt*0.65;
+    a.mesh.position.set(Math.cos(a.ang)*a.rad,a.y,-118+Math.sin(a.ang)*a.rad);
+    a.mesh.rotation.y=-a.ang;
+    if(a.mesh.userData.rotor)a.mesh.userData.rotor.rotation.y+=dt*20;
+    a.cd-=dt;
+    if(a.cd<=0&&presGuards.length){
+      a.cd=3.4;
+      const gIdx=Math.floor(Math.random()*presGuards.length);
+      const tgtObj=presGuards[gIdx];
+      tracer(a.mesh.position.clone(),tgtObj.g.position.clone().add(new THREE.Vector3(0,1.2,0)),0xff5533);
+      tgtObj.hp-=32;
+      if(tgtObj.hp<=0){scene.remove(tgtObj.g);presGuards.splice(gIdx,1);}
+    }
+  }
+  // تحرك المداهمين نحو بوابة القصر
+  for(const r of palaceRaiders){
+    const tx=0,tz=-112;
+    const dx=tx-r.g.position.x,dz=tz-r.g.position.z,d=Math.hypot(dx,dz)||1;
+    if(d>8){r.g.position.x+=(dx/d)*4.2*dt;r.g.position.z+=(dz/d)*4.2*dt;r.g.rotation.y=Math.atan2(dx,dz)}
+    r.cd-=dt;
+    if(r.cd<=0&&presGuards.length){
+      r.cd=1.7+Math.random()*1.1;
+      const gIdx=Math.floor(Math.random()*presGuards.length);
+      const tgtObj=presGuards[gIdx];
+      const tgt=tgtObj.g.position;
+      if(r.hasRpg){
+        const dir=tgt.clone().sub(r.g.position).normalize();
+        const rk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.5,6),new THREE.MeshBasicMaterial({color:0xff7733}));
+        rk.position.copy(r.g.position).add(new THREE.Vector3(0,1.5,0));
+        scene.add(rk);rpgRockets.push({m:rk,dir,t:2.2,from:'raider'});
+        tgtObj.hp-=48;
+      }else{
+        tracer(r.g.position.clone().add(new THREE.Vector3(0,1.4,0)),tgt.clone().add(new THREE.Vector3(0,1.3,0)),0xffaa44);
+        tgtObj.hp-=24;
+      }
+      if(tgtObj.hp<=0){
+        scene.remove(tgtObj.g);
+        presGuards.splice(gIdx,1);
+      }
+    }
+  }
+  // الحرس الرئاسي يحمي القصر ويرد على المداهمين والطائرات!
+  if(palaceRaiders.length||raidAircraft.length){
+    for(const pg of presGuards){
+      pg.cd-=dt;
+      if(pg.cd<=0){
+        pg.cd=1.1+Math.random()*.7;
+        if(palaceRaiders.length){
+          const idx=Math.floor(Math.random()*palaceRaiders.length);
+          const rd=palaceRaiders[idx];
+          tracer(pg.g.position.clone().add(new THREE.Vector3(0,1.5,0)),rd.g.position.clone().add(new THREE.Vector3(0,1.3,0)),0x7dd3fc);
+          rd.hp-=22;
+          if(rd.hp<=0){scene.remove(rd.g);palaceRaiders.splice(idx,1)}
+        }else if(raidAircraft.length){
+          const a=raidAircraft[0];
+          tracer(pg.g.position.clone().add(new THREE.Vector3(0,1.5,0)),a.mesh.position.clone(),0x7dd3fc);
+        }
+      }
+    }
+  }else if(palaceRaid.active){
+    palaceRaid.active=false;
+    note='✅ صدّ قطاع الحرس الرئاسي مداهمة القصر بنجاح!';noteT=4.5;
+    if(job==='guard'){money+=2000;note='✅ مكافأة حماية القصر +2,000 ريال!'}
+  }
+  // إذا ذبح المداهمون كل الحرس الرئاسي → يسيطرون على القصر!
+  if(palaceRaid.active&&presGuards.length===0&&!palaceRaid.captured){
+    palaceRaid.captured=true;palaceRaid.active=false;palaceRaid.retakeT=90;
+    palaceAllowed=false;
+    note='🚨 سقط القصر! ذبح المداهمون كل الحرس الرئاسي وسيطروا على القصر! (ستتحرك تعزيزات لاستعادته بعد 90 ثانية)';noteT=7;
+    snd(.7,.5,220);
+  }
+  if(palaceRaid.captured){
+    palaceRaid.retakeT-=dt;
+    if(palaceRaid.retakeT<=0){
+      palaceRaid.captured=false;
+      for(let i=palaceRaiders.length-1;i>=0;i--){scene.remove(palaceRaiders[i].g);palaceRaiders.splice(i,1)}
+      for(let i=raidAircraft.length-1;i>=0;i--){scene.remove(raidAircraft[i].mesh);raidAircraft.splice(i,1)}
+      spawnPresidentialGuards();
+      note='🛡️ وصلت تعزيزات الحرس الرئاسي واستعادت السيطرة على القصر!';noteT=5;
+    }
+  }
+  // صواريخ الـRPG وتفجير المركبات عند الاصطدام!
+  for(let i=rpgRockets.length-1;i>=0;i--){
+    const rk=rpgRockets[i];rk.t-=dt;
+    rk.m.position.addScaledVector(rk.dir,95*dt);
+    let hit=rk.m.position.y<=0.8||rk.t<=0;
+    if(!hit&&Array.isArray(traffic)){
+      for(const o of traffic){if(o&&o.c&&!o.blown&&o.c.position.distanceTo(rk.m.position)<3.6){hit=true;break}}
+    }
+    if(hit){
+      explodeVehicleOrPoint(rk.m.position.clone(),14);
+      scene.remove(rk.m);rpgRockets.splice(i,1);
+    }
+  }
+  // إعادة إظهار سيارات المرور المفجّرة بعد 18 ثانية
+  if(Array.isArray(traffic)){
+    for(const o of traffic){
+      if(o&&o.blown){o.respawnT-=dt;if(o.respawnT<=0){o.blown=false;o.c.traverse(ch=>{if(ch.isMesh&&ch.material&&ch.material.color)ch.material.color.setHex(0x64748b)})}}
+    }
+  }
+},50);
+
+
+
+// =========================================================================
+// توسعة المدينة 20× (مساحة 7200 × 7200 = 20.25× المساحة السابقة) بأداء سلس على iPhone!
+// =========================================================================
+(function buildMegaCity20x(){
+  // طرق سريعة عملاقة ممتدة شمال/جنوب/شرق/غرب + دائري خارجي عملاق
+  const roadMat=new THREE.MeshStandardMaterial({color:0x2f333a,roughness:.92,metalness:.05});
+  const laneMat=new THREE.MeshBasicMaterial({color:0xe2e8f0});
+  const mkRoad=(x,z,w,d)=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);
+    m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);scene.add(m);
+  };
+  // طريقان سريعان رئيسيان يمتدان بطول 6600 متر
+  mkRoad(0,0,34,6600);
+  mkRoad(0,0,6600,34);
+  // الدائري الخارجي الكبير (مربع 2800×2800)
+  [-1400,1400].forEach(pos=>{mkRoad(0,pos,2840,28);mkRoad(pos,0,28,2840)});
+  // الدائري الأوسط (مربع 1400×1400)
+  [-700,700].forEach(pos=>{mkRoad(0,pos,1440,22);mkRoad(pos,0,22,1440)});
+  // أحياء خارجية خفيفة بـ InstancedMesh (أداء ممتاز 60 FPS على الآيفون!)
+  const boxG=new THREE.BoxGeometry(1,1,1);
+  const bMats=[
+    std({color:0xe2d9c8,roughness:.85,metalness:.05}),
+    std({color:0x94a3b8,roughness:.42,metalness:.38}),
+    std({color:0xd6cfc2,roughness:.88,metalness:.04}),
+    std({color:0x64748b,roughness:.5,metalness:.3})
+  ];
+  const dummy=new THREE.Object3D();
+  const countPerMat=65; // 260 مبنى وبرج ومستودع خارجي ضخم!
+  let seed=2027;
+  const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+  bMats.forEach((mat,mi)=>{
+    const inst=new THREE.InstancedMesh(boxG,mat,countPerMat);
+    for(let i=0;i<countPerMat;i++){
+      // توزيع خارج مركز المدينة الأصلي (بين مسافة 380 و 3100 متر)
+      let x=0,z=0;
+      for(let k=0;k<8;k++){
+        x=(rnd()-.5)*6000;z=(rnd()-.5)*6000;
+        if(Math.hypot(x,z)>680&&Math.abs(x)>45&&Math.abs(z)>45&&Math.abs(Math.abs(x)-700)>45&&Math.abs(Math.abs(z)-700)>45&&Math.abs(Math.abs(x)-1400)>55&&Math.abs(Math.abs(z)-1400)>55)break;
+      }
+      // شمال: أبراج عالية | جنوب: مستودعات واسعة | شرق: فلل وقصور | غرب: هضاب ومباني متفرقة
+      let w=24+rnd()*36,d=24+rnd()*36,h=14+rnd()*26;
+      if(z<-500){h=45+rnd()*95;w=26+rnd()*28;d=26+rnd()*28;}       // أبراج الشمال
+      else if(z>500){h=12+rnd()*18;w=55+rnd()*65;d=36+rnd()*45;}   // المنطقة الصناعية بالجنوب
+      else if(x>500){h=10+rnd()*16;w=28+rnd()*22;d=28+rnd()*22;}   // حي القصور بالشرق
+      else{h=16+rnd()*38;}                                          // غرب المدينة
+      dummy.position.set(x,h/2,z);
+      dummy.scale.set(w,h,d);
+      dummy.rotation.y=Math.floor(rnd()*2)*(Math.PI/2);
+      dummy.updateMatrix();
+      inst.setMatrixAt(i,dummy.matrix);
+    }
+    inst.instanceMatrix.needsUpdate=true;
+    scene.add(inst);
+  });
+  // أُزيلت التلال الصحراوية الضخمة لإبقاء الرؤية مفتوحة وواضحة
+
+})();
+
+
+
+// =========================================================================
+// طريق الهجرة الطويل جداً إلى مكة المكرمة (4.8 كم) + قصر حكم مكة: الحاكم «عقاب» ونائبه «سايكو»
+// =========================================================================
+const MAKKAH_Z=4800;
+const MAKKAH_PALACE={x:115,z:4800};
+(function buildMakkahAndHighway(){
+  const roadM=std({color:0x282c34,roughness:.92,metalness:.05});
+  const whiteM=std({color:0xf5f2eb,roughness:.55,metalness:.08});
+  const marbleM=std({color:0xebe6db,roughness:.35,metalness:.05});
+  const goldM=std({color:0xd4af37,roughness:.22,metalness:.9});
+  const darkM=std({color:0x111317,roughness:.45,metalness:.35});
+  const greenSignM=std({color:0x14532d,roughness:.6,metalness:.1});
+
+  // الطريق السريع العملاق من المدينة (z=350) إلى مكة المكرمة (z=4800) بطول ~4,450 متر
+  const hw=new THREE.Mesh(new THREE.PlaneGeometry(38,4650),roadM);
+  hw.rotation.x=-Math.PI/2;hw.position.set(0,.04,2650);scene.add(hw);
+  // خط وسط متقطع ذهبي/أبيض خفيف على طول الطريق
+  const lineG=new THREE.PlaneGeometry(.55,14);
+  const lineM=new THREE.MeshBasicMaterial({color:0xfef08a});
+  const lines=new THREE.InstancedMesh(lineG,lineM,140);
+  const dm=new THREE.Object3D();
+  for(let i=0;i<140;i++){
+    dm.position.set(0,.07,420+i*31);
+    dm.rotation.set(-Math.PI/2,0,0);
+    dm.scale.set(1,1,1);dm.updateMatrix();
+    lines.setMatrixAt(i,dm.matrix);
+  }
+  lines.instanceMatrix.needsUpdate=true;scene.add(lines);
+
+  // لوحات طريق الهجرة الإرشادية نحو مكة المكرمة
+  [[1000,'مكة المكرمة 3.8 كم ↓'],[2000,'مكة المكرمة 2.8 كم ↓'],[3000,'مكة المكرمة 1.8 كم ↓'],[4000,'مكة المكرمة 800 م ↓'],[4550,'أهلاً بكم في مكة المكرمة']].forEach(([sz,txt])=>{
+    const pole1=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,11,6),whiteM);pole1.position.set(-20,5.5,sz);scene.add(pole1);
+    const pole2=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,11,6),whiteM);pole2.position.set(20,5.5,sz);scene.add(pole2);
+    const c=document.createElement('canvas');c.width=512;c.height=128;
+    const g=c.getContext('2d');
+    g.fillStyle='#14532d';g.fillRect(0,0,512,128);
+    g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(8,8,496,112);
+    g.fillStyle='#fff';g.font='bold 42px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(txt,256,64);
+    const sign=new THREE.Mesh(new THREE.BoxGeometry(22,4.6,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));
+    sign.position.set(0,10.5,sz);scene.add(sign);
+  });
+
+  // ساحة مكة المكرمة والمسجد الحرام (مفتوح للدخول)
+  const yard=new THREE.Mesh(new THREE.BoxGeometry(260,.35,240),marbleM);
+  yard.position.set(0,.175,MAKKAH_Z);scene.add(yard);
+  // رواق مفتوح بأربعة مداخل واسعة حول الصحن
+  const mkWall=(x,z,w,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,14,d),whiteM);m.position.set(x,7,z);scene.add(m);body(boxShape(w,14,d),x,7,z)};
+  mkWall(-55,MAKKAH_Z-80,70,2.5);mkWall(55,MAKKAH_Z-80,70,2.5);
+  mkWall(-55,MAKKAH_Z+80,70,2.5);mkWall(55,MAKKAH_Z+80,70,2.5);
+  mkWall(-90,MAKKAH_Z-45,2.5,70);mkWall(-90,MAKKAH_Z+45,2.5,70);
+  mkWall(90,MAKKAH_Z-45,2.5,70);mkWall(90,MAKKAH_Z+45,2.5,70);
+  // الكعبة المشرفة في وسط الصحن
+  const kaaba=new THREE.Mesh(new THREE.BoxGeometry(12,15,12),darkM);
+  kaaba.position.set(0,7.5,MAKKAH_Z);scene.add(kaaba);
+  body(boxShape(12,15,12),0,7.5,MAKKAH_Z);
+  const belt=new THREE.Mesh(new THREE.BoxGeometry(12.2,1.1,12.2),goldM);
+  belt.position.set(0,11.2,MAKKAH_Z);scene.add(belt);
+  // برج ساعة مكة الشاهق خلف المسجد الحرام
+  const twBase=new THREE.Mesh(new THREE.BoxGeometry(36,90,36),marbleM);twBase.position.set(0,45,MAKKAH_Z+155);scene.add(twBase);
+  const twTop=new THREE.Mesh(new THREE.BoxGeometry(26,115,26),std({color:0xd6cfc2,roughness:.45,metalness:.25}));twTop.position.set(0,145,MAKKAH_Z+155);scene.add(twTop);
+  const clockFace=new THREE.Mesh(new THREE.CircleGeometry(9,20),new THREE.MeshBasicMaterial({color:0xdcfce7}));clockFace.position.set(0,175,MAKKAH_Z+141.5);clockFace.rotation.y=Math.PI;scene.add(clockFace);
+  const spire=new THREE.Mesh(new THREE.ConeGeometry(4.5,48,8),goldM);spire.position.set(0,226,MAKKAH_Z+155);scene.add(spire);
+
+  // قصر حكم مكة المكرمة (الحاكم عقاب ونائبه سايكو) شرق الساحة
+  const pFloor=new THREE.Mesh(new THREE.BoxGeometry(42,.4,34),marbleM);pFloor.position.set(MAKKAH_PALACE.x,.2,MAKKAH_PALACE.z);scene.add(pFloor);
+  const pRoof=new THREE.Mesh(new THREE.BoxGeometry(42,1,34),whiteM);pRoof.position.set(MAKKAH_PALACE.x,11,MAKKAH_PALACE.z);scene.add(pRoof);
+  mkWall(MAKKAH_PALACE.x,MAKKAH_PALACE.z+16.5,42,1.2);
+  mkWall(MAKKAH_PALACE.x+20.5,MAKKAH_PALACE.z,1.2,34);
+  mkWall(MAKKAH_PALACE.x,MAKKAH_PALACE.z-16.5,42,1.2);
+  // صورة الحاكم «عقاب»
+  const EQAB_IMG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAFLAVQDASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAABAIDBQYHAQAI/8QATxAAAgEDAgMEBgYGBQoGAgMBAQIDAAQRBSEGEjETQVFhBxQicYGhIzJCkbHBFTNSYnLRFiRTorMIJTRDg5KjsuHwJjU2Y3PxgsJFVJPS/8QAGwEAAgMBAQEAAAAAAAAAAAAAAQQAAgMFBgf/xAAoEQACAgEEAgIDAAMBAQAAAAAAAQIRAwQSITEFMhNBIjNRFCNxYUL/2gAMAwEAAhEDEQA/AMl07D6Y6jOVLL91ehXm00f/ABkU5puAlxHg+zM1L05M2bL35YUqOJWU21HJqPmVqzW/1DnqKrkidlqca7943qwW7ZG3fTcHwLZFTHnGx8Kr1zg390R07Q4qwjOR76rs3+lXB/8AcP411PHr82aab2OYzXCPZIpY2rxIOa7VcD7IyTZ6Jtc7edNTLg586ehGOWlIxqZjFckvobjkuoMnKPzqPIj+dSkJI781BWEnY6shyOWZCnx7qmouvXauPqobMjQlmjtmwgmvDFerw299LmRzPs5pBJJpTHIIpPLRILHTavEhQSzKo8ScCubhT34++j9L02TVZGSAW4ji5eee4OEXJ2HmScbVSeTa6Q1g06nHfJ0gD1i3VQTcRDPnmuPNGTnnXHce41La9wtcWct2YYLC7S3OJo4H9uAEjBdeoHnmoWTSXtrp7a6ha2mHQ55gR+FZ/NJdjUNLiyejFOCRkVYtA+jS0c9Qf51XZoJIgI5C4YH66HcU3cOY7Z+xuJBhhvk89Uy5PkVBjonB2mX67uQSvjz1BcTyLII+XvL/AI1AW+s3kSgcxuV8W2J/60eLqG/tmwSJUzzRt9YUusdME00jTfRo9onCtvEJl7Z2ZnBPeT0q4c0aLl5FUDp51ivBl56tqUtjIfop1DpnoHG3zrULE81sObdhtWliclTJCXVLeI8rByp2yB0oa+khuLWQxyK4xuM93nQF4ufhVa4quew0zkjyJJzyjfG3fQa4si54KdaQpHqF3HEweNZW5WXcEZqQQ4CofrE1G6JGR2uMYzUp2RLAnGM1lLsaXQniBC3COpA9yA/3hWXwjFavrOP6L6uB/wD12PzFZXAteg8b+szj2wiMgKKMh2ANBlcAE1ceCOFG1s+t3pZLJTsvQvXU+WOJWzRSUVyc4TDG+kk5WEZTlDY2z4Zq08vQlqntftLax0ayhsoliiW4AwO/2TVcnv7O0ZvXZeVETnYDc47tvOuPnzrLJzOfmlvnwP3MsVjYTXdyxFvEvMzAfKsh4r159evkfk7KGHIiTv8AeasfEOq6hr9pLDChhthukCnqPE1Tk0q8ZirwsgHewpVzskY0FJqUUt5DJMZLR+ULLJCfreeKK1nW7eW0NjYRu0TsHkuJTl5MdPcKjbnR7m1iEkgDRt033xTdnp0kzqw3JOFA76y2q7NvklW0svCnE7aLy290plsyTgY3T3Vq1r2V5bR3FmyyRuMjkYE/EdRWJy6PdlSUjYsDgg1MabBcaWRNa3D21wByq0ZwT76vuoxcLNO1gYWyBGPoW/xZK9UPpGoXOraNZTX3L20avEWUY5gJX3PnvXql3ySqIGzXku7tP3g1OaYPp51HQSGk24xqsw7iiH8afs1C31wB+0D8qTY6uGU3VwF1bPhKQKlrU7L7qjNeHLqsoP8Aag0dbNjFNYnwLZew1T7W/jVdY808pPe5PzqxJ9dTVcQZJPiT+Ndjxy5ZrplzYvur2K7tXhu2K7S6HgG4qe4R0O41/Ukt7cFYxvJLjZBUNPE0sixxgs7EKoHeTWm3Gp23A/D8GnW/tarJGHmIHRj40jkm1KomHUqJO44N0DR9JeW/dZLhFZu1kfHKcbYHvqhRuCVIPXfPiKVFY61xndlyJJV6FzsiCndU0yTQ731CRxJ2SL7eMcwx1rm6yFSUpO2LZ19jgOceNdwc0zA/MtPikhc4V33FcPlTnVabHWigCZGVJIQ5bcnGO846GpnR2N9oE1paRLPNFfrcPEF5maMoVDAfa5W3x5VAX/MEhdfsSDPuqLtNRxIksTTJLGch4QSR91YZLUzpQqeDbdGnW1veaRqtndX0oe0EE6XpYqAQVxhm6sWIyAemKzxrrtFgLTSI6Acqsc5x06/CiLvWr/VIUivkuSi9OziwWyftePWgb+ODswYra77QDcNESDVJpstpahbbQ+Zgs4nueYTyMSef6j/d0olGW4GHRFl6FQcsvn5iq/clDErP26MCBy8jdPOgBdtayAwXBYDffY1XYxmWpivsuUFrySs7coBGCehOPGgtXt5kKXVseWWM+y4+qfKhdN4gglfkuPZZvZDP0oy4mBUplecnIGc5oU12WbhkjSY9pF+L6QTRgx3CDDr+y3cRWycLX639msmR2hXDqO5h1rAJpzp1/HdRY5Ds6Z6itM4M1NIr+ExPm3u1AXH7Xd/Ko0c3JCmX+8GGrO+ILw3mvNEpzHAOQe/vq9cR3T6Zpd1eSxOnZISOZSNzsKy6wYtcq7ElnXmPvzVZdFca5sK0VOVLjPUMfxqRLDmQdxBNC6SMwXJGx7Rh86JcfSIPKsXyzc5ro5eH9TQfatmx94rL7aKU4+jPxrUtX9rSLzx9WaqDbfU278V6LxauBnHtjenWZvNWtbN9u1cBvId9bjp6x2kSW8S8saKFUCsk4Y9niy2Y+BNaxE3LIA2xI2qvkW1JIpnYnicltLtgOouFPyNY9xBHNc8QvdNHIkBxGhZSA+O8eNavxbcGHQe1JAMcgbJ/hNU7jTXbG8s9Itbe5aYQMFcco5V9nAwR1pFvijBLkrlm8omcA8uFxRgZ5uxjnPstnDeeKjRKP0sEzs2xzTjXDyGJZZRAykgZQnG/fWdFhXO6aWzSoSbdzE4Pl0PxFO2VjAmpWttpMhuTPGrhT1DMMlajzLO093FcpyesLkjuONgfjTrwPYX1s6M0b9jHIjqd/CgQkXWRmLE8jfaz5VDanzwsu5xnY5qTtX5oZFmJLqSST76hb+UvdogPsrvUIXnhEEcO2nMckmUn/wD1evUrhQ54fttiMNKMEf8AuvXquij7I/8A/k0JGOaL8DSoTy6pLjP1F/Gm5CVvbQ9xVlpTsw1LIIyUNKDZXOKoiNSlfu5ga9aPzY++jOL0PrhPc8akfCo613VceFM4ejDL2S6bEH/vpVfhH0ampvP0bHwU/hUJAcRJ7q7njl2baX7HABXgMNXvtV47k11xwnOBbMXnFtq7rmG2zO5xsABt86d4Z0puNuK9QmupWaFWLEZ6jOwz7qM4BieO012+B5UjtWGfE4Jqd9DNutpoTXWfpbqRmz5DbFcbWZdkmKZpUzUtB0y10qwjt4IkTC4AXurLPSzamLVLW55QA4MZPu3H41q9s5ZQxqkelez7bQ2mUEtA6yZHcOh/GuTucnbFZOzLrZhnejQw5gNsVFw576LUkMKsjMMLd1JX869ExPWutRIA67J2Wk3EgXmIA2+NaR6PfR7pepcHWmra897cTXUfaCOOcxRoD0AC4zWf33J6nN2q5jCHmHjtW2cK6vb6f6N+H7UI0ty9mjBQQoUHvJPSsM8q6GtPDe6ZTpuH+G7OdoTpMTEHC808jE58+apbS+FOFbkOtzp3Zhj7JWaRennzVUtX4g09dYWWcXkDRvnBjOE/n76tGm8S6V6hG0QmmQt9YkY92+e+sIzlXLOjLBDqKBdX4J4fj7SOGG9ilVO0ZfW5Ngeh3z3b1T+IuFdLt5xDbzX/ALQUqXKyA5Ge8Ufx/rqPeJcG6JaeHskATlCKDg5x1NVO81OO+hiWG4lRosCN1boOm48cVdzkzNYcadNDmt8BiBMWd7bzswyA8fZt94yO6qdPHfaXKY7pGQdB3j4GrTrOsTadcxx2900yAjm5hvsKjdWd7uz5w47ORCwXwwaum32Yyxxi/wDX2Qhvg6cr5Ph5VbvR1xJa6HrEEuowyXdqmXijQjIk7uvdVLhsJbuYRWkUk0xzhI1yTipmw4V1ztY5W0+5VAc7rjNF7ReUpPhm28T+lnRNT0Ce0udHvSskZUnnXqRsfgd6zDS+JLSS7t4GjlViQnMcYz3ULc6HqxglQ6fcbrkZAqJThjXiyyR6dOOUgg7dfvoSUH9lYuUTR9Jbe7BIx252o8r7WRkGgNFhuEhle6haKSRwxU+ON6MBbOynvpJ8Mbj0e1F+00++z07B/wAKotoB2Yq6vh7G7wc5gfP+7VMsvqr7s16TxXoUh2w/h4AcTwk+BArTgGO45iQdqzHQV/8AE1qf2jitQRTnr5bVTyf7EUz9kXx0pl4UnHQ8wyPgazTT7dAhRk3TBz4itO40U/0XuceP5Gs4tZOS2XmzzYAP3VzWYAMrj9KRvjpT+rxOUe5iOQrAun7poYANqOPZ23zTsszRyMUUSOB7cbHZ0ovoljcpb1iOU5eIjZx4Y6GjNWkC6hBGrMSlsmc+J3xUcsjzXKSQRlIGwGhXu86m9fijk1yVbYbKiDfbcKM1UNgoJkZs9R1qEv5QurxSQ78gB3GxI7qmwpBk5nB9ncDuqu3U4W9UMMcuw86hDUdDvX1DSYLuWNIpJTIzKgwAe0bpXqG4RPPw3ZHpjtB/xXr1WKPsDuhiW1PcJMD45pDqVvYie9SKXqZ/UE9BIpr13hZbZsb5IO9JjaI/i9cx2r+MZWoKyOy+4VYOKCWtbYAfVBBqtWrcrYz0NM4DHMTGfo38OU/hUPb7wJ7qlUbmhb+E/hUVbj2E91d7xq4ZtpPsV30rp0pB6073V1uhst3CpEPBfETnfnRlAHdtU/6NsR8M6XnoUY/3jVbsSbb0capL0aaTlB8ulWDgZuThrSQOvZH/AJjXB8j3Yln+jSrGUGOgOKrb13Sri3Iz2sbLge7antMBLY64FSgtDL9YVyt1CyVnzfH7DcjYyux99FRnfNEcVWf6O4j1C2C8qiYsvuO4/Gg4tgO/NbJ3yUYcjeVdLZ6UiMjG9eJwaJBu9UyQOg+2pX7xWnQcOavqnBuhxaVMLb+ox88p+zgf971mhAJ36Vu3ov1qIcCWMfNzzQBoj3/VY4H4VhqF9jelfNGfHgywvbyC0urmeSF4vppQz9okuOgX7S5HWlWHCv8ARmee3gkjvHKM6qw5QVAyM57/AOVaHqdy3rEdzLCPVxG2EiXBLnoWHeOu1ZzrWsvG+pvDaXkxVQGNuNkztyk+491Lud8D8IbeTLtdjm1viCdbi5ijaN+yRGbZV7sY7qj30vWdGvFaO3lODlGVOdW8wauvBMNjPf32o30IWZJQFhlHjjfH/fSrvf6yl1q9lHpKldMjRu1bk5IWC5y2Md3TzrXdRgsSlzfJlen8M6zrF0LuazZizZkPMM47zy0ZxTpq6csscBDoIMfGrpqvEIgjgS3zbwkkyMkfJ54zWe6pqkU+nNycxYkgMx3xmonZbbGCdhnop0fUrnVX1W1iQ2turxvJJKEVGK7ZJNXZ7yRlZ+aN2DlfYbmU48xtWWaXqCrpx027kkGns0kzohxzOBhc+NXPg+Ix8MQo2clGkwfA5qmWPFmEZEs2oStcPGQvKHC5x0BojtnTnRWPKCBmoyMc0jORszKaOkP0lyF6DBrBqi9j0WoSJN2DiNkDEZZck70tLhpCwwgIBOy4PXFCY/zhGc4yWNOQNnUCn7QOaFEQ1CmLK7x3QP8A8pqg2s8nIuw6CtFGEtr5f/Zb8DWb2mAi5/ZFek8T6MmNcsmuHWLcR2JPUvitUiYDr4msm0JxHxBYMRt2gFa1CmScjvqnlP2Ix1C5AONduErs53B6/A1kLPc+pgoDMFH1lOK17jZB/RK+UnAxv9xrIdLvVsrPkiZnLkKu+d65rRgRKSTRXoabnTOOoo9J+XU7csweNjyuf3TU2mknULG5kmlRX5cBm7qrN1Y3FrG0nLzw4+uPxoppkoko4Raa7FAzFSZArHxGdjUjqzS/pm95HYIJW9rxApix1WxvLjTJr+Ju3SRI2kXvGRg0rVLyVNa1BEdQkUrjmYd2aDIhiEqAxDs2dzmoLUY7ia9HZKXOxPLU0Wmh50veyYt7SSLttQGnwC8luSQVZfaTfb76hbs0Tg+NouGrJZM5+k6jBH0j16lcKGRuH7XtySwMgBPh2j16iUYBqMiyWULeSml3ozbRuDuHGPvod159MLdeVBil3ALWKnwIJ++lBxA2vZNip7wQKqkGzkedW7V05rBmwSA2KqfS4f31vgfJllJWI4hbbblP4VG2+eyX3VIg/QOf/bP4VGQE9mnurv8AjemX0r7HB1pbbLSV6mlSA8mRXWfQ4XTWQIvRtYwxIQJnBbmqw8FW2OHNGz0aE/8AMaiON2EfDOjwZUDkBKj+HrVq4JjB4X0E437Jv+Y1wfLJxxpr+mGePCZdNMtlUqcHcd9WC1iAXfYDvoCzi2iPcN6huMuLIdFteyQq8r5HKDufdXKwYp55KEReEHN0jK/S1HD/AEukkhfmLxrzeRG1VOPuyDRutXEt7qEk9wxaSUZ37sd1BDNP6nTPTT+NlNRj+Oe0eDb08MHFDKMmn02NLowFEYzsauPotumTTHhLyLMlxJIQw7iRjHlVRIyPCpHQb/8ARmowzZ+jLYf3HrWeojcRnSP/AGJGmapd3FxLFGJB2ZHNIwHQAbCs/uda1y1sbmO3e1eSb2CY15CQDsfPpUlxfrbIi2lnKkauOZ5c49k9BVYW5sra5WeRbi+aFleQWikpGvgx7q58Lvg7MoxUeWQ4u9YbVYYFmgnEIFxIcBSAM5XJqe0ma+ujAmpT4t2HV5QqxR55mwO8mqteTQ3AkWCOSwWYdZ1IEoBzse6pKDXbaKKNLmISKYuzBPRPA4xTDYpBJW7EX91+l9U1URiT1OIfQd3kDg+OKqWpp6vzRluYg93SrdeXC2mmSGKUPPM4Ykju7gKpl32l5fqpwWkYDY1aL5M8q/G2PWWmXGozW0MGeaTr7upPwFarEqQ9rbx/UjiCKPIDFRfDum/oueNXIM8kBJOPq+QqRY4uCd8lelZ5J26RlGNDXKvYpnIJxkUUmC0w7imaYQhxCc9SQaXbHmlYHvjYViy4+6r6zbM2frMPkKSmBqiYPUDNclf6O2YjdXbP3CkS5F9A46EAVCBWN7tT0MbD8aodsqco9kdKv5AM9z/AfzrP4W9kCvReI9GSHbFyyG3uopYtmQhhjyrXdFu4dU06K5hbmBHtY+y3eKx643cVJ6Dqd7pMpksJMKT7UZ3Vq6Gq0b1MbXaLZMXydGn6/BHLos0U4Lxu6KR5E4NYxquhz8O3xwjSWZcMkgGQB5+dagvFFrrGmtA6NBe8ynkI2ODvg052cV3bSW1wA8Uq8rDyrhywyg9s+znZE8cqZm9tdPJAicwaJ5CNu8Dxpz1hY1dDGJWk9gL3CgpIRp5542LWXbvGhPXY9aHF7G99+sClfqg+FLuNGidoBurK6026SR4f6sZVdWH2d6Ou7mzutVvpuYZlkfmBP1snapmK4ivIZI7wZtypLb491LsOB7K/0ozWplhvShZEkYbHwoJgor9mI1uQkojWJWCsOYscUReiO0eR7Z84yCB0ZfGiYtL/AEZbNa6nbsJwCxb9r41ASTSNdeqQ80hk2QY337qi5ZOjSODZDNw1aORjJkx5jtGr1S1vZ/o/RdHtNsw2xViBjJ7V816rVRSyu2g57B08FNeB57IkdCucU5Ycq9qh6bimbQj1BRnJCkfdmkx5D11h9EmJI2INUZv9JJHQmr2I+00K681FUa4XluRg7GtsPDMsq4JGM5gP8JHyqPg/VL7qkId4iP3T+FAQfql91eh8b0w6Vdji9TT0KGWaOJdyzAfOmG6UTpW9/bjr7a5++usv4OruiyekG4HPbQZX6GHlIHjWh8JfRcP6IoGB2RIHhWTcXTLPqkwQjlzgEVsFunqmiaN2xP0duGJO2Nq4/mFujGKMdV/ETXFHEkGjaW786mQLjl72PgKxm41CbU7lrm6fmdjkDOyjwFR2v6zJrGrTzM5MKnliHgPGm7eYY6710/E6aGnjufbN9NFQVhF8wDRu3QHBPkdqZxjakXzF7dlG7fZ99cDFlUkEEgHek/Nq8ikhXXpOSYTHtT0fWho87CiYwcjauIjnj2KbnQvEwU4buPnTwB8K6EJOKs1uVMMZbHaCtEvIjqKmaQI3Jy5Y53FH2GjCLUJbvTrxbaaUkyuWypB8RnpQei6FHxBaap+j3A1GyZCQx9mUMDsfA5HWqVqt1Np0k1rdpcW042ZGP/e1c143CVI7cc+PJDdLsnuKNJZtdjmmvjcLzKgkQgqPDAzsKN1u2A0WKORUESkkcoBdm8CazhruP6/aStjoM9Kfg1C8ucw20bMSMbb4FaODZjHLiTsM1i6RI1ijIAUDPfvXeDLQ3WqrdSLmGD2umxbuqR4b4OudTugtwdhux7gPzq66nplvo0MVvaIAqjJJ2zWkI1wxfJNz5+hgSBr62mDZVo+uffRdtaXN9eYtojIVXJPQDI2qmcI3ZGpixlOwZxGGPQg7gVpnCwMdtdSHHtSBR8B/1rB46lQFO42AxcN6qiLiOLaXP6wdDQslrcWV1HHcoY5Dkb948qvcjCOPKPzhgCD4HwqtcWMTdWLHuMgz8AakoJLgCyNkLcn+qc37L4+VIZuZIGHc2K9cKxtXGdg2cfCk4xbQnxk/Ks/o0vkk2A9amA6FKzuDw7xtWij9cxx1SsvjucOTgjDH8a7viX+LJB/kwq4bEgp60f2TvQE0vavzDI2xvT0TYXHjXoMUqYxBk1pb/wCdrYZ68w+VWm5uPVdNu5gcGOFmB88VSrGYQ31vM4PKpIOBkjapbULyK/tXga6uI4nGGEceOYeBrmeQxZMmXdCNiepxynO4oqdlN2mjsLgM0SycwYDOGO+/vpvWljSMMVD2sntRunWM+GatGhadp8bG3iunBkOMTgAZ99N6/wANJp7Ot3cT20Mm4PZ80Z/hPSuU9Nmi+YmLxyX0UazvLjtY/rzxoQzIBnIHTNW+24lM7qxIKDZlOwFM6Zpdukyi11aEHGCHjCcw99Lv+FrdbrtH1W2iVt2VSDn7jVZafJ/CbJfwXxDrq6w8NtZ855frEnIzUlwhbQWV/wAksUbXPJkSEZI91R2maPBDdM1tqFvcF8KERTzbVIXNrcaZfQyyTwQyAg4dsEiqrHKMuiri6LleEmCzJOT2bf4r16mTPHdWVlJAwZezYZBzv2r16hLsolRV7f8A0i4Uno4rlioEL4H1XZcUlQReXQ8OQ5p+zA5rlR9mYn7xSQ+O2rg6UYx0dKot0Crg+BxV601VMITwLD3VStUHKwK7DnOavjdSM8vQXaHMe/gRQMW0SgeFGWZ2A86EjGEx4bV6LxnbJpe2d6inbd+xk5hTeNq7XX6Y6LI9YuokycSOF+81tPFqSx8ICKIs8wsuRd9ztisb0239Y1Wyi/alXfw3rceJl/q8S9Asajb3VxPJyqSFNTLkzjRPR/dzIrXFwEBXJCjJFXPRfR5p8QRrktM/U8xz8qkdLl+jGNqnVm5VXlbFKvX5mqTMfnn9AUfB+l28scqwxlkOc8lZlx5Yi04jl7McsUihl2+BrXluWb2etZ76TURRbXTjlCsUJ9//ANVjLNPI/wA3ZSU5T7ZSVVY153IVB1Y91CQcQaY03ZmR17uZlwtKvJGuYggUQxjfL7k/Co227PSZJp3s7e8idCpEqdPd51Rzpme0t8aK6hlIKEZBByDTjRhEdj9kE/KqjpV+kFvM9mZIocFxGWyo8hnpT8Gr3z6ZKl4Iy8q4Q9GAPjV1NUSix+hDUhbcaXdpNkrf2/MoP7Snm/DNXzjzhS01Jy1zB2kZHsSL9aP/AKVj/AVymncWaNezELHHKYnJOAA2Vyfvr6cktWuLQg/XHTekM1p2h3TvimfO2s+jwwxxtaSRqMHm55Mj4ZHWrenCtlaSwi1t1YFFAjT6p26sfHyq5XNi1zNBHKcLDIWZSuS4Ixj4U7LC6xQQqoPIoXPjQjkbRrLHH6I3R9PFmG5mUt3BRsKrXGPtyc6/UGSfICtGSx5IeaQHONqyD0qazFCZdPsnBlRfp3HRf3ff41pjk2zPJxEy99Qlt9Zju4T9JHJ2nxzk1v8AoAjl0W3uIP1Vwvag++vm5csxJ3P41dOGdX1XSkSKwupVQjDRt7S/BT31q1YpGVG7JATpskgzkSBMAeWag9ctXumtezXPLK2Se4Fcb1kN1eX8VwzxXlzHKTnmWYgk/fUxp/HOs2oWO7Md4gPWUcrfeOv3Vm4Oi6mrL4dFneKdsphB57+znw8u+m4tGlkhVO0jyJfaAySp5c46bn3U6NW/q6f1m2WS5QuqJIrsABvjHlmhdM4gguY5EguLaZkYOyhQS22MkHqfOl6fRvafJIW2kXUsvdy8hAbfH1uXGazC74furW/kt2eMtyvKMNjYMRjcZyT08a1C3vrqW5MhlIYowyB+9zfjWZyarfrcSsbg9oHILlQWIDEgE+GT0rueJTcXQYezGItIuWWJgF5JOTlYnbLZxv8ACmJY2gmeJyCy7EjOPnTj6hcE7sjL7OEZMrtnG3xNNTTyTymSUgu3eBjp0FdqNp8mydDsZp4OcDehAxFLVs9a3U6LqQ+zFyFGWJ2FTekcTatpdv6s8Xrlketvdxll88eFQdpKIruCRs8qOGOOtWL9P2iZzc3AOf7I/wA6T1WonFrbGzLJkafCFG94QvmL6lot/p8h3JtG5kPwPSkM/o+twWCa1cEdFIVAT4Usa/ZMPavnI842zXP01p77NfxHydD+YpJ6vJ9wZl80v4BT8braW5teHNOtdNh6dq2HlP8A+VVO5me7laa4laaVj7TOcmr2NQ0xs/1qxOf2gP5VW+KWtpLm3Nm0DDsvbMIAGeY+FXxZ98qcQxyuTpotXCIA4cswNv1n+I1ervCY/wDDtn/tP8Rq9XLz/skKz9mRuT+lJVIAUxgg+ODT1qnLNcsDkkq5HwpV3gapFjAzETQlsWS/mwT7SDb41zhoL0lWV5Q2RiYjfzFVPWUCCZe9ZTt4Crdavm9nHRe1U/KqzxCmLm88nq2P2K5OgXT8sUz4imlGGcfvH8af08ZVT8aaxmWQ+Dn8a9F432aK6V8sUBXcDHSur4U4FyK7qjY+lYrSmRNXsXkYqgmXJHvrdOJuSWzjkiIZWQYI76wcc0TrKn1kYMPhW0W19+kuFLWYAEhcNy92a4flsTVTFNTH7G9HPMFGe6p2NMrv1qsWF1b2Sq93cw28ecc0rBQTUhxFxLBw5p1pdGEXa3WTGVkCrgAHJPgc1xUJFitIizYHWsg9JuqyajxE9pFhbSxPZg5+s+PaPw6VG656SNY1DmhsH9Xjb7FtsRv+11/CjtDFn6nFe3cQmu3HMxmbKqfHHec+NQKI3R9Hu9QkX1eFmU7GRtkG/iaL4s0L9FWcqSzxTycvKDFuvMR9UHvNHajxGhXkRufAxyLgKPcBtiq9qGpT3g5ZNlAx8PDy+FBIs+Cs2mI7q4s2LDnQBcdMjGfzqVYewcZ8hQcMKHUAwGTEuAR59xqQHTPfRKkPqjcvZKM8gJcle6rJwj6Rdd0e+to01OaWzRhzwz4cMmdxv5VDvFm7C/tITv5H/rQ1zYLjIHK67qR3jwoNJhUmnwfYF3aRyNHc24DRyqGU9xBGRSYbGJWZ5gqxqOZmY7KBuTXzvpPpD4otdMgtU1Sbs7cCFF7NDygDA3Iz0ofXeN+JdX0uWwuNUmaGX2ZFCqvMPDYCsfiaYz8yomuPvTHfSXtxZcNiGCyViiXHJmRh05hnYZ91ZQJp7iG6luGZy+5ZtyTmjYtNXtQGGw6kijLqBUtygAAJAG3U1skkLym5PkhNKtu1kMp+ouwHianocoH5ZmhymOYHHz7hSbW3W3hRAOg38zT4hLwTMEBHIcE9Af8A6zRKiJII8KokdgAAX5shqadDGpJHMg7uv/UV5PVWBOJLOQbc0ftxn3inHjl9XbIV1bKiWI5U+8dxqAI6G8a3l54jJGykgPGxDD4ipHQL22tdVjuroygLkHswpY5/iwKRbWqwRlRvls0qaMchBUMPAipww20aTPxVw7bxW81g96eeMqYHQM8bDH1jtse7GaoLyxTzSuhHtOSAdjgmoORGiyYiR5Z2oaKbkuFkcgkHJDflTWjzvTvj7NceVxlyT8qjupo7Yp8yLKgdNwRkUO2TtmvQWnTQ66fKFBsmlhhTK++ukGpZLHiwx0pl3+FJJK02zgnaqyYNx0v13ppmz1rjHc0hPrb1i5Mo2OAeyTjB91KUYHga6elcHfQRZI0ThL/07ae+T/EavV3hP/09ae+T/EavVxM/7Jf9EJ+zAb1T65bP5FaaClb4nvMePnTmpSZisWXYmcb+XhS75VXU7U7jmBFc0cO2293LjbdCfOoPiVAs0/XLnNSrNyakyjvXP3GoziTLO7EblBVo8SKTXBFaeSMd1Harpk2nPbvIPoruFbmJsbMrfyNR9kcbEVvcvC0fFXop0OGLkTULa2D27EdeuVJ8D+NdrRZ1hyW+mZYJqMjCUp+Mb70meCW1upbe5jaKeJijo3VSKWmxFeog1JWjqQ55OMhJOKn+ENcl026e0nf+qTjl9o7LUMPGmriPtFYDaq59Os0HFkyQTRavSDbrNwt2gxmK4Uqw8GU/9KqXEepy63Fo9m8ccMFnYxxqVbmL7ZJPgc93dU7e36S+jhYZ3DTtKsSb7nlOST8Kp9mnNaxld2QkDHvrxk4bJOJx5KmHQQJEgRAFAHTFM3qzRkSRlmToyZJ+IFGJ7UakeFJfI32xVAIalmthbwPbRS83Z/S5Oct49NvdXLhStk0s9wkWV9hV6k++lk5GDvnxoaOBZJO1k9tu7J+r7qhG7C1RfVLaRVVSVIwPKkjPjR1pAb20mhj5jND9KigD2h0IpLaVfw28lxPazRwoAzMwwACcD50LXRZRdWCqMsCRkjoa5KB2ZXGSNx5V5T0NL+t3YolWDWftC4J69oPhsKXDvH2mN2JI93T8qYhYxPeKOpKcvxGKfhKkYB2AwMVAHYhhSzdSacO+M0jOwHhSxQsscZe/PSvXb+rxmLGMjLE+ddYkDbGR0z0zTcscFxGVvCe2Y5eSJsBj7jtRKgduyy27yxE4Rghz55wflT1qgMhdCMgbjG5880ZKlzcSYX1eSEqqEQpyEcvQlT7+6g4fZBAPfUIEgbeNMyAkZzinVbNcfCxlj0G9QKI642ABO52H86jbhzEpEbAZOTsDk0fOzHmZtmbfHgPCgobO61K+jtLKCSe5lOEjjGSxqEH9KvyzdlKdu6pGQ4NSWn+jDiOSQNJHawMOgecEn/dzQOq2dxp19NaXidncRNh1znBxXY0OVyjsY1hnapjSEDc0tnGOtDcxwMV3JNOGwokk0kjfeujrXZWHKCKgGMsD3CuxKOY5pw4xXFHLv40KBR19qUoBpDHIpS5qUWRofCm3D1p/tP8AEavV7hUf+HrP/af4jV6uFqP2y/6I5F+TIifLWVm37MgOfjRGrZN1av8As5FM3jY0eIp+wrE0/qH0aQyDvkXGfOuc+BrsTcAfpAPjqn50BxGvts3dyVJaic3kH7xK5FB8RKBEhP2lNRPkMlwVy0xnNfTfAEn/AIF0Y5/1AHzr5wg0LUHhgmshb3Mcq83KswVkOehBr6M4Dikj4D0ZJU5ZEiw65zg5O1OSdoR+yv8ApD4Pg19mvbQpFqqjHNjCzAdx8/Osant5rS4e3uo2jnjPKyMMEGvo65JUk99U/izRLXW2jW4Xs5xbkxzovtAiULv4jB6V0NH5T/HqGXmI5p8zjwzH874rs/sxMcd1TPEvDWocNag1tqMYKZ9iZN0cdx8vdUr6N9GGscV24khSeG1X1h43cIrYIABJ7sn5V6WWpx/A80XaHnNKLkZ07EJyFum5Ge81zS2xG4PdIa+k+OuF9IudA1i8OhFClvLLBdRFXTmA2OR0wRXzVYbTTq3UsD8q8VKe+TkzjyduySBCsVyMfWApEmM9aRdME5T4fhUxwnw/e8Uaymm6eYhMyFy0hIAA69KqwEP1xgZ3piNiCRy756Vp+v8Aotn0Hh+61HU9Xt45YIzIkCxnMpBHsgk/lWf2sxhVpOyCAdDjJaomQk+E5jp+u2V1cSG2t+flklKg8qHqcHrVs4s1jQNQt54NPur+87QEF54hFuMFTnvGRnGKzuZ5Lpw8pIHvpM9ysY5YVJPQkCg4Juy297dv0E9lBCAJbgl+8KuaIWK0S1e4kmlKL+7ioON+aQGYtjO5INK1K7FwqW6g9iPIjNWK9hNobO9lZkScA4zlgBgf/dGGKxiQRoki48G60BBL2MIWJG6eFceSbmDCOQ+5SfyqEDVNoM86Tg+TCnQtmXUc06jv3FRwEzSZMUuMf2bfypzspk3aOTlA70IqBsN9VheQKJmUYyCwz99CXdge07OKaJnG4XOCfvpKSuFJCg+FKmVZwkhJDjbIqAZJcG6CdU1o297HMtui80nK2Cc7AA+Zonj3Rf0Nr8q28BSxdVaIqmEGRuufEEGhuEru9s+I7J4ZiOeQRkHcMp7iDVx9JWqL/R+2067mim1FrgzMsePoUGcA42zvUAZsCRvXbhh2Sj4kUx2gAwTvXSS7EDoBULIDuCdyep3q/wDoEtUm17WLiVOcwWgx7YT6zYPtHp0qhXnsJ51oXoLhLLxFN3ckKAfFjUAzTTdxreRqY7VF3KkRs2QD4nAPvFZv6V9Cvbzij1nTrKWaOSBC/ZKfZYd2Dv0xWm3kazT20RG0UCyKR/DuPcTjNR/pDuXHEaOECdraxPykbg4xj5VrHM8P5Ivju+DB5NH1SHaTTrxffC38qHeKaJiJIZUPgyEVrsOr3IiDYH6zs9iR8aefVZRGWdS+ADua2XlV9oZua+jGO1UZBIB86Sz5A8K2ZtQt5gontI3yCd0U7D4UHL+hbgZm0y2PsdpkwDpnHdWq8nB9oq5v7RlCsGHWlBsjxrUzo3Dty6j9HQhj3JzL+BpqfhPh8DmaGaAeInYD51qvIYvsPy12jMebONtqc7gRWhf0N0Gdea2urkA94kVgfvFMvwHZsfoNUmC/vRqfwNaR12H+hWWI9wr/AOnrP/af4jV6pG30v9C6dZ2vb9vlHfnC8vWV9sfCvVy80lPI5IVm7k2VN2LaOFx1jxRt/IJdKgOPqsm/nTIiJ0iPyBU/fXHb/M426qG+6ucxkJu3w1qcbiShuIlLW1uT1NP3Cj1KGQtuJEpvXyfVIQRuGoLss+inQrid+72jmtf4E9IUGkaMumahE5SBsRuN/ZNZFzct1IB15q07R9M0biXRbWJbpLXVbeLs5AcAuQdj513dBjxzdZTHBGMpNSL5LxjolwMx3ShiMgHAxTMGoW+pWT3Vq4ZEW4iDKcjKmN6plz6PJU5WivLdkxuT41YuG9M/RWiT2SzpLIrzs4TopaDIH93NV8rosOPDvxu2bTxQiriT/pA1Cz0rXo5r+Ptba4tFTsyMqWyO6ov0evpMd3rN9pBWBSI42inj51ycnCjr4U76U4oruPQ3nkEUb2yMZDvjpWL8S/1TUzHY3TsABlo2IGfhQ08YrQOVu2wyilhuzfNbYPw5rDCGAE2kgBhdovst1ToR5V8yplL9zj7Ct76lbTVtVgDhdRu+V1KsrSFgQeowaBK41MA/ai/OkUIjtyoKjvFSXC/El/wvqo1DS+xNzyGMGVOYAGo6Ucq4ztXVk5UUqq5PiM1KIahxj6To+I+FH05rKRbq4VFkkYAKpBBbHfuRWc38xChIshJGAb/ZqB+JNBuwM8PaHvziitT5YlLMyjM0ir789KJAR2JjJGcVbdL1e90X0f28um3BtrifVZUcqoyyJCu2SDtk1S2mBjKqTzNsAO+rTqEIi4D4ZEgyJLq9mIPeA0a4+VQhaeIp9Rt+D7HVo+JtYea57MCJ7DsoiSDzBZMb4299Ve3n4rnk0tRe36R6lII7WWUYSXLcuQcdxrQuMPSZw7rHDn6Njg1Pku3t/WI2A5LWOPGex8zuKjdf9IXDaaDw1pnD1pqMsGj363atfEc3KCTyA58/lUIQPEK8TaXxRd8Pwane315aDLtbA4I5QzHBGcDPWp/gDRdR4s0W+1CTiLiCL1ZyOS0hMgZeQkHm23ztgVoXDuo8Maldarxrpukau1xexyQ3TvNEqqAo5wFLbbDrVe0L0o8EcN6VZ2WkaZrgt7KR5oVcrkM3XPte1176HZEUSwsOI7vhC619devEhivUsRC0r87u7AZ67YzUzcafrPDvH1vo17rdxf8AJbNcSczHkP0TnlIOemKE1z0gaNJoSaRw3o95b2kmoLqFy93KGdmDcxAx03p2TiKPir0m3es28EsEDadPyxyEFhyW7ju8zRIzL4MNaQsS7HClicd/WjY0HZ5xsKCsY5WSNGRAOVSz82cAUfI/PyqoPZjYD86gAW7IitZZC3KeU4wd80gqrKMscnqe+m71TIuxPZoT8TTjbxxMeuBUINy268uxOeu4rlsiqX5cEDAJ+FKnkCxsSNgp3oXTA7WCbnLEtUDY3dAykgb71r3oDtY20zXxL24w8RHYqCx9k+JAFZa8SxRGSQgVoXoW1AC21iJRE0UksfPzoHGOVu6oiGr6LbK0V28igyWeHQM65I3IBIyAcA/Kqh6Q5zJr9vKzOHe2LyIxXCYZRgYPQZNWiyJi5ws0SggKwitSFIBz7XcelULj+ZZOKY4eeNsaY7Hs4+QfrFxt8KmTmDLY3UkA2eBagufZEhY++lXbYtHdTthfxprPJp8uwyDn5U/J/WLMqR0MY+dc+hxjdsG7aJhuAjCm9yJwoywtgAD/AB11W7IcxOOVXp2JczuRjBQL7980SDkGBcFgfaA6fCndUdWsSvLglSc58qYg9tHboQe6l3yHs1TrzRmoB8gWmqP0cFHdkfKk2z5tAoJDKwX5VzTyVhkj5TkZP3VzTfpJHUgBhg48ySKsRImpd7WzySfo26//ACPXq5K3Na2ZH9m3+I9epqHqhSfsyvWQ59OlU90hFMWsXPpDox3VGA+FExMInv4zt9L099M2Kk28iDvL0qhpHLpCdJhOT9lvupOsjmsoz+9STIX0pV/ZWnL7EmjFu9GGaj7LMpcn/mD48anbRdyRkHmO46ioKfbUDip+z25v4jXqfBpObsOjSeRhqzzqrKs84B6jtDvV09Gs2bTUEcsz+toSSck88Mi/lVJq4eixx+lruF/qGa2b+8y/nT/nca/w5NIc1EUoFl9Jimfgvh6Revqgyfdy1g91OWu5B3A1vPHxA9GOlyk47OKVM+BBx+VYTEivlj1zXlMGfdp1i/js5uSf4KI0JGABxXbpuS7tJB3gr8qM7NSAOlNXMAeSFi3LHES7t4KOtBdirGpWJIz3CkyusYR2OFAyaBa9ea8wsXZwsMpkHceOaXKxeZQ+yKoYDxNEhK6UfWCHKMmZFQc3eCc09rA7R4GX7V1M4x342pehqOa15vtSlj8BSZzzLY82B7Ej7nvLVCAixkOp6YNTqcRaa/D+naZqujPdeomXklivjDkSNzHI5TUUHVfaPId+hAIph5kHfAM9MIPltUCyd0tuHdTv4rWHRJ4i4Z2eTVm5EVVLEnCZxgUTPZ8KKjOsEbpGMs8d9PIF8yRHtUPw0efU5ieUkWN0QAAP9U3hV74Mvhc+iLjSwkggiitLeEmVFw8heTcse/YYFQhW1tOGhbrdS2862zH2ZC91yMfDm5QDU5a2vCxNjDPpDpJd4WB5kuQsmWxkEsNsnrWmcZzPa6FxNOWjPDqaVaNpaYUxdsN/ZHec4qiekK/m1K+9Gt3cyKbi4to5JCuAOYzLnAHT3VCFDl1zSI7iaJOEdPbs3ZCe3uWGxI/a8qKtOKVslmOm8MWFnLLC8PbIszMquvKcczY6GqxJN/nG4TmIPrEnTP7Zom2lZy6rzsF+znuzv76gDk0xtY1jWMnOOYj5CkLLJICGUovezHf4CmTKs11HkyAKSoUg70dOY07blTJRc4x1oMgPJH2cTYDcvn0qOi5zbK6yPzF3A3yAB02o5p+dGjUNyD9pcVDyXPq9tGgBJ5nPzokF3dyzWuHwrEkbdGFS9hF2drHzbYWq+JGvJ7WMrj29/vqdn7Qryr3GowoF1CN7p+UMeQdwqQ4W1O64Yu3lthHNHKvLLDJnlbG4ORuCPGg4oJV3DjPfSmDEYYfGiQ0KD0rXEUDR/omMZXBC3ThT7xUDYcR3PE3F13cXFvBEws/V1SLOAOYHvNVcx4FSXo+H+fL9/wBlBn/eFDJ6stD2L20RFtcK+AvZEinbXayZjs3MgI+NLvjgzoB/qiKGtn+iVT3yxk/AUj9DjGbpSwVQNzkHzokkevlOgReb764oJlde4PXbn6PVJMj7CigiHNLAGnLITnmOfhml3EwcxYzjs2I++m4kaLTeQEErkj/epklWELeMbYHxqEEWLn16SLrsTXtOU+vzlT4H5mvWsarrjA7cy491PRIILq8dTlUQfnRKhVq5fTbNj1KP/ivXqTYf+VWX8L/4r16m4eqFJ+zIYlZdQuOUZBVW69+KXphHLchV+q7fDakWf+lO56FFB8qXpZ+lvV/ez8qWG+gG3GbRhn7LfjRcf0ui3QIGeUECh7Be0hnXGyl1r1sStjMuf9Xj5UGEqF1j1wEVP2PRj+8agbxeW5j/AHqnLE7N/Ea9T4H2ZfR/sYWD7WKtPo7cprN5ydRHBIf/AMZ0/nVV6HNWPgKZY9dvObHtWDkDzDofyrr+Yju0U/8Ag9qP1ssXpXvhB6MtNtlYBpdRni5f3UYk/lWO231OuD41cPS7qDza9+jQcxWUssmP3pH5j8gKqMRPLnvrw2FVBHEk+QqBDNIEGC5GQg6/HwoPVpDBbSRMgId1EmDj2e/c16F3jtLmUFQRKVZQcOwO+fwFCanMr2MjgNvgbjetV2UY5NcNd3CQwiNYieUBN8Y7s0KRll3yQcfA17TBKkrySRPGvJI3Mw6ZWmFkKXQLK2OUbEUSJN8ljgm9Xjtxj9WCfM5NDSMXSBWx9EnJk9++TijrExGAdowBAHma7OIDjMswH7igfjVQEe8RWLmkXCHoTjFNcqLnCqD1yBT0MFosziVGljBJRHkJAI79utN3l0TfWyiNI7UScrcowMkbedFBYZo2oLpl6bhrZLhWieF4yxTKsMHcdKfbXbWKCWG10aBIpQBIjXcxWTHTIDAGkwpalGLAkg42HdSCbKNgRCG8CzVG6ACLrXYzOr2NtPbuQUt5jK8cP8K8386kYddvLXs5oNO0237NgyOtpnkPdgsTigWuWEjSRRqpUjGFx3efvpjUu3uVTnchQ3NgnPSpZDwdmd3fdmJZjjqSc09CZSCRbyyd3sjO1LguexIKhHLdxXJFEHULhlIHP8lFCyHrSzkmiHZcvLjBllflyPJaRqkUVtbZW4Esj4QBV2z76ZiL4U56kjNdmQuI2bLgHv8AHxqEAZRNyFXXB7t63/hP0Z8N3HDunXJhuormW2jkkkWQNlmGTgMNqwGW4W4dIxsWJUkHOK+wdCtvVdHsbbp2cEabeSgVjqZSiltFtXOUUtp86+nHQbPhKfTYNLup2NyjSP2oXIAOOoHjUxoWvaRxNwppY4ltIYLtJfVI7yDEbuFxuTjBOD31G/5UTH+lulxZ2SyHzYmoXgeW4j4SSSK0a5jQ3SYXlPKzIoBwfiak4uWNW6Zthk9qbJrj7hi24eks5rC9a7s7zm5S6YZGBGQSNjsc1QFZ5LiQvICpGUUDouSB+FXT0ia8kz2ekRlHNrGm4/bKAuf+UfCqBpJeSaYy/WwMe4Vpg3/Gt/Zq2rDyKM9HTZ1zUV/ahJ+5xQbthlUdaf8AR6wTiS4zneGQY+Iq8vVhh7GmapGqyzFdyU3qOj/WAD+0FGXwb1m43PtIPxoS2XmnT+MUiuh1joOO0PhJimZpg9y7noI0yafYhEm5v7U0JKAqyg/WMKGigD0kgW0JI+qpJPvNCqVzbgHYJj50q8B/RdwPtCPHzoKyJMcJY7gYqyIGu3Nr0eR7JjBopB7d9+yU2H30C7f56iXv7Lmo1tpLnm2ygH40AD9l/wCVWP8AA/8AivXq5YAjSLDm68j/AOLJXqbh6oTn7MgLZiLtN8grTluwS8kCnZyK9IAtxZnpsfjSccmoFSOqAjfzpUbPWT9m84XYF2FMQycsciNuCppyP6O5uFyMl8ge8U1FFzuVzuC23wqFisan/pSfxbfdUrZnCn+I1GaunLKM9QwqStPte+vTeB9mW0v7GHDcip3hJc8RIg6yWc6f3M/lUFF1oqG9bTrpbpM8yxSIMeLIV/OvQa+G7STX/g/m/W2QvEV5+lOI7+8Aws0xYDy6D5CmVAAxjO1MW6+0ffRLjGT5V4SqVHAYDGQHkyCDz5zTWrlpFjCEuxK9B50pXJlmBPR8CvPsySL9ZWXfPdmouwEppSRw3wudSmMMasFKPHz5B8vCrBxxrmjX1lEINPieTk5VkJOebxB7gPDeqxduJNTigfDxSKGZfPuwadGnXWoakltp1o8kEMZklZeiDxLHpQlG3YxDNKEHCICjgyDLYXlAxnyoqONDj2QfPrWmWdhaWdssMUcSqoxlkBye8kmi7bTrK9eSG5I7MpkiLCMxPTcb4qGDMmjwI45OZQQ7Z36AnFBa6oSJ2VwSSjKBvgjY/lV34n4EntLWWfRX9ahUFmif9YB5Y6iqTIs00XLLbIwxynDkf99KKQB20V+dSzqysOgBzUgFSEZkeNPeRQSrcFR2dsnKAAMuacC3KRl5II2UAnkjByTUaIcZo+SdWYlicDlGe4UmVwbVCsZc7YJOBnpvREpjitFkhUh3Zdgck5x40NicEICIQRnlYBjnxqUQCtbbkEU5ZwVOSM7dalg6tkBJJD4jYUx6tc4UG4HLnoFAo+3nUOQGAAPdUoIHGZhBIjQ8oWQkEg58qUzTTweyx9od21SFxLHNblZZcBiAW8N6jVjt0uedZsrGPHBOe7FSgCxbyCIooVfZIBJ6eBo88bcZ2bpbw6teyZAClZSQB8aj1vNvZXaozWb2WK3HZSMhY9Qd8UXz2RpPsJ4ku9V4gv45tZ1IXl+q8gD4yAO7IrVdD4asNF4Ck1K51ywmEcDXb2cXKH5iBhOvjgdKyDTke64hhRMvNIqIi/tOwAA+81Zb7hvVo7C+kk09+S2jMkrqysqrnGcg+NZZoKaSugx4K7byza3rsl3OMzuRhEwoG2w37sCmNPASBpdi8jH4AHpQ+lTBLgdAGJHypyyDGKTJHL2jYrbpUgBSHLEmiuAyV4kiIP10kX8/yoIHGdxTnA7H+kdsudvpPwNVfqy0fZGq3DkzTBsMSQKjoJcTBu7nG/xon2u09rvBOaCBCXAjAyoRT86SSHmO8xLXUbnOJ2pEzc8UkjHYWyDPubFKXBmuM7c8rGm3izp8i5zmFFP+/miAc1MEWTBftDFCWXtSsgGQtHak4lfs168hIFR2kMZLiTmGN+WiiIJtlLcQqWHSED51IXMfNLc8q7dDQcKj+kIAzgRKDg576k2kXGoEE8xbIFB9kG7Fi2k2Oe5ZB/xpK9SdOBGk2WTnKuc/7V69TcekJz9mQt39ewbwYj5Ui5yL+EjGTHnek3TgraEdBKoFIv2JvrbHeGXrSw0dIVL+TP1mCmn7OMeuzZxnmOPiKGnyNSz4xD8aI0vJ1CcluhU4+FQJVtdBWWXwD/nRVp0b303ryAG5/iz867ZnCnyNek8A1uZfT/sZJwCh9Xk5Yiud8Zp6FxtmoTXrte0MfMAcge+u15TLs0rS+xrVSrExcLqE606HUggHejdO4S4jvrZZbXRNRkQ/VYW7YNGtwPxPb2s893ol9DBChkd2jwFUdT1rxVo421lU6SzjOTz/AJUi9mVIJFJIZl2wKb53MjTnlEbvgHOeg8KKTJUMo7QP0GQCv30SorS+wnkgC9obiOJVUH7RPStenih0TRRpsTLG3Z9pPJjd2ABbP/fhWYaVB6jqltqWO0s4uRm5RzY5DnB9/jV5utSi4mkvVsyyySW0rKZMb4VTgf7pohOT34USc59lX3xVe4onlOqx3Fq7IywoyMhwRuf5UqT6RJATnmGRQUkqBInnbcJyAe4n+dBEovnBOvSaxBNazkLqNsqyK427RT0JHv2I86p3pIs47G+iv7NGWO7AYxKuyt3/AD60zwxfLpuspfwBpRy9nyA45tjkZPTqK7xXxFNcxsbkLZRROwjSNw8jBt2BPQZI7/OiAr9hNNdIWVD0+qO+nI5ZJFULIFAOGBIyPHNFaXrEVtp+GskWVm7RJgx3Q7FW8fEGhoo8s8gwe1bOxzkfDvqEEqksRYlo2jRvowSendmlxWN1NarLzqQgIZ892fOnVjKgJJHIqkd6HFN3LElYI+7eQr9ny99QvBxT/Ijj2huSkhaS3Q7sG5TmjxQ0S/r/AOLqfdR0aMwGWUZPhmoVBr0slnIyH2gNvfTnZdooLrEzKB9Zd/hXtWjMdo/eMd4x3ivIOaQ79QKhBsJkbkZz3VF60n0YJO64wB5//VTBiUL4kE0wII5BdmU8wiVXAz37migEr6KLBtS9J2h2kyjBlRireCrzflX0F6Y7TSdA4D1mLTNPtrOa5hTtDAnKGHMBv86xj0DrFc+k2z1OeRIoYY5WOTuCI+p8t61T0/XK3PC93JbypLCyxBXRsjZ9xXL1cm9VCK6Nor8T5ovbCWwW3kLLmXLqB3VM6doGq3lhHNZaZfTwMOYSRwMynxION6V6NbSHiDjzRNO1ZTPaSSGN0JIyoVjjI8wK+urC3t9O06Czs0WG3t0CRxJ0UCujkybOCY8W/k+OLrTNQtc+sWF3GB3tCwx8q7wIMcUQ52I5zg/wmvpX0h3hh0G9Yu2OUKBzeJrBeGtJit7tr8Ss8jqxXbAXJ3qqnceSzxbZKi0SS81y6A+yB1+NNZHrrE/2QA++kwEM8o72x+NFXEYRw+NyMUszcbAYdoBkszN+FdtMPp5XvCqv3GuQyM92oJ2y4+VI5mS3k5QPq/nQAPQgesK533xQtsvZ6gwYAZk7vfRluMpAx2yN6EZTFrXJ+8OtFEOQK36Yu3Bx3AipexI5nRurZ+O1RNkxFxfO2NnP40bGeW4TlOSFOfnUYQu2AXTLEA9Y3P8AxXr1etwV0rTc9TCx/wCK9epuHqhKfsyrXLf1KJh1VkYU9qIw9rJj2uck/EUw4DaaM/WAU0TqBysB7gy4pdjYiHDalGT0MRrtgf69cFupCmkx5W+i8+YUqAcmoyKO9R199VD0Qeu4HrgPWmrI7N4UVxPGBcXaqduQE/dQdkRyE+6vQ+Cf5SLaf9geGwc52qGmtnk4l09wMo9xGv8AeFSPPtSUkAubdzsVlQ59xFdzyGJZ8Lj/AAYzRU40z7J0psWygbgDFAao5kZlXmwDgjuxTHDl4X02E9eZSSTRkwV5B7XWvANuzJJI+e/SRwRJpfBJuVt7f1ldUlnka3XAEL/VBPlge7NZAkheQKykKo3Ffcc1qskLJIFeNhhkK5B8sd9ZtxT6MtBu3aZLIW0zbkwNyZPu6fKtoZl1IXnht3EwdJZZrKxRlzbKDFgdDnLfkQa69zJaWUwgVFYP+sx7Sg7YFTHF+gjhnVLbT5Z5TBcW7PDIU9pMtuDjr0+dV2/5khu4kDiMplGcgE4xvjupiNNWjHJ3RbEXMcWRsYx+FQuoCRZo1QHCs4OB16EVJWr3XqFo0BVpFUA7gg0Nr9u8roVTALgsqHA3X+YofZQDjka5ldJgrcsoCoFAGCOmB51C3thcOb+KO3kA9YQqOUgdCKmLEAX8gbtAqhG5kxkbHfelW1+t/rdpZJNcG2uJOea5uJN+zGc8o6KMA+ZogZGiNI0WJG7REUKWxsxA3x8aTa80aELlCxyeU/LNct02kzvlmKjPQd1FW0fNGvLvkb5qAGwCDnLjfqGP31y3zBM8ZIwwLggd/fRQQY2HQ5OaFlJN17ODyLgj31CDaTKkkqM3tM2B91S1uFIHMX5uUHYbVBwwB3kkZBzxsNyanbSRY7c9o0ak4I5iBtUZAXWmBtHQk5A7x516IYY7ZoTUXWSN+Rs4wMj31IY7PnbyoBs4x+i5uQcuT1zVduLt5Lqbs1ByMHJwPuqbur2NdPChXZxnPd31WYGLTSN3kfnVo/8AoDRf8n6CN/SCsE4bsJLOdZCnXBXurVvSZZW2qcIX9nw0ZrlbRUeQOMHPaZIycZ61Q9D4b1DgfgKTi8yeq6xeSR29pG4BaOF8lmKnvYD7qhr/ANJnE7addwyXVrJHOgjcNaoMKDkAEYpLNhlPKskfo1ulTCfQ7wrfWnpPtxcIC9gpnnCHmWMFDy5YbZycYr6Iv7gQR5z0PdWT/wCTxqXrOncTXN45ku5Z4nklIxn2SAKtnEOtwWcEtxcvyxrsFG5Y92K0yW2kM4EowsrPpSve0sobZD7crNM3kir/ADrPtHQiGDbYJip6+e41KS6vb3aWePkii/s4+vzqM02PswAwxihJpcE7dj1oAZJs9x2++jNQwJhGv1sAmgC/Z8+OjMAKJkk5tWAPQx/gKzCdgDG5DAbAtj7qUq8guMjIC5+de0rMk0e/s87j+6aKuojGL0bEpHnA7xtQZBEIVLZWZfs/dQ2oAf0gUjvKn5UUwPqqEDuGxoS6zLxCAMYKA5+FFEGY1wl6w75AP7wpUbltRfH1QGpEeTY3mNmL5+5qZ0hmkvbksc4UkUWQsjf+X6eB3Qkf8R69XEPNYWWf7Nv8V69TUPVCc/ZlTjPPp8hHUZFKnbNjA3cCDSYMC1uwe5mxXmPPpMRPgKXGTsx5LiNvA0sY9ZRu8qR8aZuTlYSOuRSycXNuPEv+FBhQHxSB20xHVowPlURaH6MnyFSnEO7qT9qLeoy1Hs48hXd8H7svh9x/qpoScsqkjqDkUbj2aGuEyjAeBr0uRNxYzNcH0PYXt9ZQW8qL2llLEjjl6oSoyPdnepy11h3lCqCQw3PhVY4X1fs9PtIrrHZPDAEyO9ogcfI1YYXt/rRbEnBxXzrLxN/9M1TRYbK8ldgJF9kd56miJsSqeYDGffQOnuDGCRkk7k71IJMNgQBnPQdaoAwn/KFs2TUeH7gLsVkhz7iD+dZHesvLeK8y86vhU6sQw3+HSvrXjThS04r0kWs7mKSJxJDLy55G6dPAisB9Ifo+l4V1eKWW7juLS7iz2xXk5HXqMb57sU1ikqoUzQd2Q3D97BFYQROX50ByANuu1K1i4iuxyhX5ecHfyB/nVe0u7Am5CyqRsQ23T31M+xjmeWEL4mQVuxcEm5BaXLCVY5XCxDmz08vH3UBI4aZ105ZJAFWFpHGMADBCj86RqN4hkiiilXAcuW6gbYFKh1GC1hWOJthvknqfGiyBbJ2CgOMECl6PYXWqX6xWcirJyktzthceNR02owyPzPIxJ64GalOHOKJdGkuf0e0Qa5UIzzQhuXByME9N6ACXj4a1Se2kdJIkYDPKds9ehPftVdhj7NyGBBHXI3z51Y5uJNfnCsdQZWAPtRqq7HqOm42FVnUdSK3TtNzSTynnYj7RPWoQKhhLS3RUgBQp6eVMdurY5iCD3nc0LBfzBiIrVuVuuT1plkuMYEYHxyflUIFXcq9kFX7RA6eYqS1eZbYMM/Wxiq8y3XMmVGQc705dx3t1CplbONhmTp8KJBi+veeP2MD3VffQNwpb8T8Vh75ea0sEFw8fdIebCqfLO591VvhngPXOI45n0q1MyQsFc8wUAn3mvqP0V8IwcKcN20RtEh1OaNfXGVuYuwz3/HurLJkSVI3xY23bBvTNwjqPFHD1pBo0kYmtZTMYXPKJRjAAPQEV82cT6BreiRJDq+nT2skn1eYAggeYJFfZVzKEjYMdqgdVmg7HMkaMBvgqDv41lDLXBtPEpOzKvRRpFxpHBCmZGinvpmmcMMMFAAX5ZPxr3EkUKTmW5lMvL9VCdgasPEWrLbQvIGyzdAazpbia+veebePdxnvI/KrJ9yYWkltQTBMZ0ld8gl8YPh0xQtmhZpzIMLggURAvMJFHiWNeuUMOlzSRrlw1ZN27CRkzHsoCe+QURdMBexnlI9kim7hforckf6wU/qh5GR+UEDNFkPaTIBJCQSPpHo0yf1a6lJyzxlaB05PZQ4xu7fI0YwXkeJu9QaoyBcnKiQAH9kGoxG/zzkrkcuxPdUrIg7JcjfY/Co9gqTlz34qLggPbjlt7nPmfnQ/D6n12bbqrUQh+juN8jH50xoTYvxjvU5q3ZCwJ/oNn/A/+K9eroAFtABsB2g/4r16moeqE8nsyowOpacZyCcmlIp/RpHeM7UgxrIxIUYPhtSuwjUEdswJHTqKz+M0WQauCfVYyOm1cuZOWS3bwO1NXDDsRFF7WD1NNTSM/ZBlwVPXuoPGwqaEauS8ETHrykfOgtPfnCnxGPuovUXBiUZyADUfp9nfcrvHaTzWwOSyISAfI10PG6labJcui8MmyVkmRgdDTMi9a6juG5eYZ/Yf2WpyQP/ZsR4jevXQ1GHKvxkO/NCS7NL0du24f0h3GcCzJ/vr+VStprKR6lcWDnFxDI3ID9pQcbeYqH0BieDLCTlIKQwNuP2Z3H51A8et6pxQ0pYxuZpCjg45dwfzrweLTrUauWJurbMY0bHol+XXAZiNxk9xqZDs2GD7FsEVl/BvEHrnJFK6iUbbdGPjV5S7dWH0ZVSQCQc586Xz4ZYJuE0alkimk51BYHHXzp24WG6Kc6KxzsSAcGoiO4RmB5wNt/KjLd2BGSCucj3VmmBxMk1X0Lw3WrXtzJqpME0zyKiQ+0MnOMk1V+M+FYeGdJ9RsC9wJudyZYkLAKMsQQM4xX0Y3ZsGUD7qr2r8O211dTXrM8lw0YiVXwVjXvCjz762jlafJjLEmqPkv1a1/sVPxpxLO0P8AqUq7ekHgubR5GvbFS1izYZQM9kfD3VRRLg0zFp9Cc4ODphK28IOFT50qGKNlYMMrzHbJpEMoyDS7c5X3kn51YocuIYkdAi4GCSM+6nYYIgu0aA+OKZvWxMqjryfnRMeyVAHQw6AClM+2xxTBJzSWeiEBvpCJB1NHaXbT6ld29raR9rNPIsaL4sTULqMjCVQD31uv+T5wqzg8R3qbAGO0Vh1PRn/IfGqylSstCO50atwZw1Bw5odtp8CqWjXmkk/bkP1m/L3Cp2WQR5z7J8RTzSCKIn2eYjYVW9UvyCRk+6kW7OhGPFDt/fbHCjAHvqrapfAZYlgBnbNO3txiIlt8nK+Rqj6trMc4uuzmDCFzG+D9U4zV4Rtkk1Fcla4811445GjJaRjyxqO7zpnhuVm0jTjKSXSJ42JG+d/51G8B3R1n0p6UkqCSD1tVWNhnYZ7vhmt9seI9O1nTbyWGBGkS6bT1BiGzopLEfkabeO1Ql8lSsyjTH/rYUgcpU09qzhYWjUbNRPEtyttqcdxNGsc7mWNowMZ5CMH34IqHvbv1nBQADHzpWcHF0bxluVjV0QttB49pindRw6wxx5PsnNA6ixMSEb4cbAU7FITcKznC8rD5VAj1oWSC28SzCjrjOZsdVAAoIsFgtyDkB6LkkQ3EoB6gffVWRB8rDsWJ6ALQV4yLp5k5erD8a9NKVtpMnrgCukq+mYcbdaj4CMqgjDDGzRAn40HpiLHdqfEED76kZ2ALDu7FaAgIUQMOqnlP3iiiFgcfQw/7T/FevUqYYjiH/wAn+K9epqL4QnP2ZRIrgdrhs/fXHuAWfBwB4io/tS8vLArySHYKgyam9P4Z1K6IN1m1iO5GMufh3VWU1HstVkRJcgR9ep76OsdG1PVMdlF2EP8AaTHlHwHU1b9N4fsLJ1kig55B/rJTzHP5VNMrFMnfHjS09R/DWGH+kJo/Dek2OHv45LyfuLfqwf4R+dWVLmAxhIJAir0QDlA+FAknA2x8a4SGIUopJHU1g5uT5NlBLoMnsYbuNjcW8FxnpzKD86iLjhfT5SeW2kt28YnI+VH2ttLMx9WEoK9Sp9ke89KIZ5LY4utQiGPsKOdvv6UVmlDpkcYv6OWVmLThn1SNnkEcBwz7Ha4zv99ZP6XNbttT4mlXTplmtYj+sXoznGcfdjNalrLrf8JaglnJKp9UuVLdC3K0bEbeIzWH3ejOxUROnIBkEjBwfGmNNFSbyPswyuuEI0nW7uyniljYl4zkeY8K3jgbjC0161RecC4jHtxscMP5jzrBW0uSBsxzbgdR50mye50m7iuraZopEOQ69aayp5lUimPNKD56PraCUFH5FT29m86JSR1jGQNj1HQVkPA3pHt9Q5LXUiltdEgDmOEf3HuPlWoWV2kuAgOM74pCcHF0zoRyRmrRNQuVDcoDUYssGxfZvKgrdlYZGMjoK60ZLsc8u33VVBZy+0m3uUlR1R4nzzKdxv1FYh6RPRRcWpm1Dh5DLb55ntvtKP3fEeVbtYu4wZ1Ay2MDvo69a2is5J7p1hgjBZ3Y4CitITcWZzipLk+IG7SCUrIpVlOCpGCDT9nLkDer76RJrXXtTluIbIWsKtyROoxJKT9pv5VW7XhdlkKPeYC4zyxZO++OtOp2c+Sp0iFvW/rSfwj8aMjb2B41YY9A06D1ntbl5pJYTEnOoURtkEMPdj51DXGg6nGnNC9u6gZJRt/nVioDcyFQDg4zVq9F3CQ464jOmSXwtIkiMzuF5mIBAwB471SLxmRSs6kOvjWmegae6tJdY1PTohJqFvaqlupGcu78uMeFY6hyjjbj2Why6NOvf8nvheCz7SfVtTMi9Gwg5jnpjFX3TbKHTdPt7W1RY4YEEaKvcoFOaXHf+pxtrU63OoMMuyrhEPgo8B40m+uVtYmJPM/hSOJ5dv8AsdsehBR5QPqNwqRhWwSe/wAKq2oTF3I5snw86Lurl5BzA8ufGq/fXCxiR2YDfetKbZrfBGcT6immaVNcSPjslyPN+4ffWIpq1wtxdTqQkc7h5Y1Hsk/9k1YPSJrxv7pLCByYYjzOB3t3fdVURAUIPeKcxR2rkQz5NzLZ6E7ZX9Iclw/W2tLm6T3iM4/Gr36MyRwdw84BLXN/cXErd7MUdcn4AVjGhcRX+gam13ZOizNC9uxZMgqwwRj3VZtJ9Ij6Nwtp2n6far65YysySy+0jK3NnK+PtVrZgSvFd+Lv0gwaW6v2ltdTFmJwCrxpgfDloybTwfq/LeqHoOqXOrcb/pS9bmnZmlkZVwB7ONh91aOmq2rnExUnGMsuPwrDKnJ2kMYpJLkiZLCZCRHKw8sUwYblOpDfdVgWWykOA7KD3qwPyp9bSCYcsc683hIuKx5XZsmmVh2uFjVcDCnPSnFvmzlohnvqfudKeJQSqsD+w1AS2mNmTbzGaFoNEbe6h2tuUiXEhycUXFexnTBG7YkCYIpMlin7A8+U001igG3OPeKjoAVcSoFh5Tk9gAwHlQTN/VSynoR/zClwWTOxHaooA6scU00LBWRGVhnfBzUIWk4MEJByPpP8V69TFlz/AKNtDJ9Yq5/4r16moeqE5+zJDTtNs9ORUsY4oR3t1Y/GiRkT4i9pT1YtSZmtxnMY9k/WxSu3Y+zADgjrjNctycux3hdBLdnGOe4bPkoqNudVHacsMP0X/ubE+6nb6QiMISeYjpjFRLgu6hELMTgDxNVfBddEpaXQupkght5nnc4VI15iTR1/Jp+kOy3nLeXqDeFG+iQ+DMOp8hT/ABGDwZo0Njaty61fR5uJ16xIR9RfA+NUIW8shGSTVXKid9EjqvEd3dr2ZcJEBgRRjlQeQAqG7WeTcE/fUimnNsSD8RTws5cfRJj4VTcCiY4SkdNNkjm9rIuRjrsYht8jVH1vR5NPE08RzaRd43Kg4xkfHrVktdP1COTmikljBznkOM5GD8qkJtGe50u5t3U5lhZNz342+YFbYszhIrLGmjKrqZO0BgR2yoyX2Ge+oXVGcyorkYJGw2FT0Qyv1RgjfNQ+uJyqrYxuPvrsCLVBOp6PbWxVluhEjjIR0LEHv3FXHg3ibUtBlMFxI15axqGIJ9pMnoCfwNUa41CeSziSYpII19ksoJHxqV0qeWXQLu6ncu5ZvabyXAqrSfDJGTi7R9D8NcTaZqtol3bziRScYH1gfAjuNW2K7iu0+hbmbpy4wa+NeF9X1DSrw3OmzOko3K9VYDrkV9E8Bcb2XEWnKZV7K+j2eMdQf2h4ilcmHbyh7Fm3cM0eJSLkhsqufHvrOeP+K4L+5awtGaSxt29oqMiSTxPiB3D40T6Q+ODpWknT7Fg+p3S8vOv1o0Pf7zWS6BqVlZdvFdwi45/aNz2XahG/Z5Sdx5ir4cd8lM+T6RMyR29xhg6DB5hGwwV8wD0qU4Y4OvuI3kmsZRBbKxLzzglXbwXHU/hUNpOm2vFvFdpZaUJo7JD2s7lSoiA+sFzvg7beJr6It+xsLSG2tY1jt41Coq9AK0yT28Lszx49ytmI8TcMaroCGW9tS9uf9dCxkQ+/vFVqTszbgoBzeWzAf99xr6kh7OZOSRVaJhhlYZBB7qxX0u8KWOiX1td6apS3vGbmiJ2Rx1xvsDkVIZLdMmTFStGM8TWLXNqk0OXlXIbbGR7vGvoL0BcDyaBw8upXzqbi+RXSNGyqpnIJ896zRdNFxbqQAHIznzqc4V4k4h4Wjle0jlutHt2X1i3Yc0aA+B6qfl41fLHdGimNpOzc9UvEtVwSS3dg1WZXku5+d9kzsBTlve2Wu2cWo2E3a28g5tuqkfZI7j4imZZ1gheRxyIu+TSTu6Y+mqsi9bvEto2RSGkPTyrMuOdYvINIWWOJxDLKYhNj2ecDJAPfiifSBxXDYQyi3+kuZMhAfx+FIBbiP0Fdq6c13p0hLMFJYhGzvjYDlf41pzCn/RfLku0jJ7eN5e0kYgkN7RLb7/jRa8qFSyh1BBKnoR4UAoKyrgHv38KIMuUOTgU2xSiG1AgXcnKOUcxwPAeFDEsfdR91bS3V2Fto3kZ/2VJpWo6beadyx3cBQncHqD8RUoBJ8Axs2p3DAbLCc/eKuMkeOoxVZ4DjaNr2ZtgUVPnmrQ7g1tDoDInVFIgYqcHBqF0C9vU5+W5l5Q3Qtmp7UwPV3qvaB/reb9vFVlFNhTZcLPiC/iwG5H9+1SsPEULgC6t2Pmu9VuIZFOBRQlhgyyyyRbYtS0yUjDch/eXpRLdnIPoexdT3q+9UvAxSccv1SQfEVm9Kv/ll1nf2XRrRRtLFL78ZAoGfT4HOyKfhg1BRanfwACO6lA8C2R86JTXLoY7VIpPPlwayenkujRZk+yxJCLexs0UEDkc4Jz/rXr1Jt7n1zTrOUry+w4x/tXr1aKLSpmEmm20TMCQZLunIT0XNPSshAEaqR4YwazyDXtS7Zz6zn3xqfyopNf1J29q4B/2afyrnPExvci4vZGQbsw3z4ipDhLTM8V6cHKyQK/aNgd46fOqENe1IA4uB1/s0/lROlcRarDqMLxXXKwbY9mnh7qMcTvkkp/jRrPEekQalxXdR34OZAGjP8qiLnhmKyYr20RA8Tg4qqcZcUaxLpHbvd/TQOGjkWJFZT5ECofVuKNYudNtZJ7wtJge12aA9PIVlPA7bCp2kaEmnWSgZni+LCnlg06PPPPCAP3s1k8es3xHMZgWPUmNf5UPfa9qUY9i4C7d0afyrNYZFtyNfe80yEH6VTjwBNRsnEVp2vJArSMO5dzisltdWvbic9vOXHXBUY+7FWTTdbv7eN+wkij/hgjH/AOtH4JB3oqerReqazewcjIFmbCnqATkfI1B68hkg9kE8pDHA6CpLizULm44gnmlkDSOqFiEAycY7h5UFZ3k63iEOM8uN1B2+6uxD1ViE/Yg5J0KBQcmpCyuLoaNcQlAlrGjNzEYLFjR93Mw7RgsQYjqIlH5VFzzyfo2dOb2WwDsN96twVGooEFsgVuWRlLEj37Cu2dxd2cYa2neN1OVZCQQfI11ZnNhGpIwAMbChjI/Z4z8qBCZXie8uJHl1NFu3I5GlyVkxj9oeXlU1aX9pdWvZ2DMj9TDKBzH3EbH8aoiMcEZ6tmiLaaQRthiCpyD3j41Oug2fUXot0RNL4aiuZUIu776V2PUL9kfdv8aucJkcntGGQdiK+fvR1xZraWYthfu0AGQjorY+8Vak4q1lXYC8AH/wp/8A80rOLbsex5FVUbFBeMsuGXHL0I76z30z6ktze6Vpqyc0yAysFGcc2wz4bCom04t1otg3gIz3wxn/APWs11XXdSu+Irq5ubkyTlyOYovTw6VbDF3bKZp/jSLysISDlBOVAz93WoHXOJLvRNK1GxgZfUrwAyhhl8gY2PgaEstWvZ7yzhmlV4mlwyGNcMMZwdtx5VWeNrqU3t9FlREJdkVAoGw6ADamfuhZdGk+hi01y3uobme3uINHuonZzJshPVWG+fLNWD0g8SQ6dZSSTsDy7Ig+03cKy3gbibWItKuLBb6Q2iJlI2VWC7dxIyPhXLS+uNU1yddRZLlYolZFljVgpz1AxWLipSs2WXbCkVm4nu9WvGnlV5JXOQqqTgeAouPUNQtdJls4Ly6hs7khpIUcqkndkjoaP4h13UbeCS1trgW9uSqlIY1jyMeKgGq4by4ljVJJWdUHKgbcKPAVr3wxdt9ilaSUHkQqgO5PfS3ZBCdx8aZhuZQmA+3uFCzyMwbmIPwFGiWaHpbGPR7IL9XslO22c0qSQEYcBlHcelVfS9Qul02JBL7K5ABUHA+6nH1C6J3k/uj+VbplWTry4XHshfADFIMg8arz31wR+s/uj+VIF7cY/Wf3RU3IHZM3z5gcZqC0Nt5R4vmvT3k5Qgvt/CKA06eSPm5Gxv4Cg3yEt0TElfKiM1XIr24HST+6KdN9c4/Wf3R/KpYKJzfO1eIbv2qE9eucfrP7o/lXRfXP9p/dH8qKYSb7ga6TnuqEF7cf2n90fyrp1C5H+sH+6P5UbIaHpH/k9n7pP8V69VWstWvUsLdVmAUBsewv7bHwr1YSfIT/2Q==';
+  // الحاكم «عقاب» (بيريه حمراء + بدلة القيادة 101 السوداء + تيزر أصفر)
+  const eqab=man(0x111827,0x09090b,0x0f172a);
+  const eqBeret=new THREE.Mesh(new THREE.CylinderGeometry(.30,.27,.13,14),new THREE.MeshStandardMaterial({color:0x991b1b,roughness:.65}));
+  eqBeret.position.set(.02,1.82,0);eqBeret.rotation.z=-.12;eqab.add(eqBeret);
+  const eqBadge=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.04),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:.7,roughness:.25}));
+  eqBadge.position.set(0,1.83,.28);eqab.add(eqBadge);
+  const eqScar=new THREE.Mesh(new THREE.BoxGeometry(.16,.20,.04),new THREE.MeshBasicMaterial({color:0x7f1d1d}));
+  eqScar.position.set(.11,1.60,.23);eqab.add(eqScar);
+  const eqChest=new THREE.Mesh(new THREE.BoxGeometry(.26,.11,.04),new THREE.MeshBasicMaterial({color:0xf8fafc}));
+  eqChest.position.set(0,1.22,.22);eqab.add(eqChest);
+  const eqTaser=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,.06),new THREE.MeshBasicMaterial({color:0xfacc15}));
+  eqTaser.position.set(-.18,1.12,.22);eqab.add(eqTaser);
+  eqab.position.set(MAKKAH_PALACE.x+4,0,MAKKAH_PALACE.z);eqab.rotation.y=-Math.PI/2;
+  const eqLbl=makeLabelSprite('الحاكم عقاب','#facc15');eqLbl.position.set(0,2.85,0);eqab.add(eqLbl);
+  scene.add(eqab);
+  window.__EQAB_IMG=EQAB_IMG;
+  try{
+    if(typeof addPortraitBillboard==='function'){
+      addPortraitBillboard(EQAB_IMG,'الحاكم عقاب',MAKKAH_PALACE.x-15,MAKKAH_PALACE.z-12,-Math.PI/2,6.2,5.6);
+    }
+  }catch(e){}
+  // صورة النائب «سايكو»
+  const PSYCHO_IMG='data:image/jpeg;base64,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';
+  // النائب «سايكو» (بيريه حمراء + رقعة عين + قناع جمجمة + بدلة شرطة تكتيكية سوداء)
+  const psycho=man(0x111827,0x09090b,0x0f172a);
+  // بيريه حمراء + شعار فضي
+  const psBeret=new THREE.Mesh(new THREE.CylinderGeometry(.30,.27,.13,14),new THREE.MeshStandardMaterial({color:0x991b1b,roughness:.65}));
+  psBeret.position.set(.02,1.82,0);psBeret.rotation.z=-.12;psycho.add(psBeret);
+  const psBadge=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.04),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:.7,roughness:.25}));
+  psBadge.position.set(0,1.83,.28);psycho.add(psBadge);
+  // رقعة العين اليسرى
+  const psPatch=new THREE.Mesh(new THREE.BoxGeometry(.11,.08,.04),new THREE.MeshBasicMaterial({color:0x09090b}));
+  psPatch.position.set(.09,1.67,.24);psycho.add(psPatch);
+  // قناع الجمجمة (أسود + خطوط بيضاء)
+  const psMask=new THREE.Mesh(new THREE.BoxGeometry(.36,.16,.24),new THREE.MeshBasicMaterial({color:0x0b0f17}));
+  psMask.position.set(0,1.53,.13);psycho.add(psMask);
+  const psSkull=new THREE.Mesh(new THREE.BoxGeometry(.22,.08,.03),new THREE.MeshBasicMaterial({color:0xe5e7eb}));
+  psSkull.position.set(0,1.52,.25);psycho.add(psSkull);
+  // شارة الشرطة على الصدر
+  const psChest=new THREE.Mesh(new THREE.BoxGeometry(.24,.09,.04),new THREE.MeshBasicMaterial({color:0xf8fafc}));
+  psChest.position.set(0,1.22,.22);psycho.add(psChest);
+  psycho.position.set(MAKKAH_PALACE.x+4,0,MAKKAH_PALACE.z+5);psycho.rotation.y=-Math.PI/2;
+  const psLbl=makeLabelSprite('النائب سايكو','#f87171');psLbl.position.set(0,2.85,0);psycho.add(psLbl);
+  scene.add(psycho);
+  // لوحة صورة «سايكو» أمام قصر مكة
+  try{
+    if(typeof addPortraitBillboard==='function'){
+      addPortraitBillboard(PSYCHO_IMG,'النائب سايكو',MAKKAH_PALACE.x-15,MAKKAH_PALACE.z+12,-Math.PI/2,6.2,5.6);
+    }
+  }catch(e){}
+  window.__PSYCHO_IMG=PSYCHO_IMG;
+})();
+
+function renderPhoneMakkah(){
+  $('phBack').style.display='block';
+  const sc=$('phScreen');
+  const eqSrc=window.__EQAB_IMG||'';
+  const psSrc=window.__PSYCHO_IMG||'';
+  const leadersRow=(eqSrc||psSrc)?'<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px">'
+    +(eqSrc?'<div style="text-align:center"><img src="'+eqSrc+'" alt="عقاب" style="width:58px;height:58px;border-radius:12px;object-fit:cover;border:2px solid #facc15;display:block;margin:0 auto 3px"><b style="color:#fde047;font-size:11px">الحاكم عقاب</b></div>':'')
+    +(psSrc?'<div style="text-align:center"><img src="'+psSrc+'" alt="سايكو" style="width:58px;height:58px;border-radius:12px;object-fit:cover;border:2px solid #ef4444;display:block;margin:0 auto 3px"><b style="color:#fca5a5;font-size:11px">النائب سايكو</b></div>':'')
+    +'</div>':'';
+  sc.innerHTML='<div class="phBox" style="text-align:center"><b style="color:#fde047;font-size:14px">🕋 إمارة مكة المكرمة</b><br><small style="color:#cbd5e1">الحاكم: عقاب • النائب: سايكو — على بُعد 4.8 كم جنوب المدينة</small>'+leadersRow+'</div>'
+    +'<div class="phBox" style="display:flex;flex-direction:column;gap:6px">'
+    +'<button id="pmCallEqab" style="position:static;padding:8px;border-radius:10px;background:#78350f;border:1px solid #facc15;color:#fff;font-weight:700">📞 اتصال بالحاكم «عقاب»</button>'
+    +'<button id="pmCallPsycho" style="position:static;padding:8px;border-radius:10px;background:#581c87;border:1px solid #c084fc;color:#fff;font-weight:700">☎️ اتصال بالنائب «سايكو»</button>'
+    +'<button id="pmDriveHw" style="position:static;padding:8px;border-radius:10px;background:#14532d;border:1px solid #86efac;color:#fff;font-weight:700">🛣️ ابدأ من مدخل طريق مكة الطويل</button>'
+    +'<button id="pmGoMakkah" style="position:static;padding:8px;border-radius:10px;background:#1e3a8a;border:1px solid #93c5fd;color:#fff;font-weight:700">🕋 انتقال مباشر إلى قصر مكة</button>'
+    +'<button id="pmOpenGuard" style="position:static;padding:8px;border-radius:10px;background:#7f1d1d;border:1px solid #f87171;color:#fff;font-weight:700">🛡️ قطاع حرس مكة (منفصل عن الحرس الرئاسي)</button>'
+    +'</div>'
+    +'<div class="phBox" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><b style="grid-column:span 2;text-align:center;color:#fde047;font-size:12px">خدمات ومرافق مكة المكرمة</b><button id="pmHosp" style="position:static;padding:7px;border-radius:9px;background:#166534;border:1px solid #86efac;color:#fff;font-size:11.5px;font-weight:700">🏥 مستشفى مكة (علاج)</button><button id="pmGuns" style="position:static;padding:7px;border-radius:9px;background:#9a3412;border:1px solid #fdba74;color:#fff;font-size:11.5px;font-weight:700">🔫 محل أسلحة مكة</button><button id="pmPark" style="position:static;padding:7px;border-radius:9px;background:#1e3a8a;border:1px solid #93c5fd;color:#fff;font-size:11.5px;font-weight:700">🅿️ مواقف الحرم (إصلاح)</button><button id="pmPolice" style="position:static;padding:7px;border-radius:9px;background:#1e40af;border:1px solid #60a5fa;color:#fff;font-size:11.5px;font-weight:700">🚓 شرطة مكة (إسقاط تعميم)</button></div>'
+    +'<div id="pmReply" class="phBox" style="font-size:12px;color:#e2e8f0;min-height:42px;text-align:center">اختر اتصالاً أو انطلق في طريق مكة السريع!</div>';
+  const tp=(x,z,msg)=>{
+    if(typeof BI!=='undefined'&&typeof cb!=='undefined'&&!foot){
+      const P=new Jolt.RVec3(x,1.0,z),Q=new Jolt.Quat(0,0,0,1);
+      BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);
+      V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);
+      Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car);
+    }else if(typeof BI!=='undefined'&&typeof mb!=='undefined'){
+      const P=new Jolt.RVec3(x,1.3,z);BI.SetPosition(mb.GetID(),P,Jolt.EActivation_Activate);Jolt.destroy(P);
+      me.position.set(x,1.3,z);
+    }
+    closePhone();note=msg;noteT=4.5;snd(.35,.3,920);
+  };
+  $('pmCallEqab').onclick=()=>{
+    const av=window.__EQAB_IMG?'<img src="'+window.__EQAB_IMG+'" alt="عقاب" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1.5px solid #facc15;vertical-align:middle;margin-left:8px">':'';
+    $('pmReply').innerHTML='<div style="display:flex;align-items:center;gap:8px;text-align:right">'+av+'<div><b style="color:#facc15">الحاكم عقاب:</b> «هنا مكة المكرمة… ما يدخل قصري إلا اللي كلمته ثقيلة. لو جيت بطريق الهجرة خلّ أفعالك تسبقك!»</div></div>';
+    snd(.3,.25,520);
+  };
+  $('pmCallPsycho').onclick=()=>{
+    const av=window.__PSYCHO_IMG?'<img src="'+window.__PSYCHO_IMG+'" alt="سايكو" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1.5px solid #ef4444;vertical-align:middle;margin-left:8px">':'';
+    $('pmReply').innerHTML='<div style="display:flex;align-items:center;gap:8px;text-align:right">'+av+'<div><b style="color:#f87171">النائب سايكو:</b> «هاااه؟ واصل لين مكة؟ الخط الطويل ما يرحم يا بطل… تعال وريني وش عندك عند القصر!»</div></div>';
+    snd(.3,.25,680);
+  };
+  $('pmDriveHw').onclick=()=>tp(0,380,'🛣️ أنت الآن على بداية طريق مكة السريع (4.4 كم جنوباً)!');
+  $('pmGoMakkah').onclick=()=>tp(MAKKAH_PALACE.x-22,MAKKAH_PALACE.z,'🕋 وصلت إلى مكة المكرمة — أمام قصر الحاكم عقاب ونائبه سايكو!');
+  if($('pmOpenGuard'))$('pmOpenGuard').onclick=renderPhoneMakkahGuard;
+  if($('pmHosp'))$('pmHosp').onclick=()=>{
+    if(typeof hp!=='undefined')hp=100;
+    tp(MAKKAH_HOSP.x+20,MAKKAH_HOSP.z,'🏥 وصلت إلى مستشفى مكة التخصصي وتم علاجك بالكامل (100%)!');
+  };
+  if($('pmGuns'))$('pmGuns').onclick=()=>{
+    tp(MAKKAH_GUNS.x+16,MAKKAH_GUNS.z,'🔫 وصلت إلى محل أسلحة مكة! افتح متجر الأسلحة أو اشترِ RPG.');
+    if(typeof renderPhoneShop==='function')setTimeout(()=>renderPhoneShop(),350);
+  };
+  if($('pmPark'))$('pmPark').onclick=()=>{
+    tp(MAKKAH_PARK.x,MAKKAH_PARK.z,'🅿️ وصلت إلى مواقف الحرم ومكة — تم فحص وإصلاح سيارتك!');
+  };
+  if($('pmPolice'))$('pmPolice').onclick=()=>{
+    if(typeof wanted!=='undefined'&&wanted){
+      if(makkahGuardState&&makkahGuardState.joined){
+        wanted=false;
+        note='🚓 بصفتك في حرس مكة، تم إسقاط التعميم عنك مجاناً في شرطة مكة!';
+      }else if(typeof money!=='undefined'&&money>=1000){
+        money-=1000;wanted=false;if(typeof saveStory==='function')saveStory();
+        note='🚓 دفعت 1,000 ريال في مركز شرطة مكة وتم إسقاط التعميم!';
+      }else{
+        note='🚓 تحتاج 1,000 ريال لإسقاط التعميم في مركز شرطة مكة.';
+      }
+      noteT=4;
+    }
+    tp(MAKKAH_POLICE.x-22,MAKKAH_POLICE.z,note||'🚓 وصلت إلى مركز شرطة مكة المكرمة!');
+  };
+}
+
+
+
+// =======================================================
+// خدمات ومرافق مكة المكرمة (مستشفى، محل أسلحة، مواقف، شرطة)
+// =======================================================
+const MAKKAH_HOSP={x:-115,z:4770};
+const MAKKAH_GUNS={x:-115,z:4855};
+const MAKKAH_PARK={x:-72,z:4685};
+const MAKKAH_POLICE={x:115,z:4690};
+
+(function buildMakkahServices(){
+  const whiteM=std({color:0xf8fafc,roughness:.5,metalness:.06});
+  const blueM=std({color:0x1d4ed8,roughness:.45,metalness:.18});
+  const darkM=std({color:0x18181b,roughness:.65,metalness:.22});
+  const orangeM=std({color:0xc2410c,roughness:.5,metalness:.15});
+  const redM=std({color:0xdc2626,roughness:.4,metalness:.1});
+  const roadM=std({color:0x1f2937,roughness:.92,metalness:.05});
+  const glassM=std({color:0x38bdf8,roughness:.18,metalness:.55});
+
+  // --- 1) مستشفى مكة التخصصي ---
+  const hFloor=new THREE.Mesh(new THREE.BoxGeometry(30,.35,24),whiteM);hFloor.position.set(MAKKAH_HOSP.x,.18,MAKKAH_HOSP.z);scene.add(hFloor);
+  const hBody=new THREE.Mesh(new THREE.BoxGeometry(24,10,18),whiteM);hBody.position.set(MAKKAH_HOSP.x,5,MAKKAH_HOSP.z);scene.add(hBody);
+  const hBand=new THREE.Mesh(new THREE.BoxGeometry(24.4,1.3,18.4),redM);hBand.position.set(MAKKAH_HOSP.x,8.6,MAKKAH_HOSP.z);scene.add(hBand);
+  // شارة الهلال / الصليب الطبي على الواجهة
+  const hDoor=new THREE.Mesh(new THREE.BoxGeometry(.4,4.2,6.5),glassM);hDoor.position.set(MAKKAH_HOSP.x+12.1,2.2,MAKKAH_HOSP.z);scene.add(hDoor);
+  const hCross1=new THREE.Mesh(new THREE.BoxGeometry(.4,2.8,.8),whiteM);hCross1.position.set(MAKKAH_HOSP.x+12.2,6.3,MAKKAH_HOSP.z);scene.add(hCross1);
+  const hCross2=new THREE.Mesh(new THREE.BoxGeometry(.4,.8,2.8),whiteM);hCross2.position.set(MAKKAH_HOSP.x+12.2,6.3,MAKKAH_HOSP.z);scene.add(hCross2);
+  const hLbl=makeLabelSprite('🏥 مستشفى مكة التخصصي','#fca5a5');hLbl.position.set(MAKKAH_HOSP.x,12.5,MAKKAH_HOSP.z);scene.add(hLbl);
+  // لوحة علاج خضراء أمام المدخل
+  const hPad=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.12,20),new THREE.MeshBasicMaterial({color:0x22c55e}));
+  hPad.position.set(MAKKAH_HOSP.x+16.5,.09,MAKKAH_HOSP.z);scene.add(hPad);
+
+  // --- 2) محل أسلحة مكة ---
+  const gFloor=new THREE.Mesh(new THREE.BoxGeometry(24,.35,20),darkM);gFloor.position.set(MAKKAH_GUNS.x,.18,MAKKAH_GUNS.z);scene.add(gFloor);
+  const gBody=new THREE.Mesh(new THREE.BoxGeometry(18,7.2,14),darkM);gBody.position.set(MAKKAH_GUNS.x,3.6,MAKKAH_GUNS.z);scene.add(gBody);
+  const gTrim=new THREE.Mesh(new THREE.BoxGeometry(18.4,1.1,14.4),orangeM);gTrim.position.set(MAKKAH_GUNS.x,6.8,MAKKAH_GUNS.z);scene.add(gTrim);
+  const gDoor=new THREE.Mesh(new THREE.BoxGeometry(.4,3.4,4.8),orangeM);gDoor.position.set(MAKKAH_GUNS.x+9.1,1.7,MAKKAH_GUNS.z);scene.add(gDoor);
+  const gLbl=makeLabelSprite('🔫 محل أسلحة مكة','#fdba74');gLbl.position.set(MAKKAH_GUNS.x,9.5,MAKKAH_GUNS.z);scene.add(gLbl);
+  // بائع الأسلحة عند المدخل
+  const gShopMan=man(0x3f3f46,0x18181b,0x27272a);
+  gShopMan.position.set(MAKKAH_GUNS.x+11.5,0,MAKKAH_GUNS.z+2.2);gShopMan.rotation.y=Math.PI/2;
+  const gsLbl=makeLabelSprite('تاجر أسلحة','#fb923c');gsLbl.position.set(0,2.7,0);gShopMan.add(gsLbl);
+  scene.add(gShopMan);
+
+  // --- 3) مواقف الحرم ومكة (12 موقف سيارة) ---
+  const pkLot=new THREE.Mesh(new THREE.BoxGeometry(56,.12,38),roadM);pkLot.position.set(MAKKAH_PARK.x,.06,MAKKAH_PARK.z);scene.add(pkLot);
+  // خطوط المواقف البيضاء (صفّين × 6 مواقف)
+  for(let r=0;r<2;r++){
+    const rz=MAKKAH_PARK.z+(r===0?-10:10);
+    for(let c=0;c<7;c++){
+      const lx=MAKKAH_PARK.x-21+c*7;
+      const line=new THREE.Mesh(new THREE.BoxGeometry(.25,.05,9.5),whiteM);
+      line.position.set(lx,.14,rz);scene.add(line);
+    }
+  }
+  // لوحة P للمواقف
+  const pkPole=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,7.5,8),darkM);pkPole.position.set(MAKKAH_PARK.x+26,3.75,MAKKAH_PARK.z+16);scene.add(pkPole);
+  const pc=document.createElement('canvas');pc.width=128;pc.height=128;
+  const pg=pc.getContext('2d');pg.fillStyle='#1d4ed8';pg.fillRect(0,0,128,128);pg.strokeStyle='#fff';pg.lineWidth=8;pg.strokeRect(6,6,116,116);
+  pg.fillStyle='#fff';pg.font='bold 84px system-ui,sans-serif';pg.textAlign='center';pg.textBaseline='middle';pg.fillText('P',64,66);
+  const pkSign=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.2,.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc)}));
+  pkSign.position.set(MAKKAH_PARK.x+26,8.2,MAKKAH_PARK.z+16);scene.add(pkSign);
+  const pkLbl=makeLabelSprite('🅿️ مواقف الحرم ومكة','#93c5fd');pkLbl.position.set(MAKKAH_PARK.x,6.5,MAKKAH_PARK.z);scene.add(pkLbl);
+
+  // --- 4) مركز شرطة مكة المكرمة ---
+  const pFloor=new THREE.Mesh(new THREE.BoxGeometry(32,.35,24),whiteM);pFloor.position.set(MAKKAH_POLICE.x,.18,MAKKAH_POLICE.z);scene.add(pFloor);
+  const pBody=new THREE.Mesh(new THREE.BoxGeometry(24,9.2,18),whiteM);pBody.position.set(MAKKAH_POLICE.x,4.6,MAKKAH_POLICE.z);scene.add(pBody);
+  const pBand=new THREE.Mesh(new THREE.BoxGeometry(24.4,1.6,18.4),blueM);pBand.position.set(MAKKAH_POLICE.x,8.2,MAKKAH_POLICE.z);scene.add(pBand);
+  const pDoor=new THREE.Mesh(new THREE.BoxGeometry(.4,4.0,6.0),glassM);pDoor.position.set(MAKKAH_POLICE.x-12.1,2.0,MAKKAH_POLICE.z);scene.add(pDoor);
+  // سفتي أزرق وأحمر فوق المركز
+  const sBlue=new THREE.Mesh(new THREE.BoxGeometry(1.4,.55,.8),new THREE.MeshBasicMaterial({color:0x3b82f6}));sBlue.position.set(MAKKAH_POLICE.x,9.5,MAKKAH_POLICE.z-1.1);scene.add(sBlue);
+  const sRed=new THREE.Mesh(new THREE.BoxGeometry(1.4,.55,.8),new THREE.MeshBasicMaterial({color:0xef4444}));sRed.position.set(MAKKAH_POLICE.x,9.5,MAKKAH_POLICE.z+1.1);scene.add(sRed);
+  const polLbl=makeLabelSprite('🚓 مركز شرطة مكة','#93c5fd');polLbl.position.set(MAKKAH_POLICE.x,12.2,MAKKAH_POLICE.z);scene.add(polLbl);
+  // ضابطان أمام مركز الشرطة
+  [[-15,-4],[-15,4]].forEach(([dx,dz])=>{
+    const off=man(0x1e3a8a,0x0f172a,0x172554);
+    off.position.set(MAKKAH_POLICE.x+dx,0,MAKKAH_POLICE.z+dz);off.rotation.y=-Math.PI/2;
+    const ol=makeLabelSprite('شرطة مكة','#60a5fa');ol.position.set(0,2.7,0);off.add(ol);
+    if(off.userData&&off.userData.gun)off.userData.gun.visible=true;
+    scene.add(off);
+  });
+})();
+
+// علاج تلقائي إذا وقف اللاعب فوق نقطة مستشفى مكة
+setInterval(()=>{
+  try{
+    const px=foot&&typeof me!=='undefined'?me.position.x:(typeof car!=='undefined'?car.position.x:0);
+    const pz=foot&&typeof me!=='undefined'?me.position.z:(typeof car!=='undefined'?car.position.z:0);
+    if(Math.hypot(px-(MAKKAH_HOSP.x+16.5),pz-MAKKAH_HOSP.z)<4.5&&typeof hp!=='undefined'&&hp<100){
+      hp=100;note='🏥 تم علاجك بالكامل في مستشفى مكة التخصصي!';noteT=3.2;snd(.28,.25,880);
+    }
+  }catch(_){}
+},1200);
+
+// =======================================================
+// قطاع حرس مكة المنفصل (تابع للحاكم عقاب والنائب سايكو)
+// =======================================================
+const MAKKAH_GUARD_KEY='qiblatain_makkah_guard_v1';
+let makkahGuardState={joined:false,raidsWon:0,raidsLost:0,salaryTick:0};
+try{
+  const mgSaved=JSON.parse(localStorage.getItem(MAKKAH_GUARD_KEY)||'{}');
+  makkahGuardState={
+    joined:!!mgSaved.joined,
+    raidsWon:mgSaved.raidsWon||0,
+    raidsLost:mgSaved.raidsLost||0,
+    salaryTick:0
+  };
+}catch(_){}
+function saveMakkahGuard(){
+  try{
+    localStorage.setItem(MAKKAH_GUARD_KEY,JSON.stringify({
+      joined:makkahGuardState.joined,
+      raidsWon:makkahGuardState.raidsWon,
+      raidsLost:makkahGuardState.raidsLost
+    }));
+  }catch(_){}
+}
+
+const makkahGuards=[];
+const makkahRaiders=[];
+let makkahRaid={active:false,captured:false,retakeT:0,nextAt:Date.now()+180000};
+
+function makeMakkahGuardMesh(gx,gz){
+  const g=man(0x111827,0x09090b,0x0f172a);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.28,.25,.12,12),new THREE.MeshStandardMaterial({color:0x991b1b,roughness:.65}));
+  b.position.set(.02,1.81,0);b.rotation.z=-.1;g.add(b);
+  const patch=new THREE.Mesh(new THREE.BoxGeometry(.22,.09,.04),new THREE.MeshBasicMaterial({color:0xf8fafc}));
+  patch.position.set(0,1.22,.22);g.add(patch);
+  if(g.userData&&g.userData.gun)g.userData.gun.visible=true;
+  const lbl=makeLabelSprite('حرس مكة','#f87171');lbl.position.set(0,2.75,0);g.add(lbl);
+  g.position.set(gx,0,gz);
+  g.rotation.y=-Math.PI/2;
+  scene.add(g);
+  return {m:g,hx:gx,hz:gz,hp:100,alive:true,cd:0};
+}
+
+function spawnMakkahGuards(){
+  // إزالة القديم إن وجد
+  while(makkahGuards.length){
+    const old=makkahGuards.pop();
+    if(old.m)scene.remove(old.m);
+  }
+  const px=MAKKAH_PALACE.x,pz=MAKKAH_PALACE.z;
+  const spots=[
+    [px-16,pz-7],[px-16,pz+7],
+    [px-12,pz-12],[px-12,pz+12],
+    [px-6,pz-4],[px-6,pz+4],
+    [px+12,pz-10],[px+12,pz+10],
+    [px-22,pz-4],[px-22,pz+4]
+  ];
+  spots.forEach(([gx,gz])=>makkahGuards.push(makeMakkahGuardMesh(gx,gz)));
+}
+spawnMakkahGuards();
+
+function clearMakkahRaiders(){
+  while(makkahRaiders.length){
+    const r=makkahRaiders.pop();
+    if(r.m)scene.remove(r.m);
+  }
+}
+
+function startMakkahRaid(manual){
+  if(makkahRaid.active)return;
+  clearMakkahRaiders();
+  makkahRaid.active=true;
+  makkahRaid.captured=false;
+  makkahRaid.retakeT=0;
+  // إعادة إنعاش الحرس عند مداهمة جديدة إن كانوا جميعاً موتى
+  if(!makkahGuards.some(g=>g.alive))spawnMakkahGuards();
+  const px=MAKKAH_PALACE.x,pz=MAKKAH_PALACE.z;
+  for(let i=0;i<6;i++){
+    const rx=px-55-(Math.random()*20);
+    const rz=pz+(i-2.5)*9;
+    const r=man(0x7c2d12,0x18181b,0x27272a);
+    const lbl=makeLabelSprite('مهاجم','#fbbf24');lbl.position.set(0,2.75,0);r.add(lbl);
+    if(r.userData&&r.userData.gun)r.userData.gun.visible=true;
+    r.position.set(rx,0,rz);
+    r.rotation.y=Math.PI/2;
+    scene.add(r);
+    makkahRaiders.push({m:r,hp:90,alive:true,cd:Math.random()*1.2});
+  }
+  note=manual
+    ?'🚨 عاجل: بدأت مداهمة على قصر حكم مكة — حرس مكة (عقاب وسايكو) يدافعون!'
+    :'🚨 إنذار إمارة مكة: مهاجمون يتجهون نحو قصر الحاكم عقاب ونائبه سايكو!';
+  noteT=5.0;snd(.4,.3,420);
+}
+
+setInterval(()=>{
+  try{
+    // راتب حرس مكة المنفصل (450 ريال كل دقيقة)
+    if(makkahGuardState.joined){
+      makkahGuardState.salaryTick++;
+      if(makkahGuardState.salaryTick>=60){
+        makkahGuardState.salaryTick=0;
+        if(typeof money!=='undefined'){
+          money+=450;
+          if(typeof saveStory==='function')saveStory();
+          note='🛡️ راتب قطاع حرس مكة (عقاب وسايكو): +450 ريال';noteT=3.2;snd(.2,.2,780);
+        }
+      }
+    }
+    // إطلاق مداهمة تلقائية كل ~3 دقائق
+    if(!makkahRaid.active&&!makkahRaid.captured&&Date.now()>=makkahRaid.nextAt){
+      makkahRaid.nextAt=Date.now()+180000+Math.floor(Math.random()*60000);
+      startMakkahRaid(false);
+    }
+    // استعادة قصر مكة بعد 90 ثانية إذا سقط بيد المهاجمين
+    if(makkahRaid.captured){
+      makkahRaid.retakeT--;
+      if(makkahRaid.retakeT<=0){
+        makkahRaid.captured=false;
+        clearMakkahRaiders();
+        spawnMakkahGuards();
+        note='🛡️ وصلت تعزيزات حرس مكة واستعادت قصر الحاكم عقاب وسايكو!';noteT=4.5;
+      }
+      return;
+    }
+    if(!makkahRaid.active)return;
+    const aliveG=makkahGuards.filter(g=>g.alive);
+    const aliveR=makkahRaiders.filter(r=>r.alive);
+    if(!aliveR.length){
+      makkahRaid.active=false;
+      makkahRaid.nextAt=Date.now()+180000;
+      makkahGuardState.raidsWon++;
+      saveMakkahGuard();
+      if(makkahGuardState.joined&&typeof money!=='undefined'){
+        money+=25000;if(typeof saveStory==='function')saveStory();
+        note='🏆 صدّ حرس مكة المداهمة! مكافأة الدفاع: +25,000 ريال';
+      }else{
+        note='🛡️ نجح حرس مكة (عقاب وسايكو) في حماية القصر!';
+      }
+      noteT=4.5;snd(.35,.3,920);
+      return;
+    }
+    if(!aliveG.length){
+      makkahRaid.active=false;
+      makkahRaid.captured=true;
+      makkahRaid.retakeT=90;
+      makkahRaid.nextAt=Date.now()+180000;
+      makkahGuardState.raidsLost++;
+      saveMakkahGuard();
+      note='⚠️ سقط حرس مكة وسيطر المهاجمون على قصر عقاب وسايكو مؤقتاً! (تعزيزات خلال 90 ث)';
+      noteT=5.0;snd(.4,.3,280);
+      return;
+    }
+    // تحرك المهاجمين نحو القصر وتبادل إطلاق النار
+    const px=MAKKAH_PALACE.x,pz=MAKKAH_PALACE.z;
+    aliveR.forEach(r=>{
+      const dx=px-10-r.m.position.x,dz=pz-r.m.position.z;
+      const d=Math.hypot(dx,dz);
+      if(d>14){
+        r.m.position.x+=(dx/d)*3.0;
+        r.m.position.z+=(dz/d)*3.0;
+        r.m.rotation.y=Math.atan2(dx,dz);
+      }
+      // إطلاق نار على أقرب حارس
+      let best=null,bd=1e9;
+      aliveG.forEach(g=>{
+        const gd=Math.hypot(g.m.position.x-r.m.position.x,g.m.position.z-r.m.position.z);
+        if(gd<bd){bd=gd;best=g;}
+      });
+      if(best&&bd<45&&Math.random()<.28){
+        best.hp-=10+Math.random()*12;
+        if(best.hp<=0){best.alive=false;best.m.visible=false;}
+      }
+    });
+    aliveG.forEach(g=>{
+      let best=null,bd=1e9;
+      aliveR.forEach(r=>{
+        const rd=Math.hypot(r.m.position.x-g.m.position.x,r.m.position.z-g.m.position.z);
+        if(rd<bd){bd=rd;best=r;}
+      });
+      if(best&&bd<55){
+        g.m.rotation.y=Math.atan2(best.m.position.x-g.m.position.x,best.m.position.z-g.m.position.z);
+        if(Math.random()<.30){
+          best.hp-=12+Math.random()*14;
+          if(best.hp<=0){best.alive=false;best.m.visible=false;}
+        }
+      }
+    });
+  }catch(_){}
+},1000);
+
+function renderPhoneMakkahGuard(){
+  $('phBack').style.display='block';
+  const sc=$('phScreen');
+  const eqSrc=window.__EQAB_IMG||'';
+  const psSrc=window.__PSYCHO_IMG||'';
+  const joined=makkahGuardState.joined;
+  const aliveG=makkahGuards.filter(g=>g.alive).length;
+  const aliveR=makkahRaiders.filter(r=>r.alive).length;
+  const statusTxt=makkahRaid.captured
+    ?'<span style="color:#f87171">⚠️ القصر تحت سيطرة المهاجمين (تعزيزات خلال '+makkahRaid.retakeT+'ث)</span>'
+    :(makkahRaid.active
+      ?'<span style="color:#fbbf24">🔥 مداهمة جارية! (حرس: '+aliveG+' ضد مهاجمين: '+aliveR+')</span>'
+      :'<span style="color:#86efac">✅ القصر آمن ('+aliveG+'/'+makkahGuards.length+' حارس)</span>');
+  const canJoin=(!wanted||(typeof money!=='undefined'&&money>=15000));
+  const avRow=(eqSrc||psSrc)?'<div style="display:flex;justify-content:center;gap:10px;margin-top:6px">'
+    +(eqSrc?'<img src="'+eqSrc+'" alt="عقاب" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid #facc15">':'')
+    +(psSrc?'<img src="'+psSrc+'" alt="سايكو" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid #ef4444">':'')
+    +'</div>':'';
+  sc.innerHTML='<div class="phBox" style="text-align:center"><b style="color:#fca5a5;font-size:14px">🛡️ قطاع حرس مكة (منفصل)</b><br><small style="color:#cbd5e1">تحت قيادة الحاكم عقاب والنائب سايكو</small>'+avRow+'</div>'
+    +'<div class="phBox" style="font-size:12px;display:flex;flex-direction:column;gap:5px">'
+    +'<div>الحالة: <b style="color:'+(joined?'#86efac':'#fde047')+'">'+(joined?'✅ منتسب لحرس مكة (راتب 450/دقيقة)':'غير منتسب')+'</b></div>'
+    +'<div>وضع القصر: '+statusTxt+'</div>'
+    +'<div>السجل: انتصارات <b style="color:#86efac">'+makkahGuardState.raidsWon+'</b> • خسائر <b style="color:#fca5a5">'+makkahGuardState.raidsLost+'</b></div>'
+    +'<small style="color:#94a3b8">هذا القطاع مستقل تماماً عن الحرس الرئاسي في المدينة.</small>'
+    +'</div>'
+    +'<div class="phBox" style="display:flex;flex-direction:column;gap:6px">'
+    +(joined
+      ?'<button id="mgResupply" style="position:static;padding:7px;border-radius:9px;background:#15803d;border:1px solid #86efac;color:#fff;font-weight:700">🚀 دعم ذخيرة صواريخ RPG (+4)</button>'
+       +'<button id="mgLeave" style="position:static;padding:7px;border-radius:9px;background:#334155;border:1px solid #94a3b8;color:#fff;font-weight:700">🚪 استقالة من حرس مكة</button>'
+      :'<button id="mgJoin" style="position:static;padding:8px;border-radius:9px;background:'+(canJoin?'#b91c1c':'#475569')+';border:1px solid #fca5a5;color:#fff;font-weight:700">🛡️ تقديم للانضمام لحرس مكة</button>'
+    )
+    +'<button id="mgRaidNow" style="position:static;padding:7px;border-radius:9px;background:#9a3412;border:1px solid #fdba74;color:#fff;font-weight:700">🔥 إطلاق مداهمة على قصر مكة الآن</button>'
+    +'<button id="mgTp" style="position:static;padding:7px;border-radius:9px;background:#1e3a8a;border:1px solid #93c5fd;color:#fff;font-weight:700">🕋 انتقال لمقر حرس مكة</button>'
+    +'</div>';
+  if($('mgJoin'))$('mgJoin').onclick=()=>{
+    if(!canJoin){note='تحتاج سجل نظيف أو 15,000 ريال للانضمام لحرس مكة.';noteT=3.5;return;}
+    makkahGuardState.joined=true;makkahGuardState.salaryTick=0;saveMakkahGuard();
+    note='🛡️ تم قبولك في قطاع حرس مكة تحت قيادة عقاب وسايكو! راتبك 450 ريال/دقيقة.';noteT=4.5;snd(.35,.3,1020);
+    renderPhoneMakkahGuard();
+  };
+  if($('mgLeave'))$('mgLeave').onclick=()=>{
+    makkahGuardState.joined=false;saveMakkahGuard();
+    note='تمت استقالتك من قطاع حرس مكة.';noteT=3;renderPhoneMakkahGuard();
+  };
+  if($('mgResupply'))$('mgResupply').onclick=()=>{
+    if(typeof hasRPG!=='undefined'){
+      hasRPG=true;rpgAmmo=(typeof rpgAmmo!=='undefined'?rpgAmmo:0)+4;
+      if(typeof saveGuardState==='function')saveGuardState();
+      note='🚀 تم دعمك بـ +4 صواريخ RPG من مستودع إمارة مكة!';noteT=3.2;snd(.3,.25,900);
+    }
+    renderPhoneMakkahGuard();
+  };
+  $('mgRaidNow').onclick=()=>{closePhone();startMakkahRaid(true);};
+  $('mgTp').onclick=()=>{
+    const x=MAKKAH_PALACE.x-28,z=MAKKAH_PALACE.z;
+    if(typeof BI!=='undefined'&&typeof cb!=='undefined'&&!foot){
+      const P=new Jolt.RVec3(x,1.0,z),Q=new Jolt.Quat(0,0,0,1);
+      BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);
+      V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);
+      Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car);
+    }else if(typeof BI!=='undefined'&&typeof mb!=='undefined'){
+      const P=new Jolt.RVec3(x,1.3,z);BI.SetPosition(mb.GetID(),P,Jolt.EActivation_Activate);Jolt.destroy(P);
+      me.position.set(x,1.3,z);
+    }
+    closePhone();note='🛡️ وصلت إلى مقر حرس مكة أمام قصر عقاب وسايكو!';noteT=4;snd(.3,.25,860);
+  };
+}
 
 }catch(e){hud.textContent='خطأ: '+e.message;console.error(e)}
 </script></body></html>
