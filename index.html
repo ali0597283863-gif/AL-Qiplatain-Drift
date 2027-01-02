@@ -4431,7 +4431,8 @@ drawMinimap(p,a);
 hud.textContent='نقاط التفحيط: '+Math.floor(score);comp.render()}
 requestAnimationFrame(loop);initPhysics().catch(e=>{const ld=$('loader');if(ld)ld.style.display='none';hud.textContent='خطأ: '+e.message});
 
-}catch(e){hud.textContent='خطأ: '+e.message;console.error(e)}
+
+
 
 addEventListener('keydown',e=>{
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
@@ -4976,4 +4977,6 @@ setInterval(()=>{
   if(_pb)_pb.style.display=show?'block':'none';
   if(_sb)_sb.style.display=show?'block':'none';
 },180);
+
+}catch(e){hud.textContent='خطأ: '+e.message;console.error(e)}
 </script></body></html>
