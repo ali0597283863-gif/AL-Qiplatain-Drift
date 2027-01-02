@@ -4649,27 +4649,29 @@ function startNetSyncLoop(){
     });
   },90);
 }
-function disconnectOnline(){
+function disconnectOnline(keepMode){
   if(net.syncTimer){clearInterval(net.syncTimer);net.syncTimer=null;}
   for(const id of Array.from(net.remotes.keys()))removeRemote(id);
   for(const c of net.conns.values()){try{c.close()}catch(_){}}
   net.conns.clear();
   if(net.peer){try{net.peer.destroy()}catch(_){}net.peer=null;}
-  net.isHost=false;net.roomCode='';activeOnlineJob=null;switchGameMode('story');
-  pushOnlineChat('','تم قطع الاتصال والعودة لطور القصة بأغراضه المنفصلة.',true);
+  net.isHost=false;net.roomCode='';activeOnlineJob=null;
+  if(!keepMode){switchGameMode('story');pushOnlineChat('','تم قطع الاتصال والعودة لطور القصة بأغراضه المنفصلة.',true);}
   updateOnlineUI();
 }
 function readOnlineName(){
   const v=(($('onName')&&$('onName').value)||'').trim();
   if(v){net.myName=v.slice(0,16);try{localStorage.setItem(ONLINE_NAME_KEY,net.myName)}catch(_){}}
 }
-function createOnlineRoom(){switchGameMode('online');
-  if(typeof Peer==='undefined'){pushOnlineChat('','⚠️ تعذّر تحميل خدمة الأونلاين (تأكد من الاتصال بالإنترنت).',true);return}
-  readOnlineName();disconnectOnline();
+function createOnlineRoom(){
+  if(typeof Peer==='undefined'){pushOnlineChat('','⚠️ تعذّر تحميل خدمة الأونلاين — حدّث الصفحة وتأكد من الإنترنت.',true);return}
+  readOnlineName();disconnectOnline(true);switchGameMode('online');
   const code=String(Math.floor(1000+Math.random()*8999));
   net.roomCode=code;net.isHost=true;
-  if($('onStatus'))$('onStatus').textContent='جاري إنشاء الغرفة...';
-  const p=new Peer(ONLINE_PREFIX+code);
+  if($('onCodeBox'))$('onCodeBox').style.display='flex';
+  if($('onCodeTxt'))$('onCodeTxt').textContent=code;
+  if($('onStatus'))$('onStatus').textContent='جاري تجهيز الغرفة '+code+'...';
+  const p=new Peer(ONLINE_PREFIX+code,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
   net.peer=p;
   p.on('open',()=>{
     pushOnlineChat('','✅ الغرفة جاهزة! أرسل الكود '+code+' لخويك للدخول.',true);
@@ -4681,14 +4683,14 @@ function createOnlineRoom(){switchGameMode('online');
     updateOnlineUI();
   });
 }
-function joinOnlineRoom(){switchGameMode('online');
-  if(typeof Peer==='undefined'){pushOnlineChat('','⚠️ تعذّر تحميل خدمة الأونلاين (تأكد من الاتصال بالإنترنت).',true);return}
+function joinOnlineRoom(){
+  if(typeof Peer==='undefined'){pushOnlineChat('','⚠️ تعذّر تحميل خدمة الأونلاين — حدّث الصفحة وتأكد من الإنترنت.',true);return}
   const raw=(($('onJoinIn')&&$('onJoinIn').value)||'').trim().replace(/\s+/g,'').toUpperCase();
   if(!raw){pushOnlineChat('','اكتب كود الغرفة أولاً.',true);return}
-  readOnlineName();disconnectOnline();
+  readOnlineName();disconnectOnline(true);switchGameMode('online');
   net.roomCode=raw;net.isHost=false;
   if($('onStatus'))$('onStatus').textContent='جاري الاتصال بالغرفة '+raw+'...';
-  const p=new Peer();
+  const p=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun1.l.google.com:19302'}]}});
   net.peer=p;
   p.on('open',()=>{
     const conn=p.connect(ONLINE_PREFIX+raw,{reliable:false});
@@ -4710,7 +4712,7 @@ $('onClose').onclick=()=>{$('onlineModal').style.display='none'};
 $('onlineModal').addEventListener('click',e=>{if(e.target===$('onlineModal'))$('onlineModal').style.display='none'});
 $('onCreate').onclick=createOnlineRoom;
 $('onJoin').onclick=joinOnlineRoom;
-$('onLeave').onclick=disconnectOnline;
+$('onLeave').onclick=()=>disconnectOnline(false);
 if($('onJobStart'))$('onJobStart').onclick=startOnlineJob;
 if($('onJobDone'))$('onJobDone').onclick=completeOnlineJob;
 $('onCopy').onclick=()=>{
@@ -4720,7 +4722,7 @@ $('onCopy').onclick=()=>{
 const _sendOnlineChat=()=>{
   const inp=$('onChatIn');const txt=(inp?inp.value:'').trim();if(!txt)return;
   inp.value='';
-  if(net.conns.size===0){pushOnlineChat('','لا يوجد لاعبين متصلين حالياً.',true);return}
+  if(net.conns.size===0){pushOnlineChat('',net.roomCode?('⏳ أنت داخل الغرفة '+net.roomCode+' — انتظر خويك يكتب الكود وينضم عشان يشوف رسائلك!'):'اضغط «إنشاء غرفة» أولاً أو اكتب كود غرفة خويك واضغط «انضمام».',true);return}
   pushOnlineChat(net.myName,txt,false);
   broadcastNet({t:'chat',name:net.myName,txt});
 };
