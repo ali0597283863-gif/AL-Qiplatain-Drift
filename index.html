@@ -190,6 +190,11 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
 #punchBtn{right:170px;bottom:22px;background:rgba(185,28,28,.88);border-color:#fca5a5}
 #sprintBtn{left:156px;bottom:146px;background:rgba(3,105,161,.88);border-color:#7dd3fc}
 #punchBtn:active,#sprintBtn:active{transform:scale(.93)}
+#downOverlay{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(127,29,29,.62);backdrop-filter:blur(4px);z-index:25;text-align:center;color:#fff;padding:20px;pointer-events:none}
+#downOverlay b{font-size:24px;color:#fecaca;text-shadow:0 2px 10px #000}
+#downTimerNum{font-size:64px;font-weight:900;color:#fef08a;line-height:1.1;text-shadow:0 4px 16px #000;margin:8px 0}
+#revivePeerBtn{position:fixed;display:none;z-index:6;left:50%;transform:translateX(-50%);bottom:146px;padding:10px 18px;border-radius:20px;font:700 14px system-ui,sans-serif;color:#fff;background:rgba(21,128,61,.95);border:2px solid #86efac;box-shadow:0 4px 16px rgba(0,0,0,.55);touch-action:none!important}
+#ridePeerBtn{position:fixed;display:none;z-index:5;left:50%;transform:translateX(-50%);bottom:96px;padding:9px 16px;border-radius:20px;font:700 13.5px system-ui,sans-serif;color:#fff;background:rgba(14,116,144,.92);border:2px solid #67e8f9;box-shadow:0 4px 14px rgba(0,0,0,.5);touch-action:none!important}
 #onPeerOpts{display:none;flex-direction:column;gap:6px;background:rgba(15,23,42,.95);border:1.5px solid #facc15;border-radius:12px;padding:9px}
 #onJobBox{display:none;flex-direction:column;gap:5px;background:rgba(30,58,138,.45);border:1.5px solid #60a5fa;border-radius:12px;padding:9px;font-size:12.5px}
 
@@ -245,7 +250,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
 <svg class="p" id="G" viewBox="0 0 50 110"><rect x="5" y="4" width="40" height="102" rx="12" fill="#b9bcc0" stroke="#222" stroke-width="5"/><path d="M14 20H36M14 36H36M14 52H36M14 68H36M14 84H36" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
-<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="rpgBtn">💥 RPG</button><button id="missileBtn">🚀 صاروخ</button><button id="airExitBtn">🪂 نزول</button><button id="airUpBtn">⬆️ ارتفاع</button><button id="airDnBtn">⬇️ نزول</button><button id="punchBtn">👊 ضرب</button><button id="sprintBtn">🏃 ركض</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div id="negChips"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross"></div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
+<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="rpgBtn">💥 RPG</button><button id="missileBtn">🚀 صاروخ</button><button id="airExitBtn">🪂 نزول</button><button id="airUpBtn">⬆️ ارتفاع</button><button id="airDnBtn">⬇️ نزول</button><button id="punchBtn">👊 ضرب</button><button id="ridePeerBtn">🚗 اركب مع خويك</button><button id="revivePeerBtn">🚑 أنعش خويك</button><div id="downOverlay"><b>☠️ أنت طريح الأرض!</b><div id="downTimerNum">30</div><div style="font-size:15px;font-weight:700">انتظر مساعدة خويك لتصحى في نفس المكان</div><div style="font-size:13px;color:#e2e8f0;margin-top:6px">إذا محد ساعدك بتصحى في أقرب مستشفى</div></div><button id="sprintBtn">🏃 ركض</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div id="negChips"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross"></div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
 <div id="phoneModal"><div class="phFrame"><div class="phNotch"></div><div class="phTop"><span id="phTime">08:00</span><span>📶 5G 🔋 94%</span></div><div class="phScreen" id="phScreen"></div><div class="phBtnRow"><button id="phBack" style="display:none">↩ رجوع</button><button id="phClose">إغلاق الجوال</button></div></div></div>
 <div id="jailBar"><b id="jailTxt">⛓️ مكلبش في زنزانات القصر</b><div id="jailSub" style="font-size:12px;color:#fde68a"></div><div class="jBtns"><button id="jailBail">💸 دفع كفالة (1,000 ريال)</button></div></div>
 <div id="storyModal"><div class="smCard" id="smCard"></div></div>
@@ -1019,6 +1024,23 @@ me.rotation.y=Math.atan2(dx,dz);
 const r=hitInfo?hitInfo.dist:W_.range*.8;
 const _endPt=hitInfo?new THREE.Vector3(hitInfo.pos.x,1.3,hitInfo.pos.z):_exactAimPt;
 tracer(new THREE.Vector3(p.x+dx*.8,1.3,p.z+dz*.8),_endPt,0xffe080);
+if(gameMode==='online'&&typeof net!=='undefined'&&net.remotes&&net.remotes.size){
+  const _rayDir=_cd;
+  for(const [pid,rm] of net.remotes.entries()){
+    const rp=rm.onFoot?rm.avatar.position:rm.carMesh.position;
+    const toP=new THREE.Vector3(rp.x-cam.position.x,(rp.y+1.1)-cam.position.y,rp.z-cam.position.z);
+    const proj=toP.dot(_rayDir);
+    if(proj>0&&proj<W_.range){
+      const closest=cam.position.clone().addScaledVector(_rayDir,proj);
+      const miss=closest.distanceTo(new THREE.Vector3(rp.x,rp.y+1.1,rp.z));
+      if(miss<(rm.onFoot?1.9:3.4)){
+        hitMarkT=.16;
+        sendPeerPvp(pid,rm.name||'خويك','shot',Math.max(12,Math.round((W_.dmg||20)*(aim?1.35:1))));
+        break;
+      }
+    }
+  }
+}
 camPitch=Math.min(1.05,camPitch+(gun===3?.025:.012));
 if(hitInfo){
   hitMarkT=.14;
@@ -4717,6 +4739,47 @@ function bindConn(conn){
       activeOnlineJob=null;myJobEffort=0;peerJobEfforts.clear();renderOnlineJobUI();
       pushOnlineChat('','📊 اكتملت «'+data.job.t+'»! نصيبك حسب مجهودك: '+mine.pct+'% (+'+mine.cash.toLocaleString()+' ريال)',true);
       note='💰 نصيبك '+mine.pct+'% (+'+mine.cash.toLocaleString()+' ريال)!';noteT=4.8;
+    }else if(data.t==='pvp'){
+      // إعادة التوجيه من المضيف إذا كان الهدف لاعب آخر
+      if(net.isHost&&data.to&&data.to!==(net.peer&&net.peer.id)){
+        const tc=net.conns.get(data.to);
+        if(tc&&tc.open){try{tc.send({...data,fromId:conn.peer})}catch(_){}}
+        return;
+      }
+      const dmg=Math.max(1,Math.min(100,+data.dmg||18));
+      const sender=String(data.from||'خويك').slice(0,16);
+      const isShot=(data.kind==='shot');
+      if(typeof hp!=='undefined')hp=Math.max(0,hp-dmg);
+      camShake=Math.max(camShake,isShot?.34:.22);
+      snd(isShot?.28:.18,isShot?.25:.2,isShot?160:220);
+      if(typeof hp!=='undefined'&&hp<=0){
+        if(typeof enterOnlineDown==='function'){
+          enterOnlineDown(sender,isShot);
+        }else{
+          hp=100;note='☠️ طحت بسبب '+sender+' وتم إنعاشك!';noteT=4;
+        }
+      }else{
+        note=(isShot?'🔫 ':'👊 ')+sender+(isShot?' أطلق عليك! ':' ضربك! ')+'(-'+dmg+' HP)';noteT=3.2;
+      }
+    }else if(data.t==='down'){
+      const rm=net.remotes.get(conn.peer);
+      if(rm){rm.downed=!!data.downed;}
+      if(net.isHost){
+        for(const [pid,c] of net.conns.entries()){
+          if(pid!==conn.peer&&c.open){try{c.send({...data,fromId:conn.peer})}catch(_){}}
+        }
+      }
+      if(data.downed){
+        pushOnlineChat('','☠️ '+(data.from||'خويك')+' سقط أرضاً! ساعده خلال 30 ثانية ليصحى بنفس مكانه!',true);
+        note='☠️ '+(data.from||'خويك')+' طاح! روح أنعشه خلال 30ث!';noteT=4;
+      }
+    }else if(data.t==='revive'){
+      if(net.isHost&&data.to&&data.to!==(net.peer&&net.peer.id)){
+        const tc=net.conns.get(data.to);
+        if(tc&&tc.open){try{tc.send({...data,fromId:conn.peer})}catch(_){}}
+        return;
+      }
+      if(typeof handleRevivedByPeer==='function')handleRevivedByPeer(data.from||'خويك');
     }else if(data.t==='gift'){
       receivePeerGift(data.from||'صديق',data.gift);
     }else if(data.t==='chat'){
@@ -5084,6 +5147,12 @@ function openPeerOptions(peerId,peerName){
   if(!conn||!conn.open){box.style.display='none';return}
   box.style.display='flex';
   const btns=[];
+  const isRidingWith=(typeof ridePeerId!=='undefined'&&ridePeerId===peerId);
+  const _rmObj=(net&&net.remotes)?net.remotes.get(peerId):null;
+  if(_rmObj&&_rmObj.downed)btns.push(['🚑 أنعش '+peerName+' (يصحى بنفس مكانه)',()=>{sendPeerRevive(peerId,peerName);box.style.display='none'}]);
+  btns.push([isRidingWith?'🚪 انزل من سيارة '+peerName:'🚗 اركب مع '+peerName+' بالسيارة',()=>{if(isRidingWith)stopRideWithPeer();else startRideWithPeer(peerId,peerName);box.style.display='none'}]);
+  btns.push(['👊 اضرب '+peerName+' (-18)',()=>{sendPeerPvp(peerId,peerName,'punch',18)}]);
+  btns.push(['🔫 أطلق على '+peerName+' (-24)',()=>{sendPeerPvp(peerId,peerName,'shot',24)}]);
   btns.push(['💸 أعطه 500 كاش',()=>{sendPeerGift(peerId,peerName,{kind:'cash',amt:500})}]);
   btns.push(['💰 أعطه 1000 كاش',()=>{sendPeerGift(peerId,peerName,{kind:'cash',amt:1000})}]);
   if(meds>0)btns.push(['💊 أعطه إسعاف ('+meds+')',()=>{sendPeerGift(peerId,peerName,{kind:'med',amt:1})}]);
@@ -5149,6 +5218,15 @@ function doOnFootPunch(){
     if(f.g.position.distanceTo(me.position)<3.2){
       f.hp=(f.hp||100)-35;f.angry=true;hit=true;
       if(f.hp<=0){f.dead=true;f.g.rotation.x=-Math.PI/2;f.g.position.y=.25;stats.kills++;money+=80;}
+    }
+  }
+  if(gameMode==='online'&&typeof net!=='undefined'&&net.remotes&&net.remotes.size){
+    for(const [pid,rm] of net.remotes.entries()){
+      const rp=rm.onFoot?rm.avatar.position:rm.carMesh.position;
+      if(me.position.distanceTo(rp)<6.5){
+        sendPeerPvp(pid,rm.name||'خويك','punch',18);
+        hit=true;break;
+      }
     }
   }
   if(hit)addJobEffort(20,'قتال بالمهمة');note=hit?'👊 ضربة قوية!':'👊 ضربة بالهواء';noteT=1.4;
@@ -6229,6 +6307,264 @@ function renderPhoneMakkahGuard(){
     closePhone();note='🛡️ وصلت إلى مقر حرس مكة أمام قصر عقاب وسايكو!';noteT=4;snd(.3,.25,860);
   };
 }
+
+
+// =======================================================
+// ركوب سيارة خويك + الضرب وإطلاق النار بين الأصدقاء (Online PvP)
+// =======================================================
+let ridePeerId=null,ridePeerName='';
+
+function sendPeerPvp(peerId,peerName,kind,dmg){
+  if(typeof net==='undefined'||!net.conns)return;
+  const payload={t:'pvp',from:net.myName||'خويك',to:peerId,kind,dmg};
+  const conn=net.conns.get(peerId);
+  if(conn&&conn.open){
+    try{conn.send(payload)}catch(_){}
+  }else{
+    // إذا كنت ضيفاً أرسل عبر المضيف
+    for(const [,c] of net.conns.entries()){
+      if(c.open){try{c.send(payload)}catch(_){}break}
+    }
+  }
+  const isShot=(kind==='shot');
+  snd(isShot?.22:.16,isShot?.2:.18,isShot?340:200);
+  note=(isShot?'🔫 أصبت ':'👊 ضربت ')+(peerName||'خويك')+' (-'+dmg+' HP)!';noteT=2.4;
+  pushOnlineChat('',(isShot?'🔫 ':'👊 ')+'أنت '+(isShot?'أطلقت على ':'ضربت ')+(peerName||'خويك')+' (-'+dmg+' HP)',true);
+}
+
+function startRideWithPeer(peerId,peerName){
+  if(typeof net==='undefined'||!net.remotes||!net.remotes.has(peerId)){
+    note='خويك غير موجود حالياً في الغرفة.';noteT=2.5;return;
+  }
+  ridePeerId=peerId;
+  ridePeerName=peerName||'خويك';
+  note='🚗 ركبت مع '+ridePeerName+' بالسيارة! اضغط «نزول» للخروج.';noteT=3.8;
+  snd(.25,.25,760);
+  pushOnlineChat('','🚗 ركب مع '+ridePeerName+' بالسيارة!',true);
+}
+
+function stopRideWithPeer(){
+  if(!ridePeerId)return;
+  const rm=net&&net.remotes?net.remotes.get(ridePeerId):null;
+  const oldName=ridePeerName||'خويك';
+  ridePeerId=null;ridePeerName='';
+  if(rm){
+    const rp=rm.onFoot?rm.avatar.position:rm.carMesh.position;
+    const x=rp.x+2.6,z=rp.z;
+    if(typeof BI!=='undefined'&&typeof mb!=='undefined'){
+      const P=new Jolt.RVec3(x,1.2,z);BI.SetPosition(mb.GetID(),P,Jolt.EActivation_Activate);Jolt.destroy(P);
+      me.position.set(x,1.2,z);
+    }
+  }
+  note='🚪 نزلت من سيارة '+oldName+'.';noteT=2.6;
+}
+
+const _rpb=$('ridePeerBtn');
+if(_rpb){
+  _rpb.onclick=()=>{
+    if(ridePeerId){stopRideWithPeer();return}
+    if(gameMode==='online'&&typeof net!=='undefined'&&net.remotes&&net.remotes.size){
+      const myPos=foot&&typeof me!=='undefined'?me.position:(typeof car!=='undefined'?car.position:new THREE.Vector3());
+      let bestId=null,bestR=null,bd=1e9;
+      for(const [pid,rm] of net.remotes.entries()){
+        const rp=rm.onFoot?rm.avatar.position:rm.carMesh.position;
+        const d=myPos.distanceTo(rp);
+        if(d<bd){bd=d;bestId=pid;bestR=rm;}
+      }
+      if(bestId&&bd<14)startRideWithPeer(bestId,bestR.name||'خويك');
+    }
+  };
+}
+
+setInterval(()=>{
+  try{
+    if(gameMode!=='online'||typeof net==='undefined'||!net.remotes){
+      if(_rpb)_rpb.style.display='none';
+      if(ridePeerId){ridePeerId=null;ridePeerName='';}
+      return;
+    }
+    if(ridePeerId){
+      const rm=net.remotes.get(ridePeerId);
+      if(!rm){stopRideWithPeer();return}
+      const src=rm.onFoot?rm.avatar:rm.carMesh;
+      const rx=src.position.x,ry=src.position.y,rz=src.position.z;
+      const yaw=src.rotation.y||0;
+      // مقعد الراكب بجانب خويك
+      const ox=rx+Math.cos(yaw)*1.05,oz=rz-Math.sin(yaw)*1.05;
+      const oy=ry+(rm.onFoot?0.2:0.9);
+      if(typeof foot!=='undefined'&&!foot&&typeof toggleFoot==='function'){
+        try{toggleFoot()}catch(_){}
+      }
+      if(typeof me!=='undefined'){
+        me.position.set(ox,oy,oz);
+        me.rotation.y=yaw;
+      }
+      if(typeof BI!=='undefined'&&typeof mb!=='undefined'){
+        const P=new Jolt.RVec3(ox,oy,oz);BI.SetPosition(mb.GetID(),P,Jolt.EActivation_Activate);Jolt.destroy(P);
+      }
+      if(_rpb){
+        _rpb.style.display='block';
+        _rpb.textContent='🚪 نزول من سيارة '+ridePeerName;
+        _rpb.style.background='rgba(153,27,27,.92)';
+        _rpb.style.borderColor='#fca5a5';
+      }
+      return;
+    }
+    // إظهار زر الركوب عند الاقتراب من خويك
+    if(_rpb){
+      const myPos=foot&&typeof me!=='undefined'?me.position:(typeof car!=='undefined'?car.position:null);
+      let nearName=null,bd=1e9;
+      if(myPos){
+        for(const [,rm] of net.remotes.entries()){
+          const rp=rm.onFoot?rm.avatar.position:rm.carMesh.position;
+          const d=myPos.distanceTo(rp);
+          if(d<bd){bd=d;nearName=rm.name||'خويك';}
+        }
+      }
+      if(nearName&&bd<14){
+        _rpb.style.display='block';
+        _rpb.textContent='🚗 اركب مع '+nearName;
+        _rpb.style.background='rgba(14,116,144,.92)';
+        _rpb.style.borderColor='#67e8f9';
+      }else{
+        _rpb.style.display='none';
+      }
+    }
+  }catch(_){}
+},60);
+
+
+// =======================================================
+// نظام الموت 30 ثانية والإنعاش أو أقرب مستشفى في الأونلاين
+// =======================================================
+const CITY_HOSP={x:35,z:-28,name:'مستشفى المدينة'};
+let onlineDown=false,onlineDownT=0,onlineDownPos=null,onlineDownIv=null;
+
+function bcastOnline(obj){
+  if(typeof net==='undefined'||!net.conns)return;
+  for(const [,c] of net.conns.entries()){
+    if(c.open){try{c.send(obj)}catch(_){}}
+  }
+}
+
+function stopOnlineDownOverlay(){
+  onlineDown=false;onlineDownT=0;
+  if(onlineDownIv){clearInterval(onlineDownIv);onlineDownIv=null;}
+  const ov=$('downOverlay');if(ov)ov.style.display='none';
+}
+
+function enterOnlineDown(sender,isShot){
+  if(onlineDown)return;
+  onlineDown=true;
+  onlineDownT=30;
+  const p=foot&&typeof me!=='undefined'?me.position:(typeof car!=='undefined'?car.position:new THREE.Vector3());
+  onlineDownPos={x:p.x,y:Math.max(1.0,p.y),z:p.z};
+  if(typeof ridePeerId!=='undefined'&&ridePeerId)stopRideWithPeer();
+  const ov=$('downOverlay'),tn=$('downTimerNum');
+  if(ov)ov.style.display='flex';
+  if(tn)tn.textContent='30';
+  bcastOnline({t:'down',from:net.myName||'لاعب',x:onlineDownPos.x,y:onlineDownPos.y,z:onlineDownPos.z,downed:true});
+  pushOnlineChat('','☠️ أسقطك '+sender+' ('+(isShot?'طلقة':'ضربة')+') — 30 ثانية لإنعاشك!',true);
+  note='☠️ طحت بسبب '+sender+'! انتظر مساعدة خويك (30ث)';noteT=4;
+  onlineDownIv=setInterval(()=>{
+    if(!onlineDown){stopOnlineDownOverlay();return}
+    onlineDownT--;
+    const tEl=$('downTimerNum');if(tEl)tEl.textContent=String(Math.max(0,onlineDownT));
+    if(onlineDownT<=0){
+      // انتهت 30 ثانية بدون مساعدة -> أقرب مستشفى!
+      stopOnlineDownOverlay();
+      if(typeof hp!=='undefined')hp=100;
+      const dCity=Math.hypot(onlineDownPos.x-CITY_HOSP.x,onlineDownPos.z-CITY_HOSP.z);
+      const mh=(typeof MAKKAH_HOSP!=='undefined')?{x:MAKKAH_HOSP.x+20,z:MAKKAH_HOSP.z,name:'مستشفى مكة التخصصي'}:CITY_HOSP;
+      const dMak=Math.hypot(onlineDownPos.x-mh.x,onlineDownPos.z-mh.z);
+      const dest=(dMak<dCity)?mh:CITY_HOSP;
+      if(typeof BI!=='undefined'&&typeof mb!=='undefined'&&foot){
+        const P=new Jolt.RVec3(dest.x,1.2,dest.z);BI.SetPosition(mb.GetID(),P,Jolt.EActivation_Activate);Jolt.destroy(P);
+        me.position.set(dest.x,1.2,dest.z);
+      }else if(typeof BI!=='undefined'&&typeof cb!=='undefined'){
+        const P=new Jolt.RVec3(dest.x,1.0,dest.z),Q=new Jolt.Quat(0,0,0,1);
+        BI.SetPositionAndRotation(cb.GetID(),P,Q,Jolt.EActivation_Activate);
+        V.Set(0,0,0);BI.SetLinearVelocity(cb.GetID(),V);BI.SetAngularVelocity(cb.GetID(),V);
+        Jolt.destroy(P);Jolt.destroy(Q);sync(cb,car);
+      }
+      bcastOnline({t:'down',from:net.myName||'لاعب',downed:false});
+      note='🏥 انتهت الـ 30 ثانية بدون مساعدة — صحيت في '+dest.name+' (100% HP)!';noteT=5;snd(.3,.25,640);
+      pushOnlineChat('','🏥 انتهت مهلة الإنعاش — صحي في '+dest.name+'.',true);
+    }
+  },1000);
+}
+
+function handleRevivedByPeer(helperName){
+  if(!onlineDown)return;
+  const pos=onlineDownPos;
+  stopOnlineDownOverlay();
+  if(typeof hp!=='undefined')hp=100;
+  if(pos){
+    if(typeof BI!=='undefined'&&typeof mb!=='undefined'&&foot){
+      const P=new Jolt.RVec3(pos.x,pos.y,pos.z);BI.SetPosition(mb.GetID(),P,Jolt.EActivation_Activate);Jolt.destroy(P);
+      me.position.set(pos.x,pos.y,pos.z);
+    }
+  }
+  bcastOnline({t:'down',from:net.myName||'لاعب',downed:false});
+  note='🚑 ساعدك '+helperName+'! صحيت في نفس المكان (100% HP)!';noteT=4.5;snd(.35,.3,1040);
+  pushOnlineChat('','🚑 أنعش '+helperName+' خويه وصحى بنفس مكانه!',true);
+}
+
+function sendPeerRevive(peerId,peerName){
+  if(typeof net==='undefined'||!net.conns)return;
+  const payload={t:'revive',from:net.myName||'خويك',to:peerId};
+  const conn=net.conns.get(peerId);
+  if(conn&&conn.open){try{conn.send(payload)}catch(_){}}
+  else{
+    for(const [,c] of net.conns.entries()){
+      if(c.open){try{c.send(payload)}catch(_){}break}
+    }
+  }
+  const rm=net.remotes.get(peerId);if(rm)rm.downed=false;
+  note='🚑 أنعشت '+peerName+' وصحى بنفس مكانه!';noteT=3.5;snd(.3,.25,980);
+  pushOnlineChat('','🚑 أنعشت '+peerName+' وصحى في نفس المكان!',true);
+}
+
+const _revBtn=$('revivePeerBtn');
+if(_revBtn){
+  _revBtn.onclick=()=>{
+    if(gameMode!=='online'||typeof net==='undefined'||!net.remotes)return;
+    const myPos=foot&&typeof me!=='undefined'?me.position:(typeof car!=='undefined'?car.position:new THREE.Vector3());
+    let bestId=null,bestR=null,bd=1e9;
+    for(const [pid,rm] of net.remotes.entries()){
+      if(!rm.downed)continue;
+      const rp=rm.onFoot?rm.avatar.position:rm.carMesh.position;
+      const d=myPos.distanceTo(rp);
+      if(d<bd){bd=d;bestId=pid;bestR=rm;}
+    }
+    if(bestId&&bd<14)sendPeerRevive(bestId,bestR.name||'خويك');
+  };
+}
+
+setInterval(()=>{
+  try{
+    if(!_revBtn)return;
+    if(gameMode!=='online'||onlineDown||typeof net==='undefined'||!net.remotes){
+      _revBtn.style.display='none';return;
+    }
+    const myPos=foot&&typeof me!=='undefined'?me.position:(typeof car!=='undefined'?car.position:null);
+    let nearName=null,bd=1e9;
+    if(myPos){
+      for(const [,rm] of net.remotes.entries()){
+        if(!rm.downed)continue;
+        const rp=rm.onFoot?rm.avatar.position:rm.carMesh.position;
+        const d=myPos.distanceTo(rp);
+        if(d<bd){bd=d;nearName=rm.name||'خويك';}
+      }
+    }
+    if(nearName&&bd<14){
+      _revBtn.style.display='block';
+      _revBtn.textContent='🚑 أنعش '+nearName;
+    }else{
+      _revBtn.style.display='none';
+    }
+  }catch(_){}
+},180);
 
 }catch(e){hud.textContent='خطأ: '+e.message;console.error(e)}
 </script></body></html>
