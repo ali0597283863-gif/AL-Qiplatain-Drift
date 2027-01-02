@@ -2820,6 +2820,7 @@ function loadStory(){
     return JSON.parse(raw);
   }catch(_){return null}
 }
+window._saveStory=saveStory;window._loadStory=loadStory;
 
 const PUZZLE_BANK=[
   {q:'لغز رقمي صعب:\n«أنا رقم من 4 خانات: الأولى نصف الثانية، الثالثة مجموع الأولى والثانية، الرابعة الأولى + 1، ومجموع الخانات = 13. ما الرقم؟»',answers:['2463'],hint:'جرّب أن تكون الخانة الأولى = 2.'},
@@ -4828,15 +4829,14 @@ function loadOnlineProfile(){
 function switchGameMode(toMode){
   if(gameMode===toMode)return;
   if(gameMode==='story'){
-    saveStory();
+    try{if(typeof window._saveStory==='function')window._saveStory()}catch(_){}
     gameMode='online';
     applyInventory(loadOnlineProfile());
     note='🌐 دخلت طور الأونلاين — أغراضك وحسابك منفصلين تماماً عن القصة!';noteT=4;
   }else{
     saveOnlineProfile();
     gameMode='story';
-    const sv=loadStory();
-    if(sv)applyInventory(sv);
+    try{const sv=typeof window._loadStory==='function'?window._loadStory():null;if(sv)applyInventory(sv)}catch(_){}
     note='📖 رجعت لطور القصة — أغراض القصة محفوظة لحالها!';noteT=4;
   }
 }
