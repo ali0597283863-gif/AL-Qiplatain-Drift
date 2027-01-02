@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>قبلتين دريفت - مسار العسكري والمجرم</title>
 <style>
 body{margin:0;overflow:hidden;background:#c4b7a6;touch-action:none;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -147,24 +147,83 @@ canvas{touch-action:none;display:block}
   #I{left:148px;bottom:62px;font-size:13px;padding:6px 12px}
   .smCard{padding:14px 16px}.smTitle{font-size:18px}.smText{font-size:13.5px;line-height:1.6}
 }
-</style></head><body>
+
+#negChips{display:none;flex-wrap:wrap;gap:5px;justify-content:center;padding:2px 0}
+#negChips button{position:static;font-size:11.5px;padding:5px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(30,41,59,.92);color:#f8fafc;font-weight:700;cursor:pointer}
+#negChips button:active{transform:scale(.95)}
+#qHealBtn{position:fixed;right:18px;top:156px;display:none;z-index:4;padding:6px 11px;font-size:12.5px;border-radius:16px;background:rgba(21,128,61,.88);border:1.5px solid #86efac;color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#qHealBtn:active{transform:scale(.94)}
+@keyframes cardPop{0%{opacity:0;transform:scale(.94) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.negCard,.smCard,.phCard,.fmCard{animation:cardPop .22s ease-out}
+#storyBar{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#minimapWrap::after{content:'ش';position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;color:#ffd066;text-shadow:0 1px 4px #000;pointer-events:none}
+@media (max-height:500px){#storyBar{max-width:240px;padding:6px 9px}#minimapWrap{top:138px;width:96px;height:96px}#qHealBtn{top:138px;right:114px}}
+
+#gtaBanner{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,rgba(0,0,0,.62),rgba(0,0,0,.86));z-index:26;pointer-events:none;direction:rtl;animation:cardPop .25s ease-out}
+#gtaBanner .gbTitle{font-size:clamp(32px,7vw,54px);font-weight:900;letter-spacing:1.5px;color:#facc15;text-shadow:0 4px 24px rgba(250,204,21,.55),0 3px 0 #78350f;margin:0}
+#gtaBanner .gbSub{font-size:16px;font-weight:800;color:#fff;margin-top:4px;text-shadow:0 2px 10px #000}
+#gtaBanner .gbMedal{margin-top:10px;padding:6px 18px;border-radius:99px;font-size:14.5px;font-weight:900;border:2px solid #facc15;background:rgba(15,23,42,.92);color:#fef08a}
+#gtaBanner .gbChecks{margin-top:10px;display:flex;flex-direction:column;gap:4px;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 14px;font-size:12.5px;color:#e2e8f0;min-width:220px}
+#gtaIntro{position:fixed;left:50%;top:26%;transform:translateX(-50%);display:none;z-index:22;pointer-events:none;text-align:center;direction:rtl;background:linear-gradient(90deg,transparent,rgba(0,0,0,.82),transparent);padding:12px 34px;border-top:1.5px solid rgba(250,204,21,.65);border-bottom:1.5px solid rgba(250,204,21,.65)}
+#gtaIntro b{display:block;font-size:21px;color:#fef08a;text-shadow:0 2px 10px #000}
+#gtaIntro small{display:block;font-size:12px;color:#cbd5e1;margin-top:2px}
+
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+#G,#B,#W,.p,#J,#nBtn,#hornBtn,#X,#F,#E,#M,#A,#S,#I,#T,#K,#SQ,#qHealBtn,button{touch-action:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+
+#onlineBtn{border-color:rgba(52,211,153,.85)!important;color:#6ee7b7!important}
+#onlineBtn.live{background:rgba(6,78,59,.92)!important;box-shadow:0 0 12px rgba(16,185,129,.55)}
+#onlineModal{position:fixed;inset:0;background:rgba(4,7,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:12px;z-index:18;direction:rtl}
+.onCard{width:min(440px,95vw);max-height:90vh;overflow-y:auto;background:linear-gradient(160deg,#0f172a,#0b1120);border:1.5px solid #34d399;border-radius:18px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:9px;box-shadow:0 18px 50px rgba(0,0,0,.85);animation:cardPop .22s ease-out}
+.onHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.onHead b{font-size:15.5px;color:#6ee7b7}
+.onCard button{position:static;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid rgba(255,255,255,.25)}
+.onCard input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(52,211,153,.55);background:#020617;color:#fff;font-size:13.5px;outline:none}
+.onRow{display:flex;gap:7px;align-items:center}
+#onCodeBox{display:none;align-items:center;justify-content:space-between;gap:8px;background:rgba(16,185,129,.14);border:1.5px dashed #34d399;border-radius:12px;padding:9px 12px}
+#onCodeTxt{font-size:20px;font-weight:900;letter-spacing:2px;color:#fef08a;direction:ltr}
+#onChatLog{max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px;font-size:12px}
+#onStatus{font-size:12px;color:#cbd5e1;text-align:center}
+#onPlayers{font-size:12px;color:#a7f3d0;text-align:center}
+
+#punchBtn,#sprintBtn{position:fixed;display:none;z-index:4;padding:9px 14px;border-radius:20px;font:700 13.5px system-ui,sans-serif;color:#fff;touch-action:none!important;border:2px solid rgba(255,255,255,.55);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+#punchBtn{right:170px;bottom:22px;background:rgba(185,28,28,.88);border-color:#fca5a5}
+#sprintBtn{left:156px;bottom:146px;background:rgba(3,105,161,.88);border-color:#7dd3fc}
+#punchBtn:active,#sprintBtn:active{transform:scale(.93)}
+#onPeerOpts{display:none;flex-direction:column;gap:6px;background:rgba(15,23,42,.95);border:1.5px solid #facc15;border-radius:12px;padding:9px}
+#onJobBox{display:none;flex-direction:column;gap:5px;background:rgba(30,58,138,.45);border:1.5px solid #60a5fa;border-radius:12px;padding:9px;font-size:12.5px}
+</style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head><body>
 <div id="loader"><h1>قبلتين دريفت</h1><p id="loadText">جاري تجهيز المدينة والمركبات...</p><div id="loadBarWrap"><div id="loadBar"></div></div></div>
 <div id="hud">جاري التحميل...</div>
 <div id="info"></div>
 <div id="topLeftControls">
   <button id="storyBtn">📖 القصة</button>
+  <button id="onlineBtn" class="utilBtn" title="لعب أونلاين مع أخوياك">🌐 أونلاين</button>
   <button id="mapBtn" class="utilBtn" title="فتح الخريطة الكاملة">🗺️ الخريطة</button>
   <button id="muteBtn" class="utilBtn" title="كتم/تشغيل الصوت">🔊</button>
   <button id="qualBtn" class="utilBtn" title="تغيير جودة الرسوميات">جودة: عالية</button>
   <button id="phoneBtn" class="utilBtn" title="فتح الجوال">📱 الجوال</button>
   <button id="unstuckBtn" class="utilBtn" title="فك العلق والرجوع للشارع">🔄</button>
 </div>
-<div id="minimapWrap"><canvas id="minimap" width="124" height="124"></canvas></div><div id="fullMapModal"><div class="fmCard"><div class="fmHead"><b>🗺️ خريطة المدينة المنورة الكاملة</b><button id="fmClose">إغلاق</button></div><canvas id="fullMapCanvas" width="600" height="520"></canvas><div class="fmLegend"><span><i style="background:#ef4444"></i>موقعك</span><span><i style="background:#facc15"></i>هدف المهمة</span><span><i style="background:#3b82f6"></i>مسار الوجهة (GPS)</span><span><i style="background:#f43f5e"></i>قصر كافح</span><span><i style="background:#22c55e"></i>المسجد النبوي</span><span><i style="background:#10b981"></i>مسجد قباء</span><span><i style="background:#a16207"></i>جبل أحد</span><span><i style="background:#14b8a6"></i>مسجد القبلتين</span><span><i style="background:#3b82f6"></i>الشرطة</span><span><i style="background:#ffd766"></i>البنك</span><span><i style="background:#fde047"></i>المعرض</span></div></div></div>
-<div id="storyBar" style="display:none"><div class="ch"><span id="sbCh"></span><span id="sbPath"></span></div><div class="obj" id="sbObj"></div><div class="meta"><span id="sbDist"></span><span id="sbExtra"></span></div><div class="prog"><i id="sbProg"></i></div></div>
+<div id="minimapWrap"><canvas id="minimap" width="124" height="124"></canvas></div><div id="gtaBanner"><div class="gbTitle">MISSION PASSED</div><div class="gbSub" id="gbSub"></div><div class="gbMedal" id="gbMedal"></div><div class="gbChecks" id="gbChecks"></div></div><div id="gtaIntro"><b id="giTitle"></b><small id="giRole"></small></div><div id="onlineModal"><div class="onCard">
+  <div class="onHead"><b>🌐 الأونلاين — العب مع أخوياك</b><button id="onClose" style="background:rgba(255,255,255,.12);padding:5px 11px">إغلاق</button></div>
+  <div id="onStatus">الحالة: غير متصل</div>
+  <div id="onPlayers"></div>
+  <div id="onJobBox"><b id="onJobTitle" style="color:#fef08a">🎯 مهمات الأونلاين (للمتعة والكسب)</b><div id="onJobDesc" style="color:#cbd5e1;font-size:12px">اضغط «بدء مهمة أونلاين» لتنزل لك ولخويك مهمة سريعة وممتعة بدون قصة!</div><div class="onRow"><button id="onJobStart" style="background:#0284c7;border-color:#7dd3fc;flex:1">🚀 بدء مهمة</button><button id="onJobDone" style="display:none;background:#16a34a;border-color:#86efac;flex:1">✅ إنهاء واستلام الفلوس</button></div></div>
+  <div id="onPeerOpts"></div>
+  <div class="onRow"><input id="onName" maxlength="16" placeholder="اسمك داخل المدينة..."><button id="onCreate" style="background:#059669;border-color:#6ee7b7">إنشاء غرفة</button></div>
+  <div id="onCodeBox"><span id="onCodeTxt">----</span><button id="onCopy" style="background:#1e293b;border-color:#6ee7b7;padding:5px 10px">📋 نسخ الكود</button></div>
+  <div class="onRow"><input id="onJoinIn" maxlength="12" placeholder="اكتب كود غرفة خويك..." style="direction:ltr;text-transform:uppercase"><button id="onJoin" style="background:#2563eb;border-color:#93c5fd">انضمام</button></div>
+  <div id="onChatLog"><div style="color:#94a3b8;text-align:center">أنشئ غرفة وأرسل الكود لخويك للعب والشات المباشر</div></div>
+  <div class="onRow"><input id="onChatIn" maxlength="120" placeholder="اكتب رسالة لأخوياك..."><button id="onChatSend" style="background:#7c3aed;border-color:#c4b5fd">إرسال</button></div>
+  <button id="onLeave" style="display:none;background:#991b1b;border-color:#fca5a5">قطع الاتصال</button>
+</div></div><div id="fullMapModal"><div class="fmCard"><div class="fmHead"><b>🗺️ خريطة المدينة المنورة الكاملة</b><button id="fmClose">إغلاق</button></div><canvas id="fullMapCanvas" width="600" height="520"></canvas><div class="fmLegend"><span><i style="background:#ef4444"></i>موقعك</span><span><i style="background:#facc15"></i>هدف المهمة</span><span><i style="background:#3b82f6"></i>مسار الوجهة (GPS)</span><span><i style="background:#f43f5e"></i>قصر كافح</span><span><i style="background:#22c55e"></i>المسجد النبوي</span><span><i style="background:#10b981"></i>مسجد قباء</span><span><i style="background:#a16207"></i>جبل أحد</span><span><i style="background:#14b8a6"></i>مسجد القبلتين</span><span><i style="background:#3b82f6"></i>الشرطة</span><span><i style="background:#ffd766"></i>البنك</span><span><i style="background:#fde047"></i>المعرض</span></div></div></div>
+<div id="storyBar" style="display:none"><div class="ch"><span id="sbCh"></span><span id="sbPath"></span></div><div class="obj" id="sbObj"></div><div class="meta"><span id="sbDist"></span><span id="sbExtra"></span></div><div class="prog"><i id="sbProg"></i></div></div><button id="qHealBtn">💊 علاج</button>
 <svg id="W" viewBox="-60 -60 120 120"><circle r="51" fill="none" stroke="#151515" stroke-width="13"/><circle r="57" fill="none" stroke="#777" stroke-width="1.5"/><path d="M-48 -6Q0 -18 48 -6L46 8Q18 8 10 48L-10 48Q-18 8-46 8Z" fill="#242424"/><circle r="15" fill="#333" stroke="#999"/><rect x="-3" y="-58" width="6" height="13" fill="#e33"/></svg>
 <svg class="p" id="B" viewBox="0 0 80 70"><rect x="3" y="8" width="74" height="54" rx="10" fill="#9a9da1" stroke="#222" stroke-width="5"/><path d="M14 22H66M14 35H66M14 48H66" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
 <svg class="p" id="G" viewBox="0 0 50 110"><rect x="5" y="4" width="40" height="102" rx="12" fill="#b9bcc0" stroke="#222" stroke-width="5"/><path d="M14 20H36M14 36H36M14 52H36M14 68H36M14 84H36" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
-<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross"></div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
+<button id="X">انزل</button><button id="F">إطلاق</button><button id="E">ادخل المحل</button><button id="M">خذ الفلوس</button><button id="SQ">مشهد القصة</button><div id="J"><i></i></div><button id="A">تصويب</button><button id="S">بدّل السلاح</button><button id="I">الشنطة</button><button id="punchBtn">👊 ضرب</button><button id="sprintBtn">🏃 ركض</button><button id="T">الخيارات</button><div id="hBar"><span id="hLbl">رهينة</span><button class="hxExec" id="hExec">💀 إعدام</button><button class="hxNeg" id="hNeg">🤝 تفاوض</button><button class="hxRel" id="hRel">🕊️ إطلاق سراح</button></div><div id="negModal"><div class="negCard"><div class="negHead"><b id="negTitle">🤝 تفاوض مباشر</b><button id="negClose">إغلاق</button></div><div class="negPatWrap"><span id="negPatTxt">الصبر: 100%</span><div class="negPatBar"><i id="negPatFill"></i></div></div><div id="negLog"></div><div id="negChips"></div><div class="negRow"><input id="negIn" type="text" placeholder="اكتب طلباتك بنفسك... (مثال: أبي 2000 ريال وممر آمن)"><button id="negSend">إرسال</button></div></div></div><button id="K">الورشة</button><div id="cross"></div><div id="hitmark">×</div><div id="red"></div><div id="shop"></div>
 <div id="phoneModal"><div class="phFrame"><div class="phNotch"></div><div class="phTop"><span id="phTime">08:00</span><span>📶 5G 🔋 94%</span></div><div class="phScreen" id="phScreen"></div><div class="phBtnRow"><button id="phBack" style="display:none">↩ رجوع</button><button id="phClose">إغلاق الجوال</button></div></div></div>
 <div id="jailBar"><b id="jailTxt">⛓️ مكلبش في زنزانات القصر</b><div id="jailSub" style="font-size:12px;color:#fde68a"></div><div class="jBtns"><button id="jailBail">💸 دفع كفالة (1,000 ريال)</button></div></div>
 <div id="storyModal"><div class="smCard" id="smCard"></div></div>
@@ -745,7 +804,7 @@ function attachHpBar(g){
   grp.add(bg,fg);g.add(grp);g.userData.hbGrp=grp;return {grp,fg};
 }
 
-let me=man(0xf4f4f4,0xd03030,0xf4f4f4);me.visible=false;
+let me=man(0xf4f4f4,0xd03030,0xf4f4f4);me.visible=false;if(me.userData&&me.userData.gun)me.userData.gun.visible=false;
 let foot=false,hp=100,money=200,ammo=30,shopNow=null,cool=0;
 
 const gangs=[
@@ -964,8 +1023,8 @@ if(!trail[o.k]||o.k>=tn){let bd=1e9;for(const n in trail){const d=Math.hypot(tra
 const t=trail[o.k];if(!t)return [q.x,q.z];if(Math.hypot(t[0]-q.x,t[1]-q.z)<2.5)o.k++;return t}
 function sendHome(G){G.hot=false;G.cars.forEach(o=>{o.c.position.set(o.home[0],0,o.home[1]);o.c.rotation.y=o.ry;moveBody(o)});foes.forEach(f=>{if(f.G!==G)return;f.angry=0;f.g.visible=true;f.g.position.set(f.home[0],f.dead?.3:0,f.home[1])})}
 const guns=[{n:'مسدس',mag:12,dmg:1,cd:.25,range:40,len:.4,v:.7},{n:'رشاش',mag:30,dmg:1.2,cd:.1,range:45,len:.85,v:.5},{n:'شوزن',mag:6,dmg:4,cd:.8,range:16,len:.7,v:1},{n:'قناص',mag:5,dmg:9,cd:1.1,range:90,len:1.1,v:1}];
-let gun=0,gunOut=true,armor=0,firing=false;const owned=[0];
-function setGun(i){bfTrack('gunSwitches',1);if(!owned.includes(i))i=owned[0]||0;gun=i;gunOut=true;clip=Math.min(guns[i].mag,ammo);reload=0;const g=me.userData.gun;g.visible=true;g.scale.y=guns[i].len/.45;g.scale.x=g.scale.z=i?1.5:1}
+let gun=0,gunOut=false,armor=0,firing=false;const owned=[];let isSprinting=false;
+function setGun(i){bfTrack('gunSwitches',1);if(!owned.length){gunOut=false;if(me.userData.gun)me.userData.gun.visible=false;clip=0;return}if(!owned.includes(i))i=owned[0];gun=i;gunOut=true;clip=Math.min(guns[i].mag,ammo);reload=0;const g=me.userData.gun;g.visible=true;g.scale.y=guns[i].len/.45;g.scale.x=g.scale.z=i?1.5:1}
 function give(i){if(!owned.includes(i))owned.push(i);ammo+=guns[i].mag*2;setGun(i)}
 let meds=0;
 
@@ -1396,7 +1455,7 @@ function smartBrainReply(raw,ctx){
       ]);
   }
   // التحية والسؤال عن الحال
-  if(/^(السلام|سلام|هلا|مرحبا|اهلا|اهلين|هاي|hi|hello|صباح|مساء|شلونك|كيفك|كيف حالك|وش اخبارك|علومك)/.test(t)){
+  if(/^(السلام|سلام|salam|هلا|hla|مرحبا|اهلا|اهلين|هاي|hi|hello|hey|صباح|مساء|شلونك|shlonk|كيفك|kifak|كيف حالك|وش اخبارك|علومك)/.test(t)){
     return mode==='neg'
       ?'وعليكم السلام… بس الوضع هنا حساس! نزّل توترك وقولي طلبك بهدوء عشان نخلص بسلام.'
       :pickFresh([
@@ -1563,6 +1622,18 @@ function negotiateHostage(){
   if(!hostage)return;
   const h=hostage,isGang=!!h.G;
   $('negTitle').textContent=isGang?'🤝 تفاوض مع '+h.G.n:'🤝 تفاوض مع الشرطة';
+  const chipsN=$('negChips');
+  if(chipsN){
+    chipsN.style.display='flex';
+    const arr=[
+      ['💰 اطلب 2000', 'أبي 2000 ريال', '#a16207'],
+      ['🛣️ ممر آمن', 'ممر آمن', '#0369a1'],
+      ['🛡️ درع وذخيرة', 'أبي درع وذخيرة', '#6d28d9'],
+      ['🕊️ أطلق الرهينة', 'خلاص بفك الرهينة', '#15803d']
+    ];
+    chipsN.innerHTML=arr.map(([lbl,val,bg])=>'<button data-v="'+val+'" style="background:'+bg+'">'+lbl+'</button>').join('');
+    chipsN.querySelectorAll('button').forEach(b=>{b.onclick=()=>aiHandleDemand(b.dataset.v)});
+  }
   if(!negLogArr.length){
     pushNegMsg('ai',isGang
       ?'اسمعني زين… السلاح موجه عليك بس موقفين الرصاص عشان خوينا. اكتب وش طلباتك؟'
@@ -1631,6 +1702,19 @@ function openReverseNegotiation(){
   const isGang=kidnapEvent.by==='gang';
   const who=isGang?(kidnapEvent.gangObj?kidnapEvent.gangObj.n:'عصابة الغرب'):'الشرطة';
   $('negTitle').textContent='🚨 '+who+' ماسكين '+kidnapEvent.allyName;
+  const chips=$('negChips');
+  if(chips){
+    chips.style.display='flex';
+    const arr=[
+      ['✅ موافق', 'موافق', '#15803d'],
+      ['💬 خفّض السعر', 'كم آخرها؟', '#1d4ed8'],
+      ['🎒 مقايضة بعتاد', 'مقايضة بعتاد', '#7e22ce'],
+      ['⚔️ أقتحم', 'أقتحم', '#b91c1c']
+    ];
+    if(isGang)arr.unshift(['🚓 بلّغ الشرطة', 'أبلغ الشرطة', '#0369a1']);
+    chips.innerHTML=arr.map(([lbl,val,bg])=>'<button data-v="'+val+'" style="background:'+bg+'">'+lbl+'</button>').join('');
+    chips.querySelectorAll('button').forEach(b=>{b.onclick=()=>aiHandleReverseNegotiation(b.dataset.v)});
+  }
   renderNegChat();
   $('negModal').style.display='flex';
   setTimeout(()=>{try{$('negIn').focus()}catch(_){}},120);
@@ -2713,7 +2797,8 @@ const story={
   modalOpen:false,
   activeBranch:null,
   branchLog:[],
-  mSnap:null
+  mSnap:null,
+  medals:{gold:0,silver:0,bronze:0}
 };
 
 function saveStory(){
@@ -2722,7 +2807,7 @@ function saveStory(){
       path:story.path,stage:story.stage,cpIdx:story.cpIdx,driftStart:story.driftStart,
       score,log:story.log,ending:story.ending,
       money,ammo,armor,meds,drill,c4,owned,gun,upg,ownedCars,activeCarId,stats,custom,ownedHouses,homeStash,
-      activeBranch:story.activeBranch,branchLog:story.branchLog,mSnap:story.mSnap,butterfly
+      activeBranch:story.activeBranch,branchLog:story.branchLog,mSnap:story.mSnap,medals:story.medals,butterfly
     }));
   }catch(_){}
 }
@@ -3083,7 +3168,7 @@ function showPathSelector(autoOnly){
   if(saved&&saved.path&&saved.stage>=1&&saved.stage<=TOTAL_CH&&autoOnly){
     resetWorldForPathChange();
     story.path=saved.path;story.stage=saved.stage;story.cpIdx=saved.cpIdx||0;
-    story.driftStart=saved.driftStart??0;story.log=saved.log||[];story.ending=saved.ending||null;story.activeBranch=(saved.activeBranch&&saved.activeBranch.ch>=2&&saved.activeBranch.ch<TOTAL_CH)?{ch:saved.activeBranch.ch,endIdx:saved.activeBranch.endIdx||0,endName:saved.activeBranch.endName||'',fromCh:saved.activeBranch.fromCh||saved.activeBranch.ch-1,custom:buildBranchedMission(saved.activeBranch.ch,saved.activeBranch.endIdx||0,saved.activeBranch.fromCh||saved.activeBranch.ch-1,saved.activeBranch.endName||'')}:null;story.branchLog=Array.isArray(saved.branchLog)?saved.branchLog:[];story.mSnap=saved.mSnap||null;if(saved.butterfly&&typeof saved.butterfly==='object')Object.assign(butterfly,saved.butterfly);
+    story.driftStart=saved.driftStart??0;story.log=saved.log||[];story.ending=saved.ending||null;story.activeBranch=(saved.activeBranch&&saved.activeBranch.ch>=2&&saved.activeBranch.ch<TOTAL_CH)?{ch:saved.activeBranch.ch,endIdx:saved.activeBranch.endIdx||0,endName:saved.activeBranch.endName||'',fromCh:saved.activeBranch.fromCh||saved.activeBranch.ch-1,custom:buildBranchedMission(saved.activeBranch.ch,saved.activeBranch.endIdx||0,saved.activeBranch.fromCh||saved.activeBranch.ch-1,saved.activeBranch.endName||'')}:null;story.branchLog=Array.isArray(saved.branchLog)?saved.branchLog:[];story.mSnap=saved.mSnap||null;if(saved.butterfly&&typeof saved.butterfly==='object')Object.assign(butterfly,saved.butterfly);if(saved.medals&&typeof saved.medals==='object')story.medals=Object.assign({gold:0,silver:0,bronze:0},saved.medals);
     score=saved.score??score;
     money=saved.money??money;ammo=saved.ammo??ammo;armor=saved.armor??armor;meds=saved.meds??meds;
     drill=!!saved.drill;c4=saved.c4??c4;
@@ -3219,6 +3304,65 @@ $('mapBtn').onclick=openFullMap;
 $('fmClose').onclick=()=>{$('fullMapModal').style.display='none'};
 $('fullMapModal').addEventListener('click',e=>{if(e.target===$('fullMapModal'))$('fullMapModal').style.display='none'});
 
+
+// =========================================================================
+// أسلوب مهام جراند فايف (GTA V): شارة اكتملت المهمة + ميدالية ذهبية/فضية/برونزية + أهداف فرعية
+// =========================================================================
+function gtaRoleFor(m){
+  if(!m)return '🎮 التنفيذ الميداني';
+  if(m.type==='raid')return '💥 اقتحام وتصفية — العمليات الخاصة (ماثيو)';
+  if(m.type==='bank')return '🏦 الضربة الكبرى — التخطيط (كافح وماثيو)';
+  if(m.branchEndIdx===2||m.branchEndIdx===3)return '🤝 صفقة وتفاوض — ملف سري';
+  return '📋 استطلاع ومواجهة — غرفة القيادة (كافح)';
+}
+function playGtaPassChord(){
+  if(prefs.muted)return;
+  const ctx=ensureAudio();if(!ctx)return;
+  const notes=[523.25,659.25,783.99,1046.5];
+  notes.forEach((f,i)=>{
+    try{
+      const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*0.09;
+      o.type='triangle';o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(.001,t);
+      g.gain.linearRampToValueAtTime(.09,t+.02);
+      g.gain.exponentialRampToValueAtTime(.001,t+.65);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.68);
+    }catch(_){}
+  });
+}
+function computeGtaMedal(snap){
+  const sec=Math.max(1,Math.round((Date.now()-((snap&&snap.t)||Date.now()))/1000));
+  const cSpeed=sec<=75;
+  const cHp=hp>=70;
+  const cClean=!wanted;
+  const score=(cSpeed?1:0)+(cHp?1:0)+(cClean?1:0);
+  const rank=score===3?'gold':score===2?'silver':'bronze';
+  const label=rank==='gold'?'🥇 ميدالية ذهبية (3/3)':rank==='silver'?'🥈 ميدالية فضية (2/3)':'🥉 ميدالية برونزية (1/3)';
+  return {rank,label,sec,cSpeed,cHp,cClean};
+}
+function showGtaPassedBanner(missionTitle,medal,onDone){
+  const b=$('gtaBanner');
+  if(!b){if(onDone)onDone();return}
+  $('gbSub').textContent=missionTitle;
+  $('gbMedal').textContent=medal.label;
+  $('gbMedal').style.borderColor=medal.rank==='gold'?'#facc15':medal.rank==='silver'?'#e2e8f0':'#fb923c';
+  $('gbMedal').style.color=medal.rank==='gold'?'#fef08a':medal.rank==='silver'?'#f8fafc':'#fed7aa';
+  $('gbChecks').innerHTML=
+    '<div>'+(medal.cSpeed?'✅':'❌')+' الوقت السريع (≤ 75 ث) — '+medal.sec+' ث</div>'
+    +'<div>'+(medal.cHp?'✅':'❌')+' النجاة بصحة عالية (≥ 70%) — '+Math.round(hp)+'%</div>'
+    +'<div>'+(medal.cClean?'✅':'❌')+' إنهاء بدون تعميم أمني نشط</div>';
+  b.style.display='flex';
+  playGtaPassChord();
+  setTimeout(()=>{b.style.display='none';if(onDone)onDone()},2250);
+}
+function showGtaMissionIntro(m){
+  const el=$('gtaIntro');if(!el||!m)return;
+  $('giTitle').textContent='«'+m.t+'»';
+  $('giRole').textContent=gtaRoleFor(m);
+  el.style.display='block';
+  setTimeout(()=>{el.style.display='none'},3200);
+}
+
 function advanceChapter(){
   const cur=getCurChapter();if(!cur)return;
   const _ev=evaluateMissionEnding(cur);
@@ -3247,22 +3391,29 @@ function advanceChapter(){
     bank.step=0;bank.t=0;vdoor.visible=true;if(!statics.includes(vdoor.st))statics.push(vdoor.st);
     drill=true;c4=Math.max(c4,1);
   }
+  const _preSnap=story.mSnap;
+  updateStoryUI();
+  const _prevSnap=_preSnap;
+  const _medal=computeGtaMedal(_prevSnap);
+  if(!story.medals)story.medals={gold:0,silver:0,bronze:0};
+  story.medals[_medal.rank]=(story.medals[_medal.rank]||0)+1;
   story.mSnap=captureMissionSnap();
   saveStory();
-  updateStoryUI();
   snd(.42,.25,1350);
-  if(next){
-    note='🔀 نهاية '+_ev.end.id+'/20 ('+_ev.end.n+') → '+next.t;noteT=5;
-    const typeAr=next.type==='puzzle'?'🧩 لغز شيفرة':next.type==='route'?'🚗 مسار ميداني':next.type==='raid'?'💥 مداهمة عصابة':next.type==='bank'?'🏦 خزنة المصير':'💬 مواجهة / تحقيق';
-    showStoryModal({
-      badge:'🔀 نهاية المهمة '+prevCh+' (#'+_ev.end.id+' من 20) • '+_ev.end.tag,
-      title:_ev.end.n,
-      speaker:'السبب: '+_ev.reason,
-      text:_ev.end.msg+'\n\n➡️ المسار المتفرّع الجديد المفتوح لك:\n«'+next.t+'» ('+typeAr+')\n'+next.obj,
-      hint:'كل مهمة لها 20 نهاية مختلفة حسب أفعالك، وكل نهاية توديك لمهمة مختلفة تماماً عن باقي النهايات!',
-      buttons:[{label:'انطلق للمهمة '+next.ch,fn:null}]
-    });
-  }
+  showGtaPassedBanner('المهمة '+prevCh+': '+cur.t,_medal,()=>{
+    if(next){
+      note='🔀 نهاية '+_ev.end.id+'/20 ('+_ev.end.n+') → '+next.t;noteT=5;
+      const typeAr=next.type==='raid'?'💥 مداهمة / اقتحام':next.type==='bank'?'🏦 الضربة الكبرى':'💬 كمين / تحقيق';
+      showStoryModal({
+        badge:_medal.label+' • نهاية المهمة '+prevCh+' (#'+_ev.end.id+'/20) • '+_ev.end.tag,
+        title:_ev.end.n,
+        speaker:gtaRoleFor(next)+' • السبب: '+_ev.reason,
+        text:_ev.end.msg+'\n\n➡️ المهمة الجديدة (أسلوب GTA V):\n«'+next.t+'» ('+typeAr+')\n'+next.obj,
+        hint:'ميدالياتك: 🥇 '+(story.medals.gold||0)+' • 🥈 '+(story.medals.silver||0)+' • 🥉 '+(story.medals.bronze||0),
+        buttons:[{label:'ابدأ المهمة '+next.ch,fn:()=>showGtaMissionIntro(next)}]
+      });
+    }
+  });
 }
 
 function triggerStoryStep(){
@@ -3366,7 +3517,7 @@ function updateStoryUI(){
   if(!story.path||story.stage===0){barEl.style.display='none';beacon.visible=false;return}
   barEl.style.display='block';
   const camp=CAMPAIGNS[story.path];
-  $('sbPath').textContent=camp.label;
+  $('sbPath').textContent=camp.label+' • 🦋 '+(typeof butterfly==='object'?butterfly.lastTag:'محايد');
   if(story.stage>TOTAL_CH){
     $('sbCh').textContent='✓ اكتملت القصة';
     $('sbObj').textContent=story.ending||'يمكنك الآن اللعب الحر أو تجربة المسار الآخر.';
@@ -3381,7 +3532,7 @@ function updateStoryUI(){
   $('sbObj').textContent=cur.obj;
   const pct=Math.round(((cur.ch-1)/TOTAL_CH)*100);
   $('sbProg').style.width=pct+'%';
-  $('sbExtra').textContent=pct+'%';
+  $('sbExtra').textContent='🥇 '+(story.medals&&story.medals.gold||0)+' 🥈 '+(story.medals&&story.medals.silver||0)+' 🥉 '+(story.medals&&story.medals.bronze||0);
   beacon.visible=true;
   if(cur.type==='route'){
     const pt=cur.pts[story.cpIdx]||cur.pts[cur.pts.length-1];
@@ -3964,6 +4115,8 @@ function renderPhoneHome(){
     +'<button class="phApp" id="paAI" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(79,70,229,.58);border-color:#a5b4fc"><span>🧠</span>المساعد الذكي (يفهم أي شي!)</button>'
     +'<button class="phApp" id="paHome" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(161,98,7,.52);border-color:#facc15"><span>🏠</span>تطبيق العقار (شراء البيوت)</button>'
     +'<button class="phApp" id="paKidnap" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(185,28,28,.58);border-color:#fca5a5"><span>🆘</span>بلاغ خطف خويك (تفاوض عكسي)</button>'
+    +'<button class="phApp" id="paBankTx" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(30,64,175,.55);border-color:#93c5fd"><span>🏦</span>تحويل بنكي لخويك (أونلاين)</button>'
+    +'<button class="phApp" id="paOnline" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(6,95,70,.65);border-color:#34d399"><span>🌐</span>أونلاين (غرفة مع أخوياك)</button>'
     +'<button class="phApp" id="paTow" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;background:rgba(15,118,110,.55);border-color:#2dd4bf"><span>🚨</span>طوارئ وسحب السيارة للشارع</button>'
     +'</div>';
   $('paCallK').onclick=()=>renderPhoneCall('kafah');
@@ -3975,6 +4128,8 @@ function renderPhoneHome(){
   $('paAI').onclick=renderPhoneAI;
   $('paHome').onclick=renderPhoneHomes;
   $('paKidnap').onclick=()=>{closePhone();startReverseKidnap(true)};
+  $('paBankTx').onclick=renderPhoneBankTransfer;
+  $('paOnline').onclick=()=>{closePhone();openOnlineModal()};
   $('paTow').onclick=()=>{bfTrack('towUses',1);closePhone();$('unstuckBtn').onclick()};
 }
 function renderPhoneCall(who){
@@ -4072,6 +4227,28 @@ function renderPhoneHomes(){
     note='🏠 وصلت عند '+hm.n+' — ادخل واستخدم الخزنة لتخزين أغراضك!';noteT=4;
   });
 }
+
+function renderPhoneBankTransfer(){
+  $('phBack').style.display='block';
+  const sc=$('phScreen');
+  if(!net.peer||net.peer.destroyed||net.remotes.size===0){
+    sc.innerHTML='<div class="phBox" style="text-align:center"><b>🏦 تحويل بنكي للأونلاين</b><br><small style="color:#94a3b8">ادخل غرفة أونلاين مع خويك عشان تحوّل له فلوس مباشرة من البنك.</small></div>';
+    return;
+  }
+  const opts=Array.from(net.remotes.values()).map(r=>'<option value="'+r.id+'">'+String(r.name).replace(/</g,'&lt;')+'</option>').join('');
+  sc.innerHTML='<div class="phBox"><b>🏦 تحويل بنكي مباشر</b><br><small style="color:#94a3b8">رصيدك الحالي: '+money.toLocaleString()+' ريال</small>'
+    +'<select id="btPeer" style="width:100%;margin-top:6px;padding:7px;border-radius:9px;background:#0f172a;color:#fff;border:1px solid #34d399">'+opts+'</select>'
+    +'<input id="btAmt" type="number" min="1" placeholder="المبلغ بالريال..." style="width:100%;box-sizing:border-box;margin-top:6px;padding:7px;border-radius:9px;background:#0f172a;color:#fff;border:1px solid #34d399">'
+    +'<button id="btSend" style="position:static;width:100%;margin-top:7px;padding:8px;border-radius:10px;background:#059669;border:1px solid #6ee7b7;color:#fff;font-weight:700">إرسال التحويل البنكي</button></div>';
+  $('btSend').onclick=()=>{
+    const pid=$('btPeer').value,amt=Math.floor(+$('btAmt').value||0);
+    if(amt<=0||amt>money){note='تأكد من المبلغ ورصيدك!';noteT=2.5;return}
+    const r=net.remotes.get(pid);
+    sendPeerGift(pid,r?r.name:'خويك',{kind:'cash',amt});
+    renderPhoneBankTransfer();
+  };
+}
+
 function renderPhoneAch(){
   $('phBack').style.display='block';
   const list=[
@@ -4262,4 +4439,486 @@ addEventListener('keydown',e=>{
   else if(e.code==='KeyH')bfTrack('horns',1);
   else if(e.code==='KeyM')bfTrack('heals',1);
 });
+
+const _qh=$('qHealBtn');
+if(_qh){
+  _qh.onclick=()=>{
+    if(meds>0&&hp<100){
+      meds--;hp=Math.min(100,hp+45);lastHp=hp;
+      if(typeof bfTrack==='function')bfTrack('heals',1);
+      snd(.25,.3,980);note='💊 تعالجت (+45% صحة) — المتبقي: '+meds;noteT=2.8;
+    }else if(meds<=0){note='ما معك إسعاف! اشترِ من الصيدلية أو اسحبه من خزنة البيت.';noteT=2.8}
+  };
+  setInterval(()=>{
+    const show=!busy()&&meds>0&&hp<95;
+    _qh.style.display=show?'block':'none';
+    if(show)_qh.textContent='💊 علاج ('+meds+')';
+  },250);
+}
+
+// منع التكبير (Zoom) عند الضغط المزدوج أو القرص في iPhone Safari (البنزين/الفرامل/الدركسون)
+let _lastTapT=0;
+document.addEventListener('touchend',e=>{
+  const t=e.target;
+  if(!t)return;
+  // نسمح بالتمرير والضغط الطبيعي داخل حقول الكتابة والقوائم القابلة للتمرير
+  if(t.closest&&t.closest('input,textarea,#phScreen,#negLog,.smCard,.fmCard,.phCard,#shop'))return;
+  const now=Date.now();
+  if(now-_lastTapT<320){e.preventDefault();}
+  _lastTapT=now;
+},{passive:false});
+document.addEventListener('dblclick',e=>{
+  const t=e.target;
+  if(t&&t.closest&&t.closest('input,textarea'))return;
+  e.preventDefault();
+},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(ev=>{
+  document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+});
+
+// =========================================================================
+// نظام الأونلاين المباشر عبر PeerJS (WebRTC بدون سيرفر خارجي — غرف بكود)
+// =========================================================================
+const ONLINE_NAME_KEY='qiblatain_online_name_v1';
+const ONLINE_PREFIX='qibdrift-';
+const net={
+  peer:null,isHost:false,roomCode:'',myName:'لاعب',
+  conns:new Map(),   // peerId -> DataConnection
+  remotes:new Map(), // peerId -> {name,group,avatar,carMesh,label,targetPos,targetRot,onFoot,color,lastSeen}
+  chat:[],syncTimer:null
+};
+try{net.myName=localStorage.getItem(ONLINE_NAME_KEY)||'لاعب'}catch(_){}
+function makeLabelSprite(txt,col){
+  const c=document.createElement('canvas');c.width=256;c.height=64;
+  const g=c.getContext('2d');
+  g.fillStyle='rgba(15,23,42,.82)';
+  g.beginPath();g.roundRect(14,8,228,48,14);g.fill();
+  g.strokeStyle=col||'#34d399';g.lineWidth=4;g.stroke();
+  g.fillStyle='#fff';g.font='bold 24px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(String(txt||'لاعب').slice(0,14),128,33);
+  const tex=new THREE.CanvasTexture(c);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));
+  sp.scale.set(4.2,1.05,1);sp.position.set(0,3.2,0);
+  return sp;
+}
+function makeRemoteCar(hex){
+  const grp=new THREE.Group();
+  const bodyM=std({color:hex||0x10b981,roughness:.35,metalness:.35});
+  const glassM=std({color:0x0f172a,roughness:.15,metalness:.6});
+  const wheelM=std({color:0x111111,roughness:.9});
+  const base=new THREE.Mesh(new THREE.BoxGeometry(2.05,.72,4.3),bodyM);base.position.y=.62;grp.add(base);
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(1.75,.58,2.2),bodyM);cab.position.set(0,1.22,-.15);grp.add(cab);
+  const win=new THREE.Mesh(new THREE.BoxGeometry(1.8,.42,1.95),glassM);win.position.set(0,1.2,-.15);grp.add(win);
+  [[-1.02,.38,1.35],[1.02,.38,1.35],[-1.02,.38,-1.35],[1.02,.38,-1.35]].forEach(([x,y,z])=>{
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.3,10),wheelM);w.rotation.z=Math.PI/2;w.position.set(x,y,z);grp.add(w);
+  });
+  return grp;
+}
+function ensureRemote(id,info){
+  if(net.remotes.has(id))return net.remotes.get(id);
+  const grp=new THREE.Group();
+  const palette=[0x10b981,0x38bdf8,0xf59e0b,0xf43f5e,0xa855f7];
+  const col=info.carColor||palette[Math.abs(id.split('').reduce((a,c)=>a+c.charCodeAt(0),0))%palette.length];
+  const hex='#'+col.toString(16).padStart(6,'0');
+  const avatar=man(0xf4f4f4,0x1d4ed8,0xf4f4f4);
+  avatar.visible=!!info.onFoot;
+  const carMesh=makeRemoteCar(col);
+  carMesh.visible=!info.onFoot;
+  const label=makeLabelSprite(info.name||'لاعب',hex);
+  grp.add(avatar);grp.add(carMesh);grp.add(label);
+  scene.add(grp);
+  const r={id,name:info.name||'لاعب',group:grp,avatar,carMesh,label,targetPos:new THREE.Vector3(info.x||0,info.y||0,info.z||0),targetRot:info.rotY||0,onFoot:!!info.onFoot,lastSeen:Date.now()};
+  net.remotes.set(id,r);
+  updateOnlineUI();
+  return r;
+}
+function removeRemote(id){
+  const r=net.remotes.get(id);
+  if(r){scene.remove(r.group);net.remotes.delete(id);}
+  net.conns.delete(id);
+  updateOnlineUI();
+}
+function pushOnlineChat(sender,txt,sys){
+  net.chat.push({sender,txt,sys:!!sys});
+  if(net.chat.length>40)net.chat.shift();
+  const log=$('onChatLog');
+  if(log){
+    log.innerHTML=net.chat.map(m=>m.sys
+      ?'<div style="color:#fcd34d;text-align:center;font-size:11.5px">'+String(m.txt).replace(/</g,'&lt;')+'</div>'
+      :'<div style="background:rgba(30,41,59,.9);padding:5px 8px;border-radius:8px"><b style="color:#6ee7b7">'+String(m.sender).replace(/</g,'&lt;')+':</b> '+String(m.txt).replace(/</g,'&lt;')+'</div>'
+    ).join('');
+    log.scrollTop=log.scrollHeight;
+  }
+  if(!sys&&$('onlineModal').style.display!=='flex'&&typeof note==='string'){
+    note='💬 '+sender+': '+txt;noteT=3.5;
+  }
+}
+function updateOnlineUI(){
+  const live=!!net.peer&&!net.peer.destroyed;
+  const btn=$('onlineBtn');
+  if(btn){
+    btn.classList.toggle('live',live);
+    btn.textContent=live?'🌐 أونلاين ('+(net.remotes.size+1)+')':'🌐 أونلاين';
+  }
+  const st=$('onStatus'),pl=$('onPlayers'),cb=$('onCodeBox'),lv=$('onLeave');
+  if(st)st.textContent=live?('متصل • الغرفة: '+net.roomCode+(net.isHost?' (مضيف)':' (ضيف)')):'الحالة: غير متصل';
+  if(pl){
+    const names=[net.myName+' (أنت)',...Array.from(net.remotes.values()).map(r=>r.name)];
+    if(live){
+      const peersHtml=Array.from(net.remotes.values()).map(r=>'<button data-pid="'+r.id+'" data-pname="'+String(r.name).replace(/"/g,'')+'" style="padding:3px 8px;font-size:11px;border-radius:10px;background:rgba(250,204,21,.18);border:1px solid #facc15;color:#fef08a">⚙️ '+String(r.name).replace(/</g,'&lt;')+'</button>').join(' ');
+      pl.innerHTML='اللاعبون ('+names.length+'): '+String(net.myName).replace(/</g,'&lt;')+' (أنت)'+(peersHtml?' • '+peersHtml:'');
+      pl.querySelectorAll('button[data-pid]').forEach(b=>{b.onclick=()=>openPeerOptions(b.dataset.pid,b.dataset.pname)});
+    }else{pl.textContent=''}
+    renderOnlineJobUI();
+  }
+  if(cb)cb.style.display=live&&net.roomCode?'flex':'none';
+  if($('onCodeTxt'))$('onCodeTxt').textContent=net.roomCode||'----';
+  if(lv)lv.style.display=live?'block':'none';
+}
+function broadcastNet(msg){
+  for(const c of net.conns.values()){
+    try{if(c.open)c.send(msg)}catch(_){}
+  }
+}
+function bindConn(conn){
+  conn.on('open',()=>{
+    net.conns.set(conn.peer,conn);
+    conn.send({t:'hello',name:net.myName});
+    pushOnlineChat('','✅ انضم لاعب جديد للغرفة!',true);
+    updateOnlineUI();
+  });
+  conn.on('data',data=>{
+    if(!data||typeof data!=='object')return;
+    if(data.t==='hello'){
+      const r=ensureRemote(conn.peer,{name:data.name,x:0,y:0,z:0,onFoot:false});
+      r.name=String(data.name||'لاعب').slice(0,16);
+      updateOnlineUI();
+    }else if(data.t==='state'){
+      const r=ensureRemote(conn.peer,data);
+      r.targetPos.set(data.x||0,data.y||0,data.z||0);
+      r.targetRot=data.rotY||0;
+      r.onFoot=!!data.onFoot;
+      r.avatar.visible=r.onFoot;
+      r.carMesh.visible=!r.onFoot;
+      r.lastSeen=Date.now();
+      // إذا كنت المضيف، أعد بث حركة الضيوف للبقية
+      if(net.isHost){
+        for(const [pid,c] of net.conns.entries()){
+          if(pid!==conn.peer&&c.open){try{c.send({...data,from:conn.peer})}catch(_){}}
+        }
+      }
+    }else if(data.t==='jobStart'&&data.job){
+      activeOnlineJob=data.job;renderOnlineJobUI();
+      pushOnlineChat('','🚀 مهمة أونلاين جديدة: «'+data.job.t+'» (+'+data.job.pay.toLocaleString()+' ريال)!',true);
+      note='🚀 مهمة أونلاين: '+data.job.t;noteT=4;
+    }else if(data.t==='jobDone'&&data.job){
+      money+=data.job.pay;if(gameMode==='online')saveOnlineProfile();
+      activeOnlineJob=null;renderOnlineJobUI();
+      pushOnlineChat('','✅ اكتملت المهمة واستلمت +'+data.job.pay.toLocaleString()+' ريال!',true);
+      note='💰 +'+data.job.pay.toLocaleString()+' ريال من مهمة الأونلاين!';noteT=4;
+    }else if(data.t==='gift'){
+      receivePeerGift(data.from||'صديق',data.gift);
+    }else if(data.t==='chat'){
+      pushOnlineChat(data.name||'لاعب',data.txt||'',false);
+      if(net.isHost){
+        for(const [pid,c] of net.conns.entries()){
+          if(pid!==conn.peer&&c.open){try{c.send(data)}catch(_){}}
+        }
+      }
+    }
+  });
+  conn.on('close',()=>{
+    const r=net.remotes.get(conn.peer);
+    if(r)pushOnlineChat('','👋 غادر '+r.name+' الغرفة',true);
+    removeRemote(conn.peer);
+  });
+  conn.on('error',()=>removeRemote(conn.peer));
+}
+function startNetSyncLoop(){
+  if(net.syncTimer)clearInterval(net.syncTimer);
+  net.syncTimer=setInterval(()=>{
+    if(!net.peer||net.peer.destroyed||net.conns.size===0)return;
+    const obj=foot?me:car;
+    if(!obj||!obj.position)return;
+    const euler=new THREE.Euler().setFromQuaternion(obj.quaternion,'YXZ');
+    const carCol=(typeof paint!=='undefined'&&paint&&paint.color)?paint.color.getHex():0x10b981;
+    broadcastNet({
+      t:'state',name:net.myName,
+      x:+obj.position.x.toFixed(2),y:+obj.position.y.toFixed(2),z:+obj.position.z.toFixed(2),
+      rotY:+euler.y.toFixed(3),onFoot:!!foot,carColor:carCol
+    });
+  },90);
+}
+function disconnectOnline(){
+  if(net.syncTimer){clearInterval(net.syncTimer);net.syncTimer=null;}
+  for(const id of Array.from(net.remotes.keys()))removeRemote(id);
+  for(const c of net.conns.values()){try{c.close()}catch(_){}}
+  net.conns.clear();
+  if(net.peer){try{net.peer.destroy()}catch(_){}net.peer=null;}
+  net.isHost=false;net.roomCode='';activeOnlineJob=null;switchGameMode('story');
+  pushOnlineChat('','تم قطع الاتصال والعودة لطور القصة بأغراضه المنفصلة.',true);
+  updateOnlineUI();
+}
+function readOnlineName(){
+  const v=(($('onName')&&$('onName').value)||'').trim();
+  if(v){net.myName=v.slice(0,16);try{localStorage.setItem(ONLINE_NAME_KEY,net.myName)}catch(_){}}
+}
+function createOnlineRoom(){switchGameMode('online');
+  if(typeof Peer==='undefined'){pushOnlineChat('','⚠️ تعذّر تحميل خدمة الأونلاين (تأكد من الاتصال بالإنترنت).',true);return}
+  readOnlineName();disconnectOnline();
+  const code=String(Math.floor(1000+Math.random()*8999));
+  net.roomCode=code;net.isHost=true;
+  if($('onStatus'))$('onStatus').textContent='جاري إنشاء الغرفة...';
+  const p=new Peer(ONLINE_PREFIX+code);
+  net.peer=p;
+  p.on('open',()=>{
+    pushOnlineChat('','✅ الغرفة جاهزة! أرسل الكود '+code+' لخويك للدخول.',true);
+    startNetSyncLoop();updateOnlineUI();
+  });
+  p.on('connection',c=>bindConn(c));
+  p.on('error',err=>{
+    pushOnlineChat('','⚠️ خطأ اتصال: '+(err&&err.type||'غير معروف'),true);
+    updateOnlineUI();
+  });
+}
+function joinOnlineRoom(){switchGameMode('online');
+  if(typeof Peer==='undefined'){pushOnlineChat('','⚠️ تعذّر تحميل خدمة الأونلاين (تأكد من الاتصال بالإنترنت).',true);return}
+  const raw=(($('onJoinIn')&&$('onJoinIn').value)||'').trim().replace(/\s+/g,'').toUpperCase();
+  if(!raw){pushOnlineChat('','اكتب كود الغرفة أولاً.',true);return}
+  readOnlineName();disconnectOnline();
+  net.roomCode=raw;net.isHost=false;
+  if($('onStatus'))$('onStatus').textContent='جاري الاتصال بالغرفة '+raw+'...';
+  const p=new Peer();
+  net.peer=p;
+  p.on('open',()=>{
+    const conn=p.connect(ONLINE_PREFIX+raw,{reliable:false});
+    bindConn(conn);
+    startNetSyncLoop();updateOnlineUI();
+  });
+  p.on('error',err=>{
+    pushOnlineChat('','⚠️ ما قدرنا نوصل للغرفة '+raw+' — تأكد من الكود والإنترنت.',true);
+    updateOnlineUI();
+  });
+}
+function openOnlineModal(){
+  if($('onName'))$('onName').value=net.myName;
+  updateOnlineUI();
+  $('onlineModal').style.display='flex';
+}
+$('onlineBtn').onclick=openOnlineModal;
+$('onClose').onclick=()=>{$('onlineModal').style.display='none'};
+$('onlineModal').addEventListener('click',e=>{if(e.target===$('onlineModal'))$('onlineModal').style.display='none'});
+$('onCreate').onclick=createOnlineRoom;
+$('onJoin').onclick=joinOnlineRoom;
+$('onLeave').onclick=disconnectOnline;
+if($('onJobStart'))$('onJobStart').onclick=startOnlineJob;
+if($('onJobDone'))$('onJobDone').onclick=completeOnlineJob;
+$('onCopy').onclick=()=>{
+  try{navigator.clipboard.writeText(net.roomCode);note='📋 تم نسخ كود الغرفة: '+net.roomCode;noteT=3}
+  catch(_){note='كود الغرفة: '+net.roomCode;noteT=4}
+};
+const _sendOnlineChat=()=>{
+  const inp=$('onChatIn');const txt=(inp?inp.value:'').trim();if(!txt)return;
+  inp.value='';
+  if(net.conns.size===0){pushOnlineChat('','لا يوجد لاعبين متصلين حالياً.',true);return}
+  pushOnlineChat(net.myName,txt,false);
+  broadcastNet({t:'chat',name:net.myName,txt});
+};
+$('onChatSend').onclick=_sendOnlineChat;
+$('onChatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')_sendOnlineChat()});
+$('onJoinIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')joinOnlineRoom()});
+$('onName').addEventListener('keydown',e=>{e.stopPropagation()});
+// تنعيم حركة اللاعبين المتصلين 60 فريم
+setInterval(()=>{
+  for(const r of net.remotes.values()){
+    r.group.position.lerp(r.targetPos,0.22);
+    r.group.rotation.y+=(r.targetRot-r.group.rotation.y)*0.22;
+  }
+},16);
+
+// =========================================================================
+// فصل كامل بين طور القصة وطور الأونلاين + مهام أونلاين للمتعة + تحويل بنكي + إعطاء كاش وأغراض + زر الضرب والركض
+// =========================================================================
+const ONLINE_SAVE_KEY='qiblatain_online_v1';
+let gameMode='story';
+function snapshotInventory(){
+  return {
+    money,ammo,armor,meds,drill,c4,owned:[...owned],gun,gunOut,
+    ownedCars:[...ownedCars],activeCarId,
+    ownedHouses:Array.isArray(ownedHouses)?[...ownedHouses]:[],
+    homeStash:JSON.parse(JSON.stringify(homeStash||{money:0,c4:0,drill:false,meds:0,weapons:[]}))
+  };
+}
+function applyInventory(inv){
+  money=inv.money??500;ammo=inv.ammo??0;armor=inv.armor??0;meds=inv.meds??1;
+  drill=!!inv.drill;c4=inv.c4??0;
+  owned.length=0;if(Array.isArray(inv.owned))inv.owned.forEach(w=>owned.push(w));
+  gun=inv.gun??0;gunOut=!!inv.gunOut&&owned.length>0;
+  if(gunOut)setGun(gun);else if(me&&me.userData&&me.userData.gun)me.userData.gun.visible=false;
+  if(Array.isArray(inv.ownedCars)&&inv.ownedCars.length){ownedCars.length=0;inv.ownedCars.forEach(c=>ownedCars.push(c));activeCarId=inv.activeCarId??0;applyCarStats(activeCarId)}
+  if(Array.isArray(inv.ownedHouses)){ownedHouses.length=0;inv.ownedHouses.forEach(h=>ownedHouses.push(h))}
+  if(inv.homeStash&&typeof inv.homeStash==='object'){Object.assign(homeStash,inv.homeStash)}
+}
+function saveOnlineProfile(){
+  try{localStorage.setItem(ONLINE_SAVE_KEY,JSON.stringify(snapshotInventory()))}catch(_){}
+}
+function loadOnlineProfile(){
+  try{
+    const raw=localStorage.getItem(ONLINE_SAVE_KEY);
+    if(raw)return JSON.parse(raw);
+  }catch(_){}
+  // بداية جديدة تماماً في الأونلاين: بدون أي سلاح و500 ريال فقط (منفصلة كلياً عن القصة!)
+  return {money:500,ammo:0,armor:0,meds:1,drill:false,c4:0,owned:[],gun:0,gunOut:false,ownedCars:[0],activeCarId:0,ownedHouses:[],homeStash:{money:0,c4:0,drill:false,meds:0,weapons:[]}};
+}
+function switchGameMode(toMode){
+  if(gameMode===toMode)return;
+  if(gameMode==='story'){
+    saveStory();
+    gameMode='online';
+    applyInventory(loadOnlineProfile());
+    note='🌐 دخلت طور الأونلاين — أغراضك وحسابك منفصلين تماماً عن القصة!';noteT=4;
+  }else{
+    saveOnlineProfile();
+    gameMode='story';
+    const sv=loadStory();
+    if(sv)applyInventory(sv);
+    note='📖 رجعت لطور القصة — أغراض القصة محفوظة لحالها!';noteT=4;
+  }
+}
+setInterval(()=>{if(gameMode==='online')saveOnlineProfile()},5000);
+
+const ONLINE_JOBS=[
+  {id:1,t:'توصيلة حقيبة VIP سريعة',d:'تسابق أنت وخويك لتسليم الحقيبة عند الدائري الشمالي.',pay:1800},
+  {id:2,t:'مداهمة مخزن تهريب',d:'تعاونوا على كسر مخزن المهربين ومصادرة الكاش.',pay:2600},
+  {id:3,t:'حماية شحنة ذهب',d:'أمّنوا خط الشحنة من الكمائن واستلموا المكافأة.',pay:3200},
+  {id:4,t:'استرداد سيارة فاخرة',d:'اسحبوا السيارة المطلوبة قبل الفجر وبيعوها بالمعرض.',pay:2200},
+  {id:5,t:'صفقة السوق السوداء',d:'احموا موقع التبادل مع المشتري السري وخذوا أرباحكم.',pay:4000}
+];
+let activeOnlineJob=null;
+function renderOnlineJobUI(){
+  const box=$('onJobBox'),tit=$('onJobTitle'),dsc=$('onJobDesc'),st=$('onJobStart'),dn=$('onJobDone');
+  if(!box)return;
+  const live=!!net.peer&&!net.peer.destroyed;
+  box.style.display=live?'flex':'none';
+  if(activeOnlineJob){
+    tit.textContent='🔥 '+activeOnlineJob.t+' (+'+activeOnlineJob.pay.toLocaleString()+' ريال)';
+    dsc.textContent=activeOnlineJob.d;
+    st.textContent='🔄 تغيير المهمة';
+    dn.style.display='block';
+  }else{
+    tit.textContent='🎯 مهمات الأونلاين (للمتعة والكسب)';
+    dsc.textContent='مهام سريعة وممتعة منفصلة عن القصة — كل واحد في الغرفة يأخذ نفس المهمة والفلوس!';
+    st.textContent='🚀 بدء مهمة';
+    dn.style.display='none';
+  }
+}
+function startOnlineJob(){
+  const j=ONLINE_JOBS[Math.floor(Math.random()*ONLINE_JOBS.length)];
+  activeOnlineJob=j;
+  broadcastNet({t:'jobStart',job:j});
+  pushOnlineChat('','🚀 مهمة أونلاين جديدة: «'+j.t+'» — المكافأة '+j.pay.toLocaleString()+' ريال!',true);
+  note='🚀 مهمة أونلاين: '+j.t+' (+'+j.pay.toLocaleString()+' ريال)';noteT=4.5;
+  renderOnlineJobUI();
+}
+function completeOnlineJob(){
+  if(!activeOnlineJob)return;
+  const j=activeOnlineJob;
+  money+=j.pay;
+  if(gameMode==='online')saveOnlineProfile();
+  broadcastNet({t:'jobDone',job:j});
+  pushOnlineChat('','✅ اكتملت «'+j.t+'»! كل لاعب استلم +'+j.pay.toLocaleString()+' ريال!',true);
+  note='💰 اكتملت مهمة الأونلاين! +'+j.pay.toLocaleString()+' ريال';noteT=4.5;snd(.35,.32,1180);
+  activeOnlineJob=null;
+  renderOnlineJobUI();
+}
+
+function openPeerOptions(peerId,peerName){
+  const box=$('onPeerOpts');if(!box)return;
+  const conn=net.conns.get(peerId);
+  if(!conn||!conn.open){box.style.display='none';return}
+  box.style.display='flex';
+  const btns=[];
+  btns.push(['💸 أعطه 500 كاش',()=>{sendPeerGift(peerId,peerName,{kind:'cash',amt:500})}]);
+  btns.push(['💰 أعطه 1000 كاش',()=>{sendPeerGift(peerId,peerName,{kind:'cash',amt:1000})}]);
+  if(meds>0)btns.push(['💊 أعطه إسعاف ('+meds+')',()=>{sendPeerGift(peerId,peerName,{kind:'med',amt:1})}]);
+  if(ammo>=20)btns.push(['🔫 أعطه 20 طلقة ('+ammo+')',()=>{sendPeerGift(peerId,peerName,{kind:'ammo',amt:20})}]);
+  if(c4>0)btns.push(['💣 أعطه سيفور ('+c4+')',()=>{sendPeerGift(peerId,peerName,{kind:'c4',amt:1})}]);
+  if(drill)btns.push(['🔧 أعطه دريل',()=>{sendPeerGift(peerId,peerName,{kind:'drill',amt:1})}]);
+  owned.forEach(wi=>{
+    const wn=(guns[wi]&&guns[wi].n)||('سلاح '+wi);
+    btns.push(['🎁 أعطه '+wn,()=>{sendPeerGift(peerId,peerName,{kind:'weapon',wi})}]);
+  });
+  box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fde047;font-size:12.5px">⚙️ خيارات '+String(peerName).replace(/</g,'&lt;')+'</b><button id="poClose" style="padding:2px 8px;font-size:11px;background:rgba(255,255,255,.12)">✕</button></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:5px">'+btns.map(([l],i)=>'<button data-i="'+i+'" style="padding:5px 9px;font-size:11.5px;background:#1e293b;border-color:#facc15">'+l+'</button>').join('')+'</div>';
+  $('poClose').onclick=()=>{box.style.display='none'};
+  box.querySelectorAll('button[data-i]').forEach(b=>{b.onclick=()=>{btns[+b.dataset.i][1]();openPeerOptions(peerId,peerName)}});
+}
+function sendPeerGift(peerId,peerName,gift){
+  const conn=net.conns.get(peerId);if(!conn||!conn.open)return;
+  if(gift.kind==='cash'){
+    if(money<gift.amt){note='رصيدك ما يكفي!';noteT=2.5;return}
+    money-=gift.amt;
+    conn.send({t:'gift',from:net.myName,gift});
+    pushOnlineChat('','💸 أعطيت '+peerName+' '+gift.amt.toLocaleString()+' ريال كاش!',true);
+  }else if(gift.kind==='med'&&meds>0){
+    meds--;conn.send({t:'gift',from:net.myName,gift});
+    pushOnlineChat('','💊 أعطيت '+peerName+' حقيبة إسعاف!',true);
+  }else if(gift.kind==='ammo'&&ammo>=gift.amt){
+    ammo-=gift.amt;conn.send({t:'gift',from:net.myName,gift});
+    pushOnlineChat('','🔫 أعطيت '+peerName+' '+gift.amt+' طلقة!',true);
+  }else if(gift.kind==='c4'&&c4>0){
+    c4--;conn.send({t:'gift',from:net.myName,gift});
+    pushOnlineChat('','💣 أعطيت '+peerName+' سيفور C4!',true);
+  }else if(gift.kind==='drill'&&drill){
+    drill=false;conn.send({t:'gift',from:net.myName,gift});
+    pushOnlineChat('','🔧 أعطيت '+peerName+' الدريل!',true);
+  }else if(gift.kind==='weapon'&&owned.includes(gift.wi)){
+    const idx=owned.indexOf(gift.wi);owned.splice(idx,1);
+    if(gun===gift.wi){if(owned.length)setGun(owned[0]);else{gunOut=false;if(me.userData&&me.userData.gun)me.userData.gun.visible=false}}
+    conn.send({t:'gift',from:net.myName,gift});
+    pushOnlineChat('','🎁 أعطيت '+peerName+' '+((guns[gift.wi]&&guns[gift.wi].n)||'سلاح')+'!',true);
+  }
+  if(gameMode==='online')saveOnlineProfile();
+  snd(.28,.28,1100);
+}
+function receivePeerGift(from,gift){
+  if(!gift)return;
+  if(gift.kind==='cash'){money+=gift.amt;note='💸 استلمت '+gift.amt.toLocaleString()+' ريال من '+from;pushOnlineChat('','💸 استلمت '+gift.amt.toLocaleString()+' ريال من '+from+'!',true)}
+  else if(gift.kind==='med'){meds+=gift.amt;note='💊 استلمت إسعاف من '+from;pushOnlineChat('','💊 استلمت إسعاف من '+from+'!',true)}
+  else if(gift.kind==='ammo'){ammo+=gift.amt;note='🔫 استلمت '+gift.amt+' طلقة من '+from;pushOnlineChat('','🔫 استلمت '+gift.amt+' طلقة من '+from+'!',true)}
+  else if(gift.kind==='c4'){c4+=gift.amt;note='💣 استلمت سيفور من '+from;pushOnlineChat('','💣 استلمت سيفور C4 من '+from+'!',true)}
+  else if(gift.kind==='drill'){drill=true;note='🔧 استلمت دريل من '+from;pushOnlineChat('','🔧 استلمت الدريل من '+from+'!',true)}
+  else if(gift.kind==='weapon'){give(gift.wi);note='🎁 استلمت سلاح من '+from;pushOnlineChat('','🎁 استلمت '+((guns[gift.wi]&&guns[gift.wi].n)||'سلاح')+' من '+from+'!',true)}
+  if(gameMode==='online')saveOnlineProfile();
+  noteT=4;snd(.32,.3,1250);
+}
+
+function doOnFootPunch(){
+  if(!foot||busy())return;
+  bfTrack('punches',1);stats.punches++;
+  snd(.18,.22,190);camShake=Math.max(camShake,.18);
+  let hit=false;
+  for(const f of foes){
+    if(f.dead)continue;
+    if(f.g.position.distanceTo(me.position)<3.2){
+      f.hp=(f.hp||100)-35;f.angry=true;hit=true;
+      if(f.hp<=0){f.dead=true;f.g.rotation.x=-Math.PI/2;f.g.position.y=.25;stats.kills++;money+=80;}
+    }
+  }
+  note=hit?'👊 ضربة قوية!':'👊 ضربة بالهواء';noteT=1.4;
+}
+const _pb=$('punchBtn'),_sb=$('sprintBtn');
+if(_pb){_pb.onclick=doOnFootPunch;_pb.addEventListener('touchstart',e=>{e.preventDefault();doOnFootPunch()},{passive:false})}
+if(_sb){
+  const spOn=()=>{isSprinting=true;_sb.style.background='rgba(2,132,199,.98)';_sb.style.boxShadow='0 0 14px rgba(125,211,252,.85)'};
+  const spOff=()=>{isSprinting=false;_sb.style.background='rgba(3,105,161,.88)';_sb.style.boxShadow='none'};
+  _sb.addEventListener('touchstart',e=>{e.preventDefault();spOn()},{passive:false});
+  _sb.addEventListener('touchend',e=>{e.preventDefault();spOff()},{passive:false});
+  _sb.addEventListener('mousedown',spOn);addEventListener('mouseup',spOff);
+}
+setInterval(()=>{
+  const show=foot&&!busy();
+  if(_pb)_pb.style.display=show?'block':'none';
+  if(_sb)_sb.style.display=show?'block':'none';
+},180);
 </script></body></html>
