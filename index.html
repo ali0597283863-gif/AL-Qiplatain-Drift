@@ -4462,7 +4462,7 @@ document.addEventListener('touchend',e=>{
   const t=e.target;
   if(!t)return;
   // نسمح بالتمرير والضغط الطبيعي داخل حقول الكتابة والقوائم القابلة للتمرير
-  if(t.closest&&t.closest('input,textarea,#phScreen,#negLog,.smCard,.fmCard,.phCard,#shop'))return;
+  if(t.closest&&t.closest('input,textarea,#phScreen,#negLog,.smCard,.fmCard,.phCard,#shop,.onCard,#onlineModal'))return;
   const now=Date.now();
   if(now-_lastTapT<320){e.preventDefault();}
   _lastTapT=now;
@@ -4663,44 +4663,94 @@ function readOnlineName(){
   const v=(($('onName')&&$('onName').value)||'').trim();
   if(v){net.myName=v.slice(0,16);try{localStorage.setItem(ONLINE_NAME_KEY,net.myName)}catch(_){}}
 }
+function ensurePeerLib(cb){
+  if(typeof Peer!=='undefined'){cb(true);return}
+  pushOnlineChat('','⏳ جاري تحميل خدمة الأونلاين...',true);
+  if($('onStatus'))$('onStatus').textContent='جاري تحميل خدمة الأونلاين...';
+  const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  sc.onload=()=>cb(typeof Peer!=='undefined');
+  sc.onerror=()=>{
+    const sc2=document.createElement('script');
+    sc2.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    sc2.onload=()=>cb(typeof Peer!=='undefined');
+    sc2.onerror=()=>cb(false);
+    document.head.appendChild(sc2);
+  };
+  document.head.appendChild(sc);
+}
 function createOnlineRoom(){
-  if(typeof Peer==='undefined'){pushOnlineChat('','⚠️ تعذّر تحميل خدمة الأونلاين — حدّث الصفحة وتأكد من الإنترنت.',true);return}
-  readOnlineName();disconnectOnline(true);switchGameMode('online');
-  const code=String(Math.floor(1000+Math.random()*8999));
-  net.roomCode=code;net.isHost=true;
-  if($('onCodeBox'))$('onCodeBox').style.display='flex';
-  if($('onCodeTxt'))$('onCodeTxt').textContent=code;
-  if($('onStatus'))$('onStatus').textContent='جاري تجهيز الغرفة '+code+'...';
-  const p=new Peer(ONLINE_PREFIX+code,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
-  net.peer=p;
-  p.on('open',()=>{
-    pushOnlineChat('','✅ الغرفة جاهزة! أرسل الكود '+code+' لخويك للدخول.',true);
-    startNetSyncLoop();updateOnlineUI();
-  });
-  p.on('connection',c=>bindConn(c));
-  p.on('error',err=>{
-    pushOnlineChat('','⚠️ خطأ اتصال: '+(err&&err.type||'غير معروف'),true);
-    updateOnlineUI();
-  });
+  try{
+    readOnlineName();
+    disconnectOnline(true);
+    const code=String(Math.floor(1000+Math.random()*8999));
+    net.roomCode=code;net.isHost=true;
+    if($('onCodeBox'))$('onCodeBox').style.display='flex';
+    if($('onCodeTxt'))$('onCodeTxt').textContent=code;
+    if($('onStatus'))$('onStatus').textContent='جاري تجهيز الغرفة '+code+'...';
+    switchGameMode('online');
+    ensurePeerLib(ok=>{
+      if(!ok){
+        pushOnlineChat('','⚠️ تعذّر تحميل مكتبة الأونلاين (PeerJS) — تأكد من الإنترنت أو جرّب تحديث الصفحة.',true);
+        if($('onStatus'))$('onStatus').textContent='فشل تحميل الأونلاين';
+        return;
+      }
+      try{
+        const p=new Peer(ONLINE_PREFIX+code,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+        net.peer=p;
+        p.on('open',()=>{
+          pushOnlineChat('','✅ الغرفة جاهزة! أرسل الكود '+code+' لخويك للدخول.',true);
+          startNetSyncLoop();updateOnlineUI();
+        });
+        p.on('connection',c=>bindConn(c));
+        p.on('error',err=>{
+          pushOnlineChat('','⚠️ خطأ اتصال: '+(err&&err.type||'غير معروف'),true);
+          if($('onStatus'))$('onStatus').textContent='خطأ: '+(err&&err.type||'غير معروف');
+          updateOnlineUI();
+        });
+      }catch(e){
+        pushOnlineChat('','⚠️ خطأ إنشاء الغرفة: '+(e&&e.message||e),true);
+      }
+    });
+  }catch(e){
+    pushOnlineChat('','⚠️ خطأ غير متوقع: '+(e&&e.message||e),true);
+  }
 }
 function joinOnlineRoom(){
-  if(typeof Peer==='undefined'){pushOnlineChat('','⚠️ تعذّر تحميل خدمة الأونلاين — حدّث الصفحة وتأكد من الإنترنت.',true);return}
-  const raw=(($('onJoinIn')&&$('onJoinIn').value)||'').trim().replace(/\s+/g,'').toUpperCase();
-  if(!raw){pushOnlineChat('','اكتب كود الغرفة أولاً.',true);return}
-  readOnlineName();disconnectOnline(true);switchGameMode('online');
-  net.roomCode=raw;net.isHost=false;
-  if($('onStatus'))$('onStatus').textContent='جاري الاتصال بالغرفة '+raw+'...';
-  const p=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun1.l.google.com:19302'}]}});
-  net.peer=p;
-  p.on('open',()=>{
-    const conn=p.connect(ONLINE_PREFIX+raw,{reliable:false});
-    bindConn(conn);
-    startNetSyncLoop();updateOnlineUI();
-  });
-  p.on('error',err=>{
-    pushOnlineChat('','⚠️ ما قدرنا نوصل للغرفة '+raw+' — تأكد من الكود والإنترنت.',true);
-    updateOnlineUI();
-  });
+  try{
+    const raw=(($('onJoinIn')&&$('onJoinIn').value)||'').trim().replace(/\s+/g,'').toUpperCase();
+    if(!raw){pushOnlineChat('','اكتب كود الغرفة أولاً ثم اضغط انضمام.',true);return}
+    readOnlineName();
+    disconnectOnline(true);
+    net.roomCode=raw;net.isHost=false;
+    if($('onStatus'))$('onStatus').textContent='جاري الاتصال بالغرفة '+raw+'...';
+    switchGameMode('online');
+    ensurePeerLib(ok=>{
+      if(!ok){
+        pushOnlineChat('','⚠️ تعذّر تحميل مكتبة الأونلاين (PeerJS) — تأكد من الإنترنت.',true);
+        if($('onStatus'))$('onStatus').textContent='فشل تحميل الأونلاين';
+        return;
+      }
+      try{
+        const p=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+        net.peer=p;
+        p.on('open',()=>{
+          const conn=p.connect(ONLINE_PREFIX+raw,{reliable:false});
+          bindConn(conn);
+          startNetSyncLoop();updateOnlineUI();
+        });
+        p.on('error',err=>{
+          pushOnlineChat('','⚠️ ما قدرنا نوصل للغرفة '+raw+' — تأكد من الكود والإنترنت.',true);
+          if($('onStatus'))$('onStatus').textContent='تعذّر الاتصال بالغرفة '+raw;
+          updateOnlineUI();
+        });
+      }catch(e){
+        pushOnlineChat('','⚠️ خطأ الانضمام: '+(e&&e.message||e),true);
+      }
+    });
+  }catch(e){
+    pushOnlineChat('','⚠️ خطأ غير متوقع: '+(e&&e.message||e),true);
+  }
 }
 function openOnlineModal(){
   if($('onName'))$('onName').value=net.myName;
@@ -4752,14 +4802,17 @@ function snapshotInventory(){
   };
 }
 function applyInventory(inv){
-  money=inv.money??500;ammo=inv.ammo??0;armor=inv.armor??0;meds=inv.meds??1;
-  drill=!!inv.drill;c4=inv.c4??0;
-  owned.length=0;if(Array.isArray(inv.owned))inv.owned.forEach(w=>owned.push(w));
-  gun=inv.gun??0;gunOut=!!inv.gunOut&&owned.length>0;
-  if(gunOut)setGun(gun);else if(me&&me.userData&&me.userData.gun)me.userData.gun.visible=false;
-  if(Array.isArray(inv.ownedCars)&&inv.ownedCars.length){ownedCars.length=0;inv.ownedCars.forEach(c=>ownedCars.push(c));activeCarId=inv.activeCarId??0;applyCarStats(activeCarId)}
-  if(Array.isArray(inv.ownedHouses)){ownedHouses.length=0;inv.ownedHouses.forEach(h=>ownedHouses.push(h))}
-  if(inv.homeStash&&typeof inv.homeStash==='object'){Object.assign(homeStash,inv.homeStash)}
+  if(!inv||typeof inv!=='object')return;
+  try{
+    money=inv.money??500;ammo=inv.ammo??0;armor=inv.armor??0;meds=inv.meds??1;
+    drill=!!inv.drill;c4=inv.c4??0;
+    owned.length=0;if(Array.isArray(inv.owned))inv.owned.forEach(w=>owned.push(w));
+    gun=inv.gun??0;gunOut=!!inv.gunOut&&owned.length>0;
+    if(gunOut)setGun(gun);else if(typeof me!=='undefined'&&me&&me.userData&&me.userData.gun)me.userData.gun.visible=false;
+    if(Array.isArray(inv.ownedCars)&&inv.ownedCars.length){ownedCars.length=0;inv.ownedCars.forEach(c=>ownedCars.push(c));activeCarId=inv.activeCarId??0;if(typeof applyCarStats==='function')applyCarStats(activeCarId)}
+    if(typeof ownedHouses!=='undefined'&&Array.isArray(inv.ownedHouses)){ownedHouses.length=0;inv.ownedHouses.forEach(h=>ownedHouses.push(h))}
+    if(typeof homeStash!=='undefined'&&inv.homeStash&&typeof inv.homeStash==='object'){Object.assign(homeStash,inv.homeStash)}
+  }catch(e){pushOnlineChat('','⚠️ تنبيه نقل الأغراض: '+(e&&e.message||e),true)}
 }
 function saveOnlineProfile(){
   try{localStorage.setItem(ONLINE_SAVE_KEY,JSON.stringify(snapshotInventory()))}catch(_){}
